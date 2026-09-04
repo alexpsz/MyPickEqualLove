@@ -565,9 +565,24 @@ test("anchored oshimen menu keeps bounded scrolling, touch targets, and keyboard
     "utf8",
   );
 
-  assert.match(menuSource, /role="menu"/);
-  assert.match(menuSource, /role="menuitemradio"/);
-  assert.match(menuSource, /aria-checked=\{selected\}/);
+  // Oshimen keeps menu semantics by default; saved-board selectors explicitly
+  // opt into listbox semantics. Each branch exposes only its valid state ARIA.
+  assert.match(menuSource, /selectionRole\?: "menu" \| "listbox"/);
+  assert.match(menuSource, /selectionRole = "menu"/);
+  assert.match(menuSource, /aria-haspopup=\{selectionRole\}/);
+  assert.match(menuSource, /role=\{selectionRole\}/);
+  assert.match(
+    menuSource,
+    /role=\{\s*selectionRole === "listbox" \? "option" : "menuitemradio"\s*\}/,
+  );
+  assert.match(
+    menuSource,
+    /aria-checked=\{selectionRole === "menu" \? selected : undefined\}/,
+  );
+  assert.match(
+    menuSource,
+    /aria-selected=\{\s*selectionRole === "listbox" \? selected : undefined\s*\}/,
+  );
   assert.match(menuSource, /max-h-\[min\(22rem,calc\(100dvh-2rem\)\)\]/);
   assert.match(menuSource, /overflow-y-auto/);
   assert.match(menuSource, /overscroll-contain/);
