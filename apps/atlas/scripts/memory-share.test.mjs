@@ -511,6 +511,14 @@ test("Memory group lookup preserves prototype property names and unknown names a
     );
     assert.equal(built.ok, true);
     assert.equal(built.snapshot.selected.songs[0].value.groupName, groupName);
+    const [recap] = aggregateAnnualRecaps(read, {
+      "equal-love": "=LOVE",
+    });
+    assert.equal(
+      recap.songs.find((item) => item.label.startsWith(`${groupName} · `))
+        ?.count,
+      1,
+    );
   }
 });
 
@@ -556,6 +564,11 @@ test("real catalog references preserve a selected cross-group song independently
   );
   assert.equal(built.ok, true);
   assert.equal(built.snapshot.selected.songs[0].value.groupName, "=LOVE");
+  const [recap] = aggregateAnnualRecaps(read, { "equal-love": "=LOVE" });
+  assert.deepEqual(recap.groups, [{ label: "≠ME", count: 1 }]);
+  assert.deepEqual(recap.songs, [
+    { label: `=LOVE · ${song.fallback.title}`, count: 1 },
+  ]);
   assert.equal(
     built.snapshot.selected.songs[0].value.title,
     song.fallback.title,

@@ -203,7 +203,11 @@ function Publication({ recap, m }: { recap: AnnualRecap; m: RecapMessages }) {
   );
 }
 
-export function RecapPage() {
+export function RecapPage({
+  groupNames,
+}: {
+  readonly groupNames?: Readonly<Record<string, string>>;
+} = {}) {
   const { locale, theme } = useShell();
   const m = RECAP_MESSAGES[locale];
   const [read, setRead] = useState<JourneyDocumentReadResult | null>(null);
@@ -231,7 +235,7 @@ export function RecapPage() {
       window.removeEventListener("focus", refresh);
     };
   }, []);
-  const years = read ? aggregateAnnualRecaps(read) : [];
+  const years = read ? aggregateAnnualRecaps(read, groupNames) : [];
   const selectedYear = year ?? years[0]?.year ?? new Date().getUTCFullYear();
   const recap = years.find((item) => item.year === selectedYear);
   const unavailable =

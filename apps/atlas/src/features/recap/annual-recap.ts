@@ -21,8 +21,11 @@ export interface AnnualRecap {
 /** Read-only lossy projection: identifiers, notes and raw storage never escape. */
 export function aggregateAnnualRecaps(
   read: JourneyDocumentReadResult,
+  groupNames?: Readonly<Record<string, string>>,
 ): readonly AnnualRecap[] {
   if (read.status !== "valid") return [];
+  const displayGroupName = (value: string) =>
+    groupNames && Object.hasOwn(groupNames, value) ? groupNames[value] : value;
   const years = new Map<
     number,
     {
@@ -63,7 +66,7 @@ export function aggregateAnnualRecaps(
       }
       bucket.total++;
       bucket.modes[entry.mode]++;
-      if (group) increment(bucket.groups, group);
+      if (group) increment(bucket.groups, displayGroupName(group));
       else bucket.unknownGroups++;
       if (fallback.venueName) increment(bucket.venues, fallback.venueName);
       else bucket.unknownVenues++;
@@ -75,7 +78,7 @@ export function aggregateAnnualRecaps(
         bucket.songs.set(song.entityId, {
           label:
             previous?.label ??
-            `${song.fallback.groupName} · ${song.fallback.title}`,
+            `${displayGroupName(song.fallback.groupName)} · ${song.fallback.title}`,
           count: (previous?.count ?? 0) + 1,
         });
       }
