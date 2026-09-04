@@ -51,7 +51,7 @@
     "test:official-media": "node scripts/test-official-media.mjs && node scripts/official-media/validate-official-media-maps.mjs && npm run check:official-media-runtime",
     "generate:apple-preview-runtime": "node scripts/apple-preview/generate-runtime-projections.mjs",
     "check:apple-preview-runtime": "node scripts/apple-preview/generate-runtime-projections.mjs --check",
-    "test:apple-preview": "node scripts/apple-preview/validate-apple-preview-maps.mjs && node --test scripts/apple-preview/test-apple-preview.mjs && npm run check:apple-preview-runtime && node scripts/run-ts-tests.mjs preview-media && node scripts/test-preview-audio-ui.mjs",
+    "test:apple-preview": "node scripts/apple-preview/validate-apple-preview-maps.mjs && node --test scripts/apple-preview/test-apple-preview.mjs && npm run check:apple-preview-runtime && node scripts/run-ts-tests.mjs preview-media && node scripts/test-preview-audio-ui.mjs && node scripts/test-preview-queue.mjs",
     "check:apple-preview-urls": "node scripts/apple-preview/check-preview-urls.mjs",
     "test:pick-reordering": "node scripts/test-pick-reordering.mjs",
     "test:share-links": "node scripts/test-board-share-protocol.mjs",

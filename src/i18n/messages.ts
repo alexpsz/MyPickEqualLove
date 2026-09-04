@@ -1,4 +1,21 @@
 const en = {
+  "previewQueue.title": "Listen to my Top 10",
+  "previewQueue.hint":
+    "Apple Music previews, up to 30 seconds each. Changing your ranking or leaving this tab stops the queue. Press play to start again.",
+  "previewQueue.start": "Play my Top 10",
+  "previewQueue.previous": "Previous",
+  "previewQueue.pause": "Pause",
+  "previewQueue.resume": "Resume",
+  "previewQueue.next": "Next",
+  "previewQueue.stop": "Stop",
+  "previewQueue.current": "#{rank} · {title}",
+  "previewQueue.paused": "Paused: #{rank} · {title}",
+  "previewQueue.loading": "Loading: #{rank} · {title}",
+  "previewQueue.ready": "{count} previews ready.",
+  "previewQueue.finished": "Queue finished. You can play it again.",
+  "previewQueue.skipped":
+    "Skipping {count} songs without an available preview:",
+  "previewQueue.progress": "Preview progress",
   "language.selectorLabel": "Language",
   "language.current": "Current language: {language}",
   "language.auto": "Follow browser",
@@ -637,6 +654,22 @@ export type MessageKey = keyof typeof en;
 type MessageCatalog = { [Key in MessageKey]: string };
 
 const ja: MessageCatalog = {
+  "previewQueue.title": "Top 10を試聴",
+  "previewQueue.hint":
+    "Apple Musicの試聴を各曲最大30秒再生します。ランキングの変更や別タブへの移動で停止します。再開するには再生を押してください。",
+  "previewQueue.start": "Top 10を再生",
+  "previewQueue.previous": "前の曲",
+  "previewQueue.pause": "一時停止",
+  "previewQueue.resume": "再開",
+  "previewQueue.next": "次の曲",
+  "previewQueue.stop": "停止",
+  "previewQueue.current": "{rank}位 · {title}",
+  "previewQueue.paused": "一時停止：{rank}位 · {title}",
+  "previewQueue.loading": "読み込み中：{rank}位 · {title}",
+  "previewQueue.ready": "{count}曲を試聴できます。",
+  "previewQueue.finished": "最後まで再生しました。もう一度再生できます。",
+  "previewQueue.skipped": "試聴できない{count}曲をスキップ：",
+  "previewQueue.progress": "試聴の再生位置",
   "language.selectorLabel": "言語",
   "language.current": "現在の言語：{language}",
   "language.auto": "ブラウザの設定に従う",
@@ -1277,6 +1310,22 @@ const ja: MessageCatalog = {
 };
 
 const zhCN: MessageCatalog = {
+  "previewQueue.title": "试听我的 Top 10",
+  "previewQueue.hint":
+    "按排名播放 Apple Music 试听，每首最多 30 秒。修改榜单或离开此标签页会停止队列，请点击播放重新开始。",
+  "previewQueue.start": "播放我的 Top 10",
+  "previewQueue.previous": "上一首",
+  "previewQueue.pause": "暂停",
+  "previewQueue.resume": "继续播放",
+  "previewQueue.next": "下一首",
+  "previewQueue.stop": "停止",
+  "previewQueue.current": "第 {rank} 名 · {title}",
+  "previewQueue.paused": "已暂停：第 {rank} 名 · {title}",
+  "previewQueue.loading": "加载中：第 {rank} 名 · {title}",
+  "previewQueue.ready": "有 {count} 首可试听。",
+  "previewQueue.finished": "队列已结束，可以再次播放。",
+  "previewQueue.skipped": "跳过 {count} 首暂无可用试听的歌曲：",
+  "previewQueue.progress": "试听进度",
   "language.selectorLabel": "语言",
   "language.current": "当前语言：{language}",
   "language.auto": "跟随浏览器",
@@ -1863,6 +1912,22 @@ const zhCN: MessageCatalog = {
 };
 
 const ko: MessageCatalog = {
+  "previewQueue.title": "나의 Top 10 미리 듣기",
+  "previewQueue.hint":
+    "Apple Music 미리 듣기를 곡마다 최대 30초 재생합니다. 순위를 바꾸거나 다른 탭으로 이동하면 중지됩니다. 다시 재생 버튼을 눌러 시작하세요.",
+  "previewQueue.start": "Top 10 재생",
+  "previewQueue.previous": "이전 곡",
+  "previewQueue.pause": "일시 정지",
+  "previewQueue.resume": "계속 재생",
+  "previewQueue.next": "다음 곡",
+  "previewQueue.stop": "중지",
+  "previewQueue.current": "{rank}위 · {title}",
+  "previewQueue.paused": "일시 정지: {rank}위 · {title}",
+  "previewQueue.loading": "불러오는 중: {rank}위 · {title}",
+  "previewQueue.ready": "{count}곡을 미리 들을 수 있습니다.",
+  "previewQueue.finished": "재생이 끝났습니다. 다시 재생할 수 있습니다.",
+  "previewQueue.skipped": "미리 듣기가 없는 {count}곡 건너뛰기:",
+  "previewQueue.progress": "미리 듣기 진행률",
   "language.selectorLabel": "언어",
   "language.current": "현재 언어: {language}",
   "language.auto": "브라우저 설정 따르기",

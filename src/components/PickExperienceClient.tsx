@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import dynamic from "next/dynamic";
+import Top10PreviewQueue from "./Top10PreviewQueue";
 import {
   BACKUP_CONFIG,
   PICK_ASSISTANT_CONFIG,
@@ -4238,6 +4239,9 @@ export default function PickExperienceClient({
                 onDismiss={handleDismissOnboarding}
               />
             </div>
+          ) : null}
+          {isStandard && !isExportRealm ? (
+            <Top10PreviewQueue slots={uiSlots} picks={picks} />
           ) : null}
           <PickBoard
             slots={uiSlots}
