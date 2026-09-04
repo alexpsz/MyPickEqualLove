@@ -346,6 +346,7 @@ test("the shell navigation targets the future static routes and marks only the c
     events: "/events/",
     journey: "/journey/",
     memory: "/memory/",
+    recap: "/recap/",
     localEvent: "/local-event/",
   });
   assert.equal(routes.isCurrentShellRoute("/", routes.SHELL_ROUTES.home), true);

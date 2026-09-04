@@ -14,6 +14,7 @@ import { usePathname } from "next/navigation";
 
 import type { ProductFamilyDestination } from "@/config/product-family-navigation";
 import { SHELL_LOCALES, SHELL_MESSAGES } from "@/i18n/shell/messages";
+import { RECAP_MESSAGES } from "@/i18n/recap/messages";
 import {
   ShellProvider,
   useShell,
@@ -35,7 +36,7 @@ export function AtlasShell({ children, familyNavigation }: AtlasShellProps) {
 }
 
 function ShellFrame({ children, familyNavigation }: AtlasShellProps) {
-  const { messages, theme, toggleTheme } = useShell();
+  const { messages, theme, toggleTheme, locale } = useShell();
   const pathname = usePathname();
   const nextThemeLabel =
     theme === "light"
@@ -88,6 +89,16 @@ function ShellFrame({ children, familyNavigation }: AtlasShellProps) {
               href={SHELL_ROUTES.memory}
             >
               {messages.navigation.memory}
+            </a>
+            <a
+              href={SHELL_ROUTES.recap}
+              aria-current={
+                isCurrentShellRoute(pathname, SHELL_ROUTES.recap)
+                  ? "page"
+                  : undefined
+              }
+            >
+              {RECAP_MESSAGES[locale].title}
             </a>
           </nav>
           <div className="atlas-shell__preferences">

@@ -52,6 +52,10 @@ const EVENT_ROUTES = [
 const ISO = "2026-08-25T01:02:03.000Z";
 const PRODUCT_HTML = new Map([
   [
+    "recap/index.html",
+    '<!doctype html><html><head><meta name="robots" content="noindex,nofollow,nocache"></head><body>Recap</body></html>',
+  ],
+  [
     "index.html",
     '<!doctype html><html><head><META CONTENT="nofollow, noindex, noarchive" NAME="ROBOTS"></head><body><a href="https://mypick.kozueginko.com">MyPick</a></body></html>',
   ],
@@ -83,6 +87,7 @@ const APP_ROUTE_MANIFEST = {
   "/journey/page": "/journey",
   "/local-event/page": "/local-event",
   "/memory/page": "/memory",
+  "/recap/page": "/recap",
   "/robots.txt/route": "/robots.txt",
 };
 const PUBLIC_ROUTES = [
@@ -93,6 +98,7 @@ const PUBLIC_ROUTES = [
   "/journey",
   "/local-event",
   "/memory",
+  "/recap",
   "/robots.txt",
 ];
 const STATIC_PUBLIC_ROUTES = [
@@ -103,6 +109,7 @@ const STATIC_PUBLIC_ROUTES = [
   "/journey",
   "/local-event",
   "/memory",
+  "/recap",
   "/robots.txt",
 ];
 const DYNAMIC_ROUTE_MANIFEST = [
@@ -284,6 +291,7 @@ function createValidFixture(atlasRoot) {
       "/journey/page": "app/journey/page.js",
       "/local-event/page": "app/local-event/page.js",
       "/memory/page": "app/memory/page.js",
+      "/recap/page": "app/recap/page.js",
       "/robots.txt/route": "app/robots.txt/route.js",
     }),
   );

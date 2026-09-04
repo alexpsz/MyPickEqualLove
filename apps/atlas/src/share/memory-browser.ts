@@ -238,9 +238,9 @@ function toPngBlob(canvas: MemoryCanvas) {
   });
 }
 
-async function renderMemoryPng(
+export async function renderMemoryPng(
   plan: MemoryDrawPlan,
-  ports: MemoryRendererPorts,
+  ports: MemoryRendererPorts = browserRendererPorts,
 ): Promise<MemoryPngGenerationResult> {
   try {
     await ports.waitForFonts();

@@ -42,6 +42,7 @@ const PRODUCT_ROUTES = [
   "journey",
   "local-event",
   "memory",
+  "recap",
 ];
 const STATIC_PRODUCT_ROUTES = [
   "",
@@ -49,6 +50,7 @@ const STATIC_PRODUCT_ROUTES = [
   "journey",
   "local-event",
   "memory",
+  "recap",
 ];
 const PRODUCT_HTML_FILES = PRODUCT_ROUTES.map((route) =>
   route ? `${route}/index.html` : "index.html",
@@ -73,6 +75,7 @@ const REQUIRED_NEXT_ROUTE_ENTRIES = new Map([
   ["/journey/page", "/journey"],
   ["/local-event/page", "/local-event"],
   ["/memory/page", "/memory"],
+  ["/recap/page", "/recap"],
   ["/robots.txt/route", "/robots.txt"],
 ]);
 const OPTIONAL_NEXT_ROUTE_ENTRIES = new Map([
@@ -93,6 +96,7 @@ const REQUIRED_NEXT_APP_PATH_ENTRIES = new Map([
   ["/journey/page", "app/journey/page.js"],
   ["/local-event/page", "app/local-event/page.js"],
   ["/memory/page", "app/memory/page.js"],
+  ["/recap/page", "app/recap/page.js"],
   ["/robots.txt/route", "app/robots.txt/route.js"],
 ]);
 const OPTIONAL_NEXT_APP_PATH_ENTRIES = new Map([
@@ -115,6 +119,7 @@ const EXPECTED_PUBLIC_ROUTES = new Set([
   "/journey",
   "/local-event",
   "/memory",
+  "/recap",
   "/robots.txt",
 ]);
 const EXPECTED_STATIC_MANIFEST_ROUTES = new Set([
@@ -125,6 +130,7 @@ const EXPECTED_STATIC_MANIFEST_ROUTES = new Set([
   "/journey",
   "/local-event",
   "/memory",
+  "/recap",
   "/robots.txt",
 ]);
 const EXPECTED_DYNAMIC_ROUTE_PROFILES = new Map([
@@ -855,6 +861,7 @@ const PAGE_ROUTE_DIRECTORIES = new Set([
   "journey",
   "local-event",
   "memory",
+  "recap",
 ]);
 
 const EVENT_APP_PAGE_PATTERN =
@@ -905,7 +912,7 @@ function isAllowedServerAppArtifact(remainder) {
       /^(?:layout|page)(?:\.js(?:\.nft\.json)?|_client-reference-manifest\.js)$/i.test(
         segments[0],
       ) ||
-      /^(?:index|events|journey|local-event|memory|_global-error|_not-found)\.(?:html|meta|rsc)$/i.test(
+      /^(?:index|events|journey|local-event|memory|recap|_global-error|_not-found)\.(?:html|meta|rsc)$/i.test(
         segments[0],
       ) ||
       /^robots\.txt\.(?:body|meta)$/i.test(segments[0])
@@ -925,7 +932,7 @@ function isAllowedServerAppArtifact(remainder) {
   }
 
   const segmentRoute =
-    /^(index|events|journey|local-event|memory|_global-error|_not-found)\.segments$/i.exec(
+    /^(index|events|journey|local-event|memory|recap|_global-error|_not-found)\.segments$/i.exec(
       first,
     );
   return (

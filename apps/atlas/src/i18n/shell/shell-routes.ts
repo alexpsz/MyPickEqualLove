@@ -3,6 +3,7 @@ export const SHELL_ROUTES = {
   events: "/events/",
   journey: "/journey/",
   memory: "/memory/",
+  recap: "/recap/",
   localEvent: "/local-event/",
 } as const;
 

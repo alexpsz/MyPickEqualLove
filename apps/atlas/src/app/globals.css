@@ -700,7 +700,7 @@ textarea:focus-visible,
     width: 100%;
     flex-basis: 100%;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     border-top: 1px solid var(--atlas-border);
     padding-top: 0.25rem;
   }

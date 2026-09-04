@@ -1,0 +1,89 @@
+.page {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 72rem;
+  margin: auto;
+  padding: 1.5rem 1rem;
+  overflow-wrap: anywhere;
+}
+.page h1,
+.page h2,
+.page p {
+  margin: 0;
+}
+.panel {
+  padding: 1.25rem;
+  display: grid;
+  gap: 1rem;
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--atlas-radius-md);
+  min-width: 0;
+}
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.page button,
+.page input[type="number"] {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--atlas-border);
+  background: var(--atlas-surface);
+  color: var(--atlas-text);
+  padding: 0.6rem 0.9rem;
+  font: inherit;
+}
+.page button {
+  cursor: pointer;
+}
+.page button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.page button:focus-visible,
+.page input:focus-visible {
+  outline: 3px solid var(--atlas-focus);
+  outline-offset: 2px;
+}
+.page label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.5rem;
+}
+.page input[type="number"] {
+  width: 8rem;
+  max-width: 100%;
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+}
+.list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.list span {
+  min-width: 0;
+}
+.muted {
+  color: var(--atlas-text-muted);
+  line-height: 1.65;
+}
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}

@@ -98,6 +98,8 @@ await compileDirectory("contracts");
 await compileFile("ports/memory-snapshot-input.ts");
 await compileDirectory("i18n/memory");
 await compileDirectory("share");
+await compileDirectory("features/recap");
+await compileDirectory("i18n/recap");
 await compileFile("components/memory/MemoryCandidatePicker.tsx");
 await compileFile("components/memory/MemoryPreview.tsx");
 await compileFile("components/memory/MemoryRouteClient.tsx");
@@ -112,6 +114,114 @@ async function load(relativePath) {
 }
 
 const journeyContract = await load("contracts/journey-document.js");
+const { aggregateAnnualRecaps } = await load("features/recap/annual-recap.js");
+const { createRecapPlan, EMPTY_RECAP_DISCLOSURE } = await load(
+  "share/recap-plan.js",
+);
+const { RECAP_MESSAGES } = await load("i18n/recap/messages.js");
+
+function registerRecapTests() {
+  test("annual recap counts experiences, ignores intent-only records and uses occurred UTC year", () => {
+    const document = journeyDocument();
+    const original = document.journeys[0];
+    original.experienceEntries[0].occurredAt = "2025-12-31T23:59:59.000Z";
+    original.experienceEntries.push({
+      ...original.experienceEntries[0],
+      id: "repeat",
+      mode: "archive",
+      occurredAt: "2026-01-01T00:00:00.000Z",
+    });
+    document.journeys.push({
+      ...original,
+      id: "planned-only",
+      experienceEntries: [],
+    });
+    const read = journeyContract.parseJourneyDocument(JSON.stringify(document));
+    assert.equal(read.status, "valid");
+    const recaps = aggregateAnnualRecaps(read);
+    assert.deepEqual(
+      recaps.map((r) => [r.year, r.total]),
+      [
+        [2026, 1],
+        [2025, 1],
+      ],
+    );
+    assert.equal(recaps[0].modes.archive, 1);
+    assert.equal(recaps[1].modes["in-person"], 1);
+    assert.equal(recaps[0].groups[0].label, visible.group);
+    assert.equal(recaps[0].venues[0].label, "PRIVATE_VENUE_TOKEN");
+  });
+
+  test("annual recap retains local venue, reports unknown group and deduplicates selected songs per entry", () => {
+    const document = journeyDocument();
+    document.journeys[0].subject = {
+      kind: "local-custom-event",
+      localId: "local-event",
+      fallback: { title: "Local event", date: null, venueName: "Local hall" },
+    };
+    const entry = document.journeys[0].experienceEntries[0];
+    entry.songRefs.push(entry.songRefs[0]);
+    const read = journeyContract.parseJourneyDocument(JSON.stringify(document));
+    assert.equal(read.status, "valid");
+    const [recap] = aggregateAnnualRecaps(read);
+    assert.equal(recap.total, 1);
+    assert.equal(recap.unknownGroups, 1);
+    assert.equal(recap.venues[0].label, "Local hall");
+    assert.equal(recap.songs.length, 2);
+    assert.ok(recap.songs.every((s) => s.count === 1));
+    const json = JSON.stringify(recap);
+    for (const token of [
+      sensitive.memo,
+      sensitive.journeyId,
+      sensitive.entryId,
+      sensitive.sourceRevision,
+      visible.selectedHighlight,
+    ])
+      assert.ok(!json.includes(token));
+  });
+
+  test("annual recap unavailable storage is never treated as valid data", () => {
+    for (const raw of [
+      null,
+      "{",
+      JSON.stringify({ schemaVersion: 999 }),
+      "{}",
+    ]) {
+      assert.deepEqual(
+        aggregateAnnualRecaps(journeyContract.parseJourneyDocument(raw)),
+        [],
+      );
+    }
+  });
+
+  test("annual image allowlist excludes names by default and renders bounded four-language detail plans", () => {
+    const [recap] = aggregateAnnualRecaps(validJourneyReadWithUnknownFields());
+    for (const m of Object.values(RECAP_MESSAGES)) {
+      const empty = createRecapPlan(recap, EMPTY_RECAP_DISCLOSURE, m);
+      assert.equal(empty.sections.length, 0);
+      const serialized = JSON.stringify(empty);
+      for (const token of [
+        sensitive.memo,
+        visible.group,
+        visible.selectedSong,
+        "PRIVATE_VENUE_TOKEN",
+        sensitive.journeyId,
+      ])
+        assert.ok(!serialized.includes(token));
+      const plan = createRecapPlan(
+        {
+          ...recap,
+          groups: [{ label: "長い団体名".repeat(50), count: 1 }],
+          venues: [{ label: "長い会場名".repeat(50), count: 1 }],
+        },
+        { groups: true, venues: true, songs: true, modes: true },
+        m,
+      );
+      assert.equal(plan.sections.length, 4);
+      assert.doesNotThrow(() => drawMemoryPlan(fakeCanvasContext(), plan));
+    }
+  });
+}
 const snapshotContract = await load("contracts/memory-snapshot.js");
 const selectionModule = await load("share/memory-selection.js");
 const drawModule = await load("share/memory-draw-plan.js");
@@ -2255,3 +2365,5 @@ test("empty and unsafe local reads fail closed without synthetic data", () => {
     });
   }
 });
+
+registerRecapTests();
