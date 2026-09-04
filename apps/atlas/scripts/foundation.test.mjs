@@ -131,7 +131,10 @@ test("Atlas is a private workspace with independent quality commands", () => {
     assert.equal(typeof atlasPackage.scripts[command], "string");
   }
 
-  assert.equal(atlasPackage.scripts.build, "next build --webpack");
+  assert.equal(
+    atlasPackage.scripts.build,
+    "next build --webpack && node ../../scripts/normalize-static-segments.mjs out",
+  );
 
   for (const dependency of ["next", "react", "react-dom"]) {
     assert.equal(

@@ -109,6 +109,7 @@ await Promise.all([
   compileRenderModule("storage/journey-storage.ts"),
   compileRenderModule("i18n/shell/messages.ts"),
   compileRenderModule("i18n/shell/shell-routes.ts"),
+  compileRenderModule("i18n/recap/messages.ts"),
   compileRenderModule("i18n/journey/translate.ts"),
   compileRenderModule("i18n/journey/messages.ts"),
   compileRenderModule("components/journey/InlineConfirmation.tsx"),
@@ -125,6 +126,7 @@ await Promise.all([
     ["@/i18n/shell/messages", "../../i18n/shell/messages"],
     ["@/i18n/shell/shell-context", "../../i18n/shell/shell-context"],
     ["@/i18n/shell/shell-routes", "../../i18n/shell/shell-routes"],
+    ["@/i18n/recap/messages", "../../i18n/recap/messages"],
   ]),
 ]);
 

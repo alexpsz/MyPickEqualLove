@@ -81,6 +81,7 @@ for (const sourceDirectory of [
   "contracts",
   "features/events",
   "features/journey",
+  "features/recap",
   "i18n/events",
   "ports",
   "share",
@@ -192,6 +193,15 @@ test("real cross-group TIF performance preserves actual participants in UI, Jour
   });
   assert.equal(selection.status, "ready");
   assert.equal(selection.candidates[0].event.groupName, expected);
+  const { aggregateAnnualRecaps } = await load(
+    "features/recap/annual-recap.js",
+  );
+  const [recap] = aggregateAnnualRecaps({
+    status: "valid",
+    value: document,
+    raw: JSON.stringify(document),
+  });
+  assert.deepEqual(recap.groups, [{ label: expected, count: 1 }]);
   const unknownEvent = owner.events.find((e) =>
     e.sourceUrls.includes("https://equal-love.jp/schedule/detail/2949"),
   );
@@ -243,6 +253,13 @@ test("real cross-group TIF performance preserves actual participants in UI, Jour
   );
   assert.equal(unknownSelection.status, "ready");
   assert.equal(unknownSelection.candidates[0].venueName, null);
+  const [unknownVenueRecap] = aggregateAnnualRecaps({
+    status: "valid",
+    value: document,
+    raw: JSON.stringify(document),
+  });
+  assert.equal(unknownVenueRecap.unknownVenues, 1);
+  assert.deepEqual(unknownVenueRecap.venues, []);
 });
 const canonicalSiteOrigins = { "equal-love": "https://mypick.example" };
 

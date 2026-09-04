@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit --incremental false",
     "test": "node --test scripts/foundation.test.mjs scripts/contracts.test.mjs scripts/journey-storage.test.mjs scripts/backup-codec.test.mjs scripts/shell.test.mjs scripts/journey-ui.test.mjs scripts/events-ui.test.mjs scripts/memory-share.test.mjs scripts/verify-static-export.test.mjs",
     "test:projection": "node --test ../../scripts/atlas/public-event-projection.test.mjs ../../scripts/atlas/historical-events.test.mjs",
-    "build": "next build --webpack",
+    "build": "next build --webpack && node ../../scripts/normalize-static-segments.mjs out",
     "verify:static-export": "node scripts/verify-static-export.mjs",
     "verify:publication-state": "node ../../scripts/atlas/verify-current-public-event-go.mjs",
     "verify:quality": "npm run lint && npm run typecheck && npm test && npm run test:projection && npm run verify:publication-state",
