@@ -9,14 +9,19 @@ import type {
 import { EventsDiscovery } from "./EventsDiscovery";
 import { PublicEventPage } from "./PublicEventPage";
 import { PublicPerformancePage } from "./PublicPerformancePage";
+import type { PublicAtlasProjectionV1 } from "../../contracts/public-atlas-projection";
 
 export function EventsIndexRoute({
   events,
+  coverage,
 }: {
   readonly events: readonly EventListItemViewModel[];
+  readonly coverage?: PublicAtlasProjectionV1["catalogCoverage"];
 }) {
   const { locale } = useShell();
-  return <EventsDiscovery events={events} locale={locale} />;
+  return (
+    <EventsDiscovery events={events} locale={locale} coverage={coverage} />
+  );
 }
 
 export function EventDetailRoute({

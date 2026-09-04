@@ -367,6 +367,71 @@ test("Projection rejects malformed identity, ordering, and invented fields", () 
   );
 });
 
+test("Projection strictly validates optional historical participants, setlist status and coverage", () => {
+  const mutations = [
+    (value) => {
+      value.groups[0].events[0].participatingSiteIds = [];
+    },
+    (value) => {
+      value.groups[0].events[0].participatingSiteIds = ["not-equal-me"];
+    },
+    (value) => {
+      value.groups[0].events[0].performances[0].participatingSiteIds = [
+        "not-equal-me",
+      ];
+    },
+    (value) => {
+      value.groups[0].events[0].performances[0].setlistStatus = "unavailable";
+    },
+    (value) => {
+      value.groups[0].events[0].performances[0].setlist = [];
+      value.groups[0].events[0].performances[0].setlistStatus = "complete";
+    },
+    (value) => {
+      value.catalogCoverage = [
+        {
+          siteId: "equal-love",
+          year: 2026,
+          status: "complete",
+          sourceUrls: ["https://equal-love.jp/news/list/6"],
+          gaps: ["Not complete"],
+        },
+      ];
+    },
+    (value) => {
+      const item = {
+        siteId: "equal-love",
+        year: 2026,
+        status: "partial",
+        sourceUrls: ["https://equal-love.jp/news/list/6"],
+        gaps: ["Pending review"],
+      };
+      value.catalogCoverage = [item, item];
+    },
+  ];
+  for (const mutate of mutations) {
+    const value = validProjection();
+    mutate(value);
+    assert.equal(
+      projection.parsePublicAtlasProjection(JSON.stringify(value)).status,
+      "invalid",
+    );
+  }
+  const value = validProjection();
+  value.groups[0].events[0].participatingSiteIds = [
+    "equal-love",
+    "not-equal-me",
+  ];
+  value.groups[0].events[0].performances[0].participatingSiteIds = [
+    "not-equal-me",
+  ];
+  value.groups[0].events[0].performances[0].setlistStatus = "partial";
+  assert.equal(
+    projection.parsePublicAtlasProjection(JSON.stringify(value)).status,
+    "valid",
+  );
+});
+
 test("Projection enforces parent Event date and timezone on performances", () => {
   const startBoundary = validProjection();
   assert.equal(

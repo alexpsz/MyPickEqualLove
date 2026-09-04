@@ -13,6 +13,11 @@ import {
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
+import {
+  HISTORICAL_EVENTS_PATH,
+  validateHistoricalEvents,
+  appendHistoricalEvents,
+} from "./historical-events.mjs";
 
 const require = createRequire(import.meta.url);
 const typescript = require("typescript");
@@ -459,16 +464,29 @@ export function validateReceipt(
   value,
   repositoryRoot = DEFAULT_REPOSITORY_ROOT,
 ) {
-  exactKeys(value, "$receipt", [
-    "schemaVersion",
-    "receiptId",
-    "sourceCommit",
-    "sourceRevisionAlgorithm",
-    "historicalBaseline",
-    "contractFiles",
-    "evidenceFiles",
-    "seeds",
-  ]);
+  allowedKeys(
+    value,
+    "$receipt",
+    [
+      "schemaVersion",
+      "receiptId",
+      "sourceCommit",
+      "sourceRevisionAlgorithm",
+      "historicalBaseline",
+      "contractFiles",
+      "evidenceFiles",
+      "seeds",
+    ],
+    ["historicalCatalog"],
+  );
+  if (value.historicalCatalog !== undefined) {
+    validateOrderedPathHashes(
+      [value.historicalCatalog],
+      "$receipt.historicalCatalog",
+      [HISTORICAL_EVENTS_PATH],
+      false,
+    );
+  }
   if (value.schemaVersion !== 1) fail("$receipt.schemaVersion", "expected 1");
   if (value.receiptId !== "atlas-public-event-source-go-hold-v1") {
     fail("$receipt.receiptId", "unexpected receipt id");
@@ -591,6 +609,9 @@ export function computeSourceRevision(receipt) {
       contractFiles: receipt.contractFiles,
       evidenceFiles: receipt.evidenceFiles,
       seeds: receipt.seeds,
+      ...(receipt.historicalCatalog
+        ? { historicalCatalog: receipt.historicalCatalog }
+        : {}),
     }),
   )}`;
 }
@@ -1337,6 +1358,9 @@ async function gitBlob(repositoryRoot, commit, repositoryPath) {
 
 function receiptFileBindings(receipt) {
   return [
+    ...(receipt.historicalCatalog
+      ? [{ ...receipt.historicalCatalog, kind: "SOURCE" }]
+      : []),
     ...receipt.contractFiles.map((entry) => ({ ...entry, kind: "SCHEMA" })),
     ...receipt.evidenceFiles.map((entry) => ({ ...entry, kind: "EVIDENCE" })),
     ...receipt.seeds.map((seed) => ({
@@ -2194,8 +2218,19 @@ export async function auditWorkspace({
       `BASELINE_DRIFT:totals:expected ${JSON.stringify(receipt.historicalBaseline.totals)}, observed ${JSON.stringify(totals)}`,
     );
   }
+  let historicalCatalog;
+  if (receipt.historicalCatalog) {
+    try {
+      historicalCatalog = validateHistoricalEvents(
+        documents.get(HISTORICAL_EVENTS_PATH),
+      );
+    } catch (error) {
+      errors.push(`HISTORICAL_CATALOG:${error.message}`);
+    }
+  }
   return {
     ok: errors.length === 0,
+    historicalCatalog,
     auditDate,
     receipt,
     sourceRevision: computeSourceRevision(receipt),
@@ -2433,6 +2468,8 @@ export async function buildProjection(audit) {
       };
     }),
   }));
+  if (audit.historicalCatalog)
+    appendHistoricalEvents(groups, audit.historicalCatalog);
   const groupCounts = Object.fromEntries(
     groups.map((group) => [
       group.siteId,
@@ -2457,6 +2494,9 @@ export async function buildProjection(audit) {
   );
   const projection = {
     schemaVersion: 1,
+    ...(audit.historicalCatalog
+      ? { catalogCoverage: audit.historicalCatalog.coverage }
+      : {}),
     sourceCommit: audit.receipt.sourceCommit,
     sourceRevision: audit.sourceRevision,
     groupCounts,

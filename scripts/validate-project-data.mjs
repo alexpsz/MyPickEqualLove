@@ -510,5 +510,17 @@ for (const projectId of targets) {
   }
 }
 
+try {
+  const { validateHistoricalEvents, HISTORICAL_EVENTS_PATH } =
+    await import("./atlas/historical-events.mjs");
+  const { readFileSync } = await import("node:fs");
+  const catalog = validateHistoricalEvents(
+    JSON.parse(readFileSync(HISTORICAL_EVENTS_PATH, "utf8")),
+  );
+  console.log(`Historical catalog: ${catalog.events.length} Events — ok`);
+} catch (error) {
+  failed = true;
+  console.error(`Historical catalog: ${error.message}`);
+}
 if (failed) process.exit(1);
 console.log("Project data validation passed.");

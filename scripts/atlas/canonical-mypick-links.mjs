@@ -44,11 +44,8 @@ export async function buildCanonicalMyPickLinks() {
       events[entityId] = event.canonicalPath;
     }
   }
-  if (Object.keys(events).length !== acceptedIds.size) {
-    throw new Error(
-      "Every accepted Event must have exactly one MyPick live route",
-    );
-  }
+  // Historical catalog Events have Atlas routes without a MyPick pick board.
+  // Only an existing, exactly matched live-experience may publish a MyPick link.
   return {
     schemaVersion: 1,
     sourceRevision: projection.sourceRevision,

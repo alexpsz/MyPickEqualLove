@@ -368,6 +368,9 @@ async function createGoFixture(
   await git(root, ["config", "user.name", "Atlas Fixture"]);
   await git(root, ["config", "user.email", "atlas-fixture@example.invalid"]);
   const receipt = await readJson(DEFAULT_RECEIPT_PATH);
+  // This fixture deliberately models the protected baseline, not production additions.
+  // Historical bindings are exercised explicitly in their own fixture below.
+  delete receipt.historicalCatalog;
   const sourcePaths = [];
   receipt.evidenceFiles = [];
   for (const [index, fixed] of FIXED_SEEDS.entries()) {
@@ -457,6 +460,22 @@ async function createGoFixture(
   await updateReceiptHashes(fixture);
   return fixture;
 }
+
+test("historical catalog requires committed matching bytes and fails closed on missing or changed source", async (t) => {
+  const fixture = await createGoFixture(t);
+  const path = "src/projects/live-events.json";
+  await copyRepositoryFile(fixture.root, path);
+  fixture.receipt.historicalCatalog = {
+    path,
+    sha256: sha256(await readFile(resolve(fixture.root, path))),
+  };
+  await commitFixture(fixture, [path]);
+  assert.equal((await auditWorkspace(options(fixture))).ok, true);
+  await writeFile(resolve(fixture.root, path), "{}\n");
+  assert.equal((await auditWorkspace(options(fixture))).ok, false);
+  await unlink(resolve(fixture.root, path));
+  assert.equal((await auditWorkspace(options(fixture))).ok, false);
+});
 
 function options(fixture, overrides = {}) {
   return {

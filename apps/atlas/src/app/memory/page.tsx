@@ -58,7 +58,9 @@ function contextRecordFor(
     eventName: resolved.event.name,
     performanceName: resolved.performance?.name ?? null,
     date,
-    venueName: resolved.performance?.venueName ?? resolved.event.venueName,
+    venueName: resolved.performance
+      ? resolved.performance.venueName
+      : resolved.event.venueName,
     exactMyPickHref: resolved.canonicalEventHref,
   };
 }

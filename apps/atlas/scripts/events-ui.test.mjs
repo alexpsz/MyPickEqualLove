@@ -83,6 +83,7 @@ for (const sourceDirectory of [
   "features/journey",
   "i18n/events",
   "ports",
+  "share",
 ]) {
   await compileDirectory(sourceDirectory);
 }
@@ -107,6 +108,142 @@ const { RecordActionButton } = await load(
 );
 
 const sourceRevision = "atlas-events-ui-r1";
+test("real cross-group TIF performance preserves actual participants in UI, Journey fallback and Memory", async () => {
+  const projection = parsedFixture();
+  const { appendHistoricalEvents } =
+    await import("../../../scripts/atlas/historical-events.mjs");
+  const catalog = JSON.parse(
+    await readFile(
+      new URL("../../../src/projects/live-events.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  appendHistoricalEvents(projection.groups, catalog);
+  const owner = projection.groups.find((g) => g.siteId === "equal-love");
+  const joint = owner.events.find((e) =>
+    e.sourceUrls.includes("https://equal-love.jp/schedule/detail/3324"),
+  );
+  const performance = joint.performances.find(
+    (p) =>
+      p.participatingSiteIds?.length === 1 &&
+      p.participatingSiteIds[0] === "not-equal-me",
+  );
+  assert.ok(
+    performance,
+    "real TIF online 2020 joint event must contain the ME stage",
+  );
+  const expected = projection.groups.find(
+    (g) => g.siteId === "not-equal-me",
+  ).displayName;
+  const detail = events.mapPerformanceDetail(projection, performance.id);
+  assert.equal(detail.groupName, expected);
+  assert.equal(detail.recordAction.reference.fallback.groupName, expected);
+  assert.equal(
+    events.resolveStaticPublicReference(
+      projection,
+      detail.recordAction.reference,
+    ).groupName,
+    expected,
+  );
+  assert.equal(
+    events
+      .mapEventDetail(projection, joint.id)
+      .performances.find((p) => p.performanceId === performance.id).recordAction
+      .reference.fallback.groupName,
+    expected,
+  );
+  let document;
+  const repository = {
+    async read() {
+      return { status: "absent" };
+    },
+    async compareAndWrite(input) {
+      document = input.next;
+      return {
+        status: "committed",
+        readback: {
+          status: "valid",
+          raw: JSON.stringify(document),
+          value: document,
+        },
+      };
+    },
+  };
+  const result = await recorder.recordPublicExperience(repository, {
+    reference: detail.recordAction.reference,
+    journeyId: "cross_group_tif",
+    entryId: "tif_experience",
+    mode: "livestream",
+    occurredAt: performance.startAt,
+    highlight: "",
+    songRefs: [],
+    now: "2026-09-04T12:00:00.000Z",
+  });
+  assert.equal(result.status, "saved", JSON.stringify(result));
+  assert.equal(
+    document.journeys[0].subject.reference.fallback.groupName,
+    expected,
+  );
+  const memory = await load("share/memory-selection.js");
+  const selection = memory.createMemorySourceCandidates({
+    status: "valid",
+    value: document,
+    raw: JSON.stringify(document),
+  });
+  assert.equal(selection.status, "ready");
+  assert.equal(selection.candidates[0].event.groupName, expected);
+  const unknownEvent = owner.events.find((e) =>
+    e.sourceUrls.includes("https://equal-love.jp/schedule/detail/2949"),
+  );
+  const unknownPerformance = unknownEvent.performances[0];
+  const unknownDetail = events.mapPerformanceDetail(
+    projection,
+    unknownPerformance.id,
+  );
+  assert.equal(unknownPerformance.venue.nameStatus, "unpublished");
+  assert.ok(unknownDetail.venueName.length > 0, "display remains readable");
+  assert.equal(unknownDetail.recordAction.reference.fallback.venueName, null);
+  assert.equal(
+    events.mapEventDetail(projection, unknownEvent.id).recordAction.reference
+      .fallback.venueName,
+    null,
+  );
+  const unknownResult = await recorder.recordPublicExperience(repository, {
+    reference: unknownDetail.recordAction.reference,
+    journeyId: "unknown_venue",
+    entryId: "unknown_venue_experience",
+    mode: "livestream",
+    occurredAt: unknownPerformance.startAt,
+    highlight: "",
+    songRefs: [],
+    now: "2026-09-04T12:00:00.000Z",
+  });
+  assert.equal(unknownResult.status, "saved", JSON.stringify(unknownResult));
+  assert.equal(document.journeys[0].subject.reference.fallback.venueName, null);
+  const context = events.resolveStaticPublicReference(
+    projection,
+    unknownDetail.recordAction.reference,
+  );
+  assert.equal(context.performance.venueName, null);
+  assert.equal(context.event.venueName, null);
+  const unknownSelection = memory.createMemorySourceCandidates(
+    { status: "valid", value: document, raw: JSON.stringify(document) },
+    (reference) => ({
+      status: "resolved",
+      context: {
+        reference,
+        groupName: context.groupName,
+        eventName: context.event.name,
+        date: context.performance.date,
+        performanceName: context.performance.name,
+        venueName: context.performance.venueName,
+        exactMyPickHref: null,
+      },
+    }),
+  );
+  assert.equal(unknownSelection.status, "ready");
+  assert.equal(unknownSelection.candidates[0].venueName, null);
+});
 const canonicalSiteOrigins = { "equal-love": "https://mypick.example" };
 
 function evidence(overrides = {}) {

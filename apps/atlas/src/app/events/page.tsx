@@ -7,6 +7,7 @@ export default function EventsPage() {
   const projection = GENERATED_PUBLIC_ATLAS_PROJECTION;
   return (
     <EventsIndexRoute
+      coverage={projection.catalogCoverage}
       events={mapEventList(projection, eventPresentationOptions(projection))}
     />
   );

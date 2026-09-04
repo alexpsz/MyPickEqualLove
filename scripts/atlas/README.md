@@ -1,9 +1,19 @@
 # Atlas public Event projection (E1)
 
 This directory owns the E1 source decision receipt and deterministic projector.
-The three `src/projects/*/live-experiences.json` files remain the only manual
-Event/Performance/venue/date/setlist authoring sources. Their matching
+The three `src/projects/*/live-experiences.json` files retain the original
+Event/Performance/setlist identities. `src/projects/live-events.json` is the shared
+historical Event/Performance catalog, including multi-group events and explicit
+year coverage gaps. Missing setlists do not prevent catalog admission. The matching
 `songs.json` files are read only to close namespaced song references.
+
+Historical catalog publication requires an explicit `historicalCatalog` receipt
+binding. Commit source and contract changes first, then run
+`node scripts/atlas/bind-historical-source.mjs <full-source-commit>` followed by the
+generator. The binding command checks HEAD ancestry and exact committed bytes;
+it does not approve new legacy seed facts. Receipt and generated outputs belong
+in a subsequent commit. After a cherry-pick, bind to the receiving repository's
+actual source commit before generating again; the original SHA is not portable.
 
 ## Commands
 

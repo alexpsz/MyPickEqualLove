@@ -4,6 +4,7 @@ import type {
   ProjectionGroup,
   ProjectionPerformance,
   ProjectionSetlistEntry,
+  ProjectionVenueSnapshot,
   ProjectionUnresolvedItem,
   PublicAtlasProjectionV1,
 } from "../../contracts/public-atlas-projection.js";
@@ -74,6 +75,12 @@ export interface EventPresentationOptions {
 }
 
 export interface EventListItemViewModel {
+  readonly participatingSiteIds: readonly PublicAtlasSiteId[];
+  readonly eventType: NonNullable<ProjectionEvent["eventType"]>;
+  readonly years: readonly string[];
+  readonly sortDate: string;
+  readonly hasUpcoming: boolean;
+  readonly venues: readonly string[];
   readonly eventId: NamespacedEntityId<"event">;
   readonly siteId: PublicAtlasSiteId;
   readonly groupName: string;
@@ -92,6 +99,7 @@ export interface EventListItemViewModel {
 }
 
 export interface PerformanceSummaryViewModel {
+  readonly setlistStatus: "complete" | "partial" | "unavailable";
   readonly performanceId: NamespacedEntityId<"performance">;
   readonly performanceName: string;
   readonly venueName: string;
@@ -136,13 +144,13 @@ export type StaticPublicReferenceContext =
         readonly id: NamespacedEntityId<"event">;
         readonly name: string;
         readonly dateRange: string;
-        readonly venueName: string;
+        readonly venueName: string | null;
       };
       readonly performance: {
         readonly id: NamespacedEntityId<"performance">;
         readonly name: string;
         readonly date: string;
-        readonly venueName: string;
+        readonly venueName: string | null;
       } | null;
       readonly canonicalEventHref: string | null;
     }
@@ -172,6 +180,10 @@ function evidenceOf(
   };
 }
 
+function factualVenueName(venue: ProjectionVenueSnapshot): string | null {
+  return venue.nameStatus === "unpublished" ? null : venue.displayName;
+}
+
 function eventFallback(
   groupName: string,
   event: ProjectionEvent,
@@ -180,7 +192,7 @@ function eventFallback(
     groupName,
     title: event.displayName,
     date: event.dates.start,
-    venueName: event.venue.displayName,
+    venueName: factualVenueName(event.venue),
   };
 }
 
@@ -193,7 +205,7 @@ function performanceFallback(
     groupName,
     title: `${event.displayName} — ${performance.displayName}`,
     date: performance.date,
-    venueName: performance.venue.displayName,
+    venueName: factualVenueName(performance.venue),
   };
 }
 
@@ -230,15 +242,72 @@ function performanceAction(
   };
 }
 
+function participantNames(
+  group: ProjectionGroup,
+  siteIds: readonly PublicAtlasSiteId[] | undefined,
+  options: EventPresentationOptions,
+): string {
+  return (siteIds ?? [group.siteId])
+    .map(
+      (id) =>
+        options.groupNames?.[id] ??
+        (id === group.siteId ? group.displayName : id),
+    )
+    .join(" / ");
+}
+
+function withProjectionNames(
+  projection: PublicAtlasProjectionV1,
+  options: EventPresentationOptions,
+): EventPresentationOptions {
+  return {
+    ...options,
+    groupNames: {
+      ...Object.fromEntries(
+        projection.groups.map((group) => [group.siteId, group.displayName]),
+      ),
+      ...options.groupNames,
+    },
+  };
+}
+
 function mapEventSummary(
   group: ProjectionGroup,
   event: ProjectionEvent,
   sourceRevision: string,
   options: EventPresentationOptions,
 ): EventListItemViewModel {
-  const groupName = options.groupNames?.[group.siteId] ?? group.displayName;
+  const groupName = participantNames(
+    group,
+    event.participatingSiteIds,
+    options,
+  );
   return {
     eventId: event.id,
+    participatingSiteIds: event.participatingSiteIds ?? [group.siteId],
+    eventType: event.eventType ?? "concert",
+    years: [
+      ...new Set([
+        event.dates.start.slice(0, 4),
+        ...event.performances.map((performance) =>
+          performance.date.slice(0, 4),
+        ),
+      ]),
+    ],
+    sortDate: event.dates.end,
+    hasUpcoming:
+      event.lifecycle === "scheduled" ||
+      event.performances.some(
+        (performance) => performance.lifecycle === "scheduled",
+      ),
+    venues: [
+      ...new Set([
+        event.venue.displayName,
+        ...event.performances.map(
+          (performance) => performance.venue.displayName,
+        ),
+      ]),
+    ],
     siteId: group.siteId,
     groupName,
     accentColor: options.groupAccents?.[group.siteId] ?? "#b99b71",
@@ -275,9 +344,20 @@ function mapPerformanceSummary(
   sourceRevision: string,
   options: EventPresentationOptions,
 ): PerformanceSummaryViewModel {
-  const groupName = options.groupNames?.[group.siteId] ?? group.displayName;
+  const groupName = participantNames(
+    group,
+    performance.participatingSiteIds,
+    options,
+  );
   return {
     performanceId: performance.id,
+    setlistStatus:
+      performance.setlistStatus ??
+      (performance.setlist.length
+        ? performance.verificationStatus === "verified"
+          ? "complete"
+          : "partial"
+        : "unavailable"),
     performanceName: performance.displayName,
     venueName: performance.venue.displayName,
     date: performance.date,
@@ -465,6 +545,7 @@ export function mapEventList(
   projection: PublicAtlasProjectionV1,
   options: EventPresentationOptions = {},
 ): readonly EventListItemViewModel[] {
+  options = withProjectionNames(projection, options);
   return projection.groups.flatMap((group) =>
     group.events.map((event) =>
       mapEventSummary(group, event, projection.sourceRevision, options),
@@ -477,6 +558,7 @@ export function mapEventDetail(
   eventId: NamespacedEntityId<"event">,
   options: EventPresentationOptions = {},
 ): EventDetailViewModel | null {
+  options = withProjectionNames(projection, options);
   const found = findEvent(projection, eventId);
   if (!found) {
     return null;
@@ -505,6 +587,7 @@ export function mapPerformanceDetail(
   performanceId: NamespacedEntityId<"performance">,
   options: EventPresentationOptions = {},
 ): PerformanceDetailViewModel | null {
+  options = withProjectionNames(projection, options);
   const found = findPerformance(projection, performanceId);
   if (!found) {
     return null;
@@ -517,8 +600,11 @@ export function mapPerformanceDetail(
       projection.sourceRevision,
       options,
     ),
-    groupName:
-      options.groupNames?.[found.group.siteId] ?? found.group.displayName,
+    groupName: participantNames(
+      found.group,
+      found.performance.participatingSiteIds,
+      options,
+    ),
     eventId: found.event.id,
     eventName: found.event.displayName,
     eventDateRange: dateRangeLabel(found.event.dates),
@@ -528,7 +614,11 @@ export function mapPerformanceDetail(
         entityId: found.event.id,
         sourceRevision: projection.sourceRevision,
         fallback: eventFallback(
-          options.groupNames?.[found.group.siteId] ?? found.group.displayName,
+          participantNames(
+            found.group,
+            found.event.participatingSiteIds,
+            options,
+          ),
           found.event,
         ),
       },
@@ -548,6 +638,7 @@ export function resolveStaticPublicReference(
   reference: PublicEntityReference<"event" | "performance">,
   options: EventPresentationOptions = {},
 ): StaticPublicReferenceContext {
+  options = withProjectionNames(projection, options);
   if (reference.sourceRevision !== projection.sourceRevision) {
     return { status: "stale", reference };
   }
@@ -577,12 +668,20 @@ export function resolveStaticPublicReference(
     performance = performanceResult.performance;
   }
 
-  const groupName =
-    options.groupNames?.[found.group.siteId] ?? found.group.displayName;
+  const groupName = participantNames(
+    found.group,
+    performance
+      ? performance.participatingSiteIds
+      : found.event.participatingSiteIds,
+    options,
+  );
   const eventReference: PublicEntityReference<"event"> = {
     entityId: found.event.id,
     sourceRevision: projection.sourceRevision,
-    fallback: eventFallback(groupName, found.event),
+    fallback: eventFallback(
+      participantNames(found.group, found.event.participatingSiteIds, options),
+      found.event,
+    ),
   };
   return {
     status: "resolved",
@@ -593,14 +692,14 @@ export function resolveStaticPublicReference(
       id: found.event.id,
       name: found.event.displayName,
       dateRange: dateRangeLabel(found.event.dates),
-      venueName: found.event.venue.displayName,
+      venueName: factualVenueName(found.event.venue),
     },
     performance: performance
       ? {
           id: performance.id,
           name: performance.displayName,
           date: performance.date,
-          venueName: performance.venue.displayName,
+          venueName: factualVenueName(performance.venue),
         }
       : null,
     canonicalEventHref: resolveExactCanonicalEventHref(

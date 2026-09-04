@@ -10,19 +10,43 @@ import {
   type EventsLocale,
 } from "../../i18n/events/messages";
 import { SHELL_ROUTES } from "../../i18n/shell/shell-routes";
+import { historyMessages } from "../../i18n/events/history-messages";
+import type { PublicAtlasProjectionV1 } from "../../contracts/public-atlas-projection";
 
 interface EventsDiscoveryProps {
   readonly events: readonly EventListItemViewModel[];
   readonly locale: EventsLocale;
+  readonly coverage?: PublicAtlasProjectionV1["catalogCoverage"];
 }
 
-export function EventsDiscovery({ events, locale }: EventsDiscoveryProps) {
+export function EventsDiscovery({
+  events,
+  locale,
+  coverage,
+}: EventsDiscoveryProps) {
   const messages = getEventsMessages(locale);
   const [siteId, setSiteId] = useState<"all" | PublicAtlasSiteId>("all");
-  const visible =
-    siteId === "all"
-      ? events
-      : events.filter((event) => event.siteId === siteId);
+  const copy = historyMessages[locale];
+  const [year, setYear] = useState("all");
+  const [eventType, setEventType] = useState("all");
+  const [query, setQuery] = useState("");
+  const [upcoming, setUpcoming] = useState(false);
+  const years = [...new Set(events.flatMap((event) => event.years))]
+    .sort()
+    .reverse();
+  const visible = events
+    .filter(
+      (event) =>
+        (siteId === "all" || event.participatingSiteIds.includes(siteId)) &&
+        (year === "all" || event.years.includes(year)) &&
+        (eventType === "all" || event.eventType === eventType) &&
+        (!upcoming || event.hasUpcoming) &&
+        `${event.eventName} ${event.venues.join(" ")}`
+          .normalize("NFKC")
+          .toLowerCase()
+          .includes(query.normalize("NFKC").trim().toLowerCase()),
+    )
+    .sort((a, b) => b.sortDate.localeCompare(a.sortDate));
   const groups = [
     ["all", messages.allGroups],
     ["equal-love", "=LOVE"],
@@ -35,7 +59,44 @@ export function EventsDiscovery({ events, locale }: EventsDiscoveryProps) {
       <header className="atlas-events__hero">
         <h1>{messages.discoveryTitle}</h1>
         <p>{messages.discoveryDescription}</p>
+        <p>{copy.note}</p>
       </header>
+      {coverage ? (
+        <details className="atlas-events__evidence">
+          <summary>{copy.coverage}</summary>
+          <ul>
+            {coverage
+              .filter((item) => siteId === "all" || item.siteId === siteId)
+              .map((item) => (
+                <li key={`${item.siteId}:${item.year}`}>
+                  {groups.find(([id]) => id === item.siteId)?.[1]} · {item.year}{" "}
+                  ·{" "}
+                  {item.status === "partial"
+                    ? messages.partial
+                    : messages.verified}
+                  {" · "}
+                  {
+                    events.filter(
+                      (event) =>
+                        event.participatingSiteIds.includes(item.siteId) &&
+                        event.years.includes(String(item.year)),
+                    ).length
+                  }{" "}
+                  {messages.events}
+                  {item.sourceUrls.map((url, index) => (
+                    <span key={url}>
+                      {" "}
+                      ·{" "}
+                      <a href={url} target="_blank" rel="noopener noreferrer">
+                        {messages.sources} {index + 1}
+                      </a>
+                    </span>
+                  ))}
+                </li>
+              ))}
+          </ul>
+        </details>
+      ) : null}
       <div
         aria-label={messages.group}
         className="atlas-events__filters"
@@ -51,6 +112,65 @@ export function EventsDiscovery({ events, locale }: EventsDiscoveryProps) {
             {label}
           </button>
         ))}
+      </div>
+      <div
+        className="atlas-events__filters atlas-events__filters--wrap"
+        role="group"
+        aria-label={copy.year}
+      >
+        {["all", ...years].map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={year === value}
+            onClick={() => setYear(value)}
+          >
+            {value === "all" ? `${copy.year}: ${copy.all}` : value}
+          </button>
+        ))}
+      </div>
+      <div
+        className="atlas-events__filters atlas-events__filters--wrap"
+        role="group"
+        aria-label={copy.type}
+      >
+        <button
+          type="button"
+          aria-pressed={eventType === "all"}
+          onClick={() => setEventType("all")}
+        >
+          {copy.type}: {copy.all}
+        </button>
+        {Object.entries(copy.types).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={eventType === value}
+            onClick={() => setEventType(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="atlas-events__filters atlas-events__filters--search">
+        <label>
+          {copy.venue}
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+        <button
+          type="button"
+          aria-pressed={upcoming}
+          onClick={() => setUpcoming(!upcoming)}
+        >
+          {copy.upcoming}
+        </button>
+        <p role="status">
+          {visible.length} / {events.length}
+        </p>
       </div>
       {visible.length === 0 ? (
         <p className="atlas-events__empty" role="status">
@@ -75,10 +195,11 @@ export function EventsDiscovery({ events, locale }: EventsDiscoveryProps) {
                     </span>
                     <span>
                       <EventDiscoveryIcon name="location" />
-                      <span>{event.venueName}</span>
+                      <span>{event.venues.join(" / ")}</span>
                     </span>
                   </p>
                   <p className="atlas-events__status">
+                    {copy.types[event.eventType]} ·{" "}
                     {getLifecycleLabel(messages, event.lifecycle)} ·{" "}
                     {event.performanceCount} {messages.performances}
                   </p>

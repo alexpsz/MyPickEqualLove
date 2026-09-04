@@ -60,6 +60,9 @@ export function PublicPerformancePage({
       <details className="atlas-events__setlist">
         <summary>
           {messages.setlist} · {performance.setlist.length}
+          {performance.setlistStatus === "partial"
+            ? ` · ${messages.partial}`
+            : ""}
         </summary>
         {performance.setlist.length === 0 ? (
           <p>{messages.noSetlist}</p>

@@ -38,6 +38,7 @@ export type AtlasVerificationStatus = "verified" | "partial" | "unverified";
 
 export interface ProjectionVenueSnapshot {
   readonly displayName: string;
+  readonly nameStatus?: "unpublished";
 }
 
 export interface ProjectionCoverage {
@@ -63,6 +64,8 @@ export interface ProjectionSetlistEntry {
 }
 
 export interface ProjectionPerformance {
+  readonly participatingSiteIds?: readonly PublicAtlasSiteId[];
+  readonly setlistStatus?: "complete" | "partial" | "unavailable";
   readonly id: NamespacedEntityId<"performance">;
   readonly displayName: string;
   readonly venue: ProjectionVenueSnapshot;
@@ -79,6 +82,17 @@ export interface ProjectionPerformance {
 }
 
 export interface ProjectionEvent {
+  readonly participatingSiteIds?: readonly PublicAtlasSiteId[];
+  readonly eventType?:
+    | "concert"
+    | "tour"
+    | "anniversary"
+    | "graduation"
+    | "fan-club"
+    | "festival"
+    | "release"
+    | "livestream";
+  readonly series?: string;
   readonly id: NamespacedEntityId<"event">;
   readonly displayName: string;
   readonly venue: ProjectionVenueSnapshot;
@@ -114,6 +128,13 @@ export type ProjectionGroupCounts = Readonly<
 >;
 
 export interface PublicAtlasProjectionV1 {
+  readonly catalogCoverage?: readonly {
+    readonly siteId: PublicAtlasSiteId;
+    readonly year: number;
+    readonly status: "partial" | "complete";
+    readonly sourceUrls: readonly string[];
+    readonly gaps: readonly string[];
+  }[];
   readonly schemaVersion: typeof PUBLIC_ATLAS_PROJECTION_SCHEMA_VERSION;
   readonly sourceCommit: string;
   readonly sourceRevision: string;
@@ -150,11 +171,18 @@ const UNRESOLVED_KINDS = ["venue", "song", "source"] as const;
 
 function parseVenue(value: unknown, path: string): ProjectionVenueSnapshot {
   const record = expectRecord(value, path);
-  expectExactKeys(record, path, ["displayName"]);
+  expectExactKeys(record, path, ["displayName"], ["nameStatus"]);
   return {
     displayName: expectString(record.displayName, `${path}.displayName`, {
       max: 256,
     }),
+    ...(record.nameStatus === undefined
+      ? {}
+      : {
+          nameStatus: expectLiteral(record.nameStatus, `${path}.nameStatus`, [
+            "unpublished",
+          ] as const),
+        }),
   };
 }
 
@@ -307,7 +335,7 @@ function parsePerformance(
       "excluded",
       "unresolved",
     ],
-    ["startAt"],
+    ["startAt", "setlistStatus", "participatingSiteIds"],
   );
   const parsedId = requireNamespacedEntityId(
     record.id,
@@ -357,6 +385,29 @@ function parsePerformance(
   }
   return {
     id: parsedId.id,
+    ...(record.participatingSiteIds === undefined
+      ? {}
+      : {
+          participatingSiteIds: expectArray(
+            record.participatingSiteIds,
+            `${path}.participatingSiteIds`,
+          ).map((id, i) =>
+            expectLiteral(
+              id,
+              `${path}.participatingSiteIds[${i}]`,
+              PUBLIC_ATLAS_SITE_IDS,
+            ),
+          ),
+        }),
+    ...(record.setlistStatus === undefined
+      ? {}
+      : {
+          setlistStatus: expectLiteral(
+            record.setlistStatus,
+            `${path}.setlistStatus`,
+            ["complete", "partial", "unavailable"] as const,
+          ),
+        }),
     displayName: expectString(record.displayName, `${path}.displayName`, {
       max: 256,
     }),
@@ -382,20 +433,25 @@ function parseEvent(
   sourceRevision: string,
 ): ProjectionEvent {
   const record = expectRecord(value, path);
-  expectExactKeys(record, path, [
-    "id",
-    "displayName",
-    "venue",
-    "dates",
-    "timezone",
-    "lifecycle",
-    "performances",
-    "verificationStatus",
-    "sourceUrls",
-    "coverage",
-    "excluded",
-    "unresolved",
-  ]);
+  expectExactKeys(
+    record,
+    path,
+    [
+      "id",
+      "displayName",
+      "venue",
+      "dates",
+      "timezone",
+      "lifecycle",
+      "performances",
+      "verificationStatus",
+      "sourceUrls",
+      "coverage",
+      "excluded",
+      "unresolved",
+    ],
+    ["participatingSiteIds", "eventType", "series"],
+  );
   const parsedId = requireNamespacedEntityId(record.id, `${path}.id`, "event");
   if (parsedId.siteId !== siteId) {
     throw new ContractValidationError(
@@ -414,8 +470,58 @@ function parseEvent(
     );
   }
   const timezone = expectIanaTimezone(record.timezone, `${path}.timezone`);
+  const participating =
+    record.participatingSiteIds === undefined
+      ? [siteId]
+      : expectArray(
+          record.participatingSiteIds,
+          `${path}.participatingSiteIds`,
+        );
+  if (
+    !participating.length ||
+    new Set(participating).size !== participating.length ||
+    !participating.includes(siteId)
+  ) {
+    throw new ContractValidationError(
+      `${path}.participatingSiteIds`,
+      "participants must be unique, nonempty and include canonical owner",
+    );
+  }
   return {
     id: parsedId.id,
+    ...(record.participatingSiteIds === undefined
+      ? {}
+      : {
+          participatingSiteIds: expectArray(
+            record.participatingSiteIds,
+            `${path}.participatingSiteIds`,
+          ).map((id, index) =>
+            expectLiteral(
+              id,
+              `${path}.participatingSiteIds[${index}]`,
+              PUBLIC_ATLAS_SITE_IDS,
+            ),
+          ),
+        }),
+    ...(record.eventType === undefined
+      ? {}
+      : {
+          eventType: expectLiteral(record.eventType, `${path}.eventType`, [
+            "concert",
+            "tour",
+            "anniversary",
+            "graduation",
+            "fan-club",
+            "festival",
+            "release",
+            "livestream",
+          ] as const),
+        }),
+    ...(record.series === undefined
+      ? {}
+      : {
+          series: expectString(record.series, `${path}.series`, { max: 256 }),
+        }),
     displayName: expectString(record.displayName, `${path}.displayName`, {
       max: 256,
     }),
@@ -552,14 +658,19 @@ export function parsePublicAtlasProjectionValue(
   value: unknown,
 ): PublicAtlasProjectionV1 {
   const record = expectRecord(value, "$");
-  expectExactKeys(record, "$", [
-    "schemaVersion",
-    "sourceCommit",
-    "sourceRevision",
-    "groupCounts",
-    "artifactHash",
-    "groups",
-  ]);
+  expectExactKeys(
+    record,
+    "$",
+    [
+      "schemaVersion",
+      "sourceCommit",
+      "sourceRevision",
+      "groupCounts",
+      "artifactHash",
+      "groups",
+    ],
+    ["catalogCoverage"],
+  );
   const schemaVersion = expectLiteral(record.schemaVersion, "$.schemaVersion", [
     PUBLIC_ATLAS_PROJECTION_SCHEMA_VERSION,
   ]);
@@ -602,14 +713,102 @@ export function parsePublicAtlasProjectionValue(
       ...event.performances.map((performance) => performance.id),
     ]),
   ]);
+  for (const group of groups)
+    for (const event of group.events)
+      for (const performance of event.performances) {
+        const participants = performance.participatingSiteIds ?? [group.siteId];
+        if (
+          !participants.length ||
+          new Set(participants).size !== participants.length ||
+          participants.some(
+            (id) =>
+              !(event.participatingSiteIds ?? [group.siteId]).includes(id),
+          )
+        )
+          throw new ContractValidationError(
+            performance.id,
+            "performance participants must be unique, nonempty and belong to event",
+          );
+        if (
+          performance.setlistStatus === "unavailable" &&
+          performance.setlist.length !== 0
+        )
+          throw new ContractValidationError(
+            performance.id,
+            "unavailable setlist cannot contain songs",
+          );
+        if (
+          (performance.setlistStatus === "complete" ||
+            performance.setlistStatus === "partial") &&
+          performance.setlist.length === 0
+        )
+          throw new ContractValidationError(
+            performance.id,
+            "available setlist must contain songs",
+          );
+      }
   if (new Set(structuralIds).size !== structuralIds.length) {
     throw new ContractValidationError(
       "$.groups",
       "group, event, and performance ids must be unique",
     );
   }
+  const coverageKeys = new Set<string>();
   return {
     schemaVersion,
+    ...(record.catalogCoverage === undefined
+      ? {}
+      : {
+          catalogCoverage: expectArray(
+            record.catalogCoverage,
+            "$.catalogCoverage",
+          ).map((value, index) => {
+            const path = `$.catalogCoverage[${index}]`;
+            const item = expectRecord(value, path);
+            expectExactKeys(item, path, [
+              "siteId",
+              "year",
+              "status",
+              "sourceUrls",
+              "gaps",
+            ]);
+            const entry = {
+              siteId: expectLiteral(
+                item.siteId,
+                `${path}.siteId`,
+                PUBLIC_ATLAS_SITE_IDS,
+              ),
+              year: expectInteger(item.year, `${path}.year`, {
+                min: 2017,
+                max: 2026,
+              }),
+              status: expectLiteral(item.status, `${path}.status`, [
+                "partial",
+                "complete",
+              ] as const),
+              sourceUrls: parseSourceUrls(
+                item.sourceUrls,
+                `${path}.sourceUrls`,
+              ),
+              gaps: expectArray(item.gaps, `${path}.gaps`).map((gap, i) =>
+                expectString(gap, `${path}.gaps[${i}]`, { max: 512 }),
+              ),
+            };
+            const key = `${entry.siteId}:${entry.year}`;
+            if (coverageKeys.has(key))
+              throw new ContractValidationError(
+                path,
+                "duplicate group-year coverage",
+              );
+            coverageKeys.add(key);
+            if (entry.status === "complete" && entry.gaps.length > 0)
+              throw new ContractValidationError(
+                path,
+                "complete coverage cannot contain gaps",
+              );
+            return entry;
+          }),
+        }),
     sourceCommit,
     sourceRevision,
     groupCounts: parseGroupCounts(record.groupCounts, "$.groupCounts", groups),
