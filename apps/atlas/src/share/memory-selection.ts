@@ -186,8 +186,10 @@ function candidatesFromDocument(
         highlights: [...entry.highlights],
         songs: entry.songRefs.slice(0, MEMORY_SONG_LIMIT).map((songRef) => ({
           groupName:
-            songGroupNames?.[songRef.fallback.groupName] ??
-            songRef.fallback.groupName,
+            songGroupNames &&
+            Object.hasOwn(songGroupNames, songRef.fallback.groupName)
+              ? songGroupNames[songRef.fallback.groupName]
+              : songRef.fallback.groupName,
           title: songRef.fallback.title,
         })),
         exactMyPickHref: context.exactMyPickHref,

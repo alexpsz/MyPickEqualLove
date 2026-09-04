@@ -486,6 +486,34 @@ test("Memory names legacy song source keys using the existing route mapping, nev
   );
 });
 
+test("Memory group lookup preserves prototype property names and unknown names as text", () => {
+  for (const groupName of [
+    "constructor",
+    "toString",
+    "__proto__",
+    "Unknown group",
+  ]) {
+    const document = journeyDocument();
+    document.journeys[0].experienceEntries[0].songRefs[0].fallback.groupName =
+      groupName;
+    const read = journeyContract.parseJourneyDocument(JSON.stringify(document));
+    assert.equal(read.status, "valid");
+    const result = createMemorySourceCandidates(read, undefined, {
+      "equal-love": "=LOVE",
+    });
+    assert.equal(result.status, "ready");
+    const candidate = result.candidates[0];
+    assert.equal(candidate.songs[0].groupName, groupName);
+    const built = createMemorySnapshot(
+      candidate,
+      disclosure({ songIndexes: [0] }),
+      messages.localGroupName,
+    );
+    assert.equal(built.ok, true);
+    assert.equal(built.snapshot.selected.songs[0].value.groupName, groupName);
+  }
+});
+
 test("real catalog references preserve a selected cross-group song independently of joint-event ownership", async () => {
   const projection = JSON.parse(
     await readFile(
