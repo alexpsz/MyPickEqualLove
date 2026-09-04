@@ -49,6 +49,100 @@ import {
 import { ARCHETYPE_ACCENT_OUTLINE } from "../../src/utils/archetypeAccent";
 import ArchetypeRadarChart from "../../src/components/ArchetypeRadarChart";
 import OshimenPreferenceControl from "../../src/components/OshimenPreferenceControl";
+import {
+  compareBoardSnapshots,
+  deriveBoardChanges,
+} from "../../src/utils/boardTimeCapsule";
+import type { BoardSnapshot } from "../../src/utils/boardStorage";
+import { TIME_CAPSULE_COPY } from "../../src/i18n/timeCapsule";
+
+test("time capsule preserves snapshots, classifies signed movement and rejects invalid boards", () => {
+  const slots = getSortedExperienceSlots(STANDARD_PICK_EXPERIENCE);
+  const before: BoardSnapshot = {
+    id: "before",
+    name: "Before",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    projectId: STANDARD_PICK_EXPERIENCE.projectId,
+    experienceId: STANDARD_PICK_EXPERIENCE.id,
+    contextId: null,
+    picks: Object.fromEntries(slots.map((slot, i) => [slot.id, SONGS[i].id])),
+  };
+  const after: BoardSnapshot = {
+    ...before,
+    id: "after",
+    picks: {
+      ...before.picks,
+      [slots[0].id]: SONGS[1].id,
+      [slots[1].id]: SONGS[0].id,
+      [slots[9].id]: SONGS[10].id,
+    },
+  };
+  const frozen = JSON.stringify([before, after]);
+  const ids = new Set(SONGS.map((song) => song.id));
+  const result = compareBoardSnapshots(before, after, slots, ids)!;
+  assert.ok(result);
+  const changes = deriveBoardChanges(result);
+  assert.equal(
+    changes.find((change) => change.songId === SONGS[1].id)?.kind,
+    "up",
+  );
+  assert.equal(
+    changes.find((change) => change.songId === SONGS[0].id)?.kind,
+    "down",
+  );
+  assert.equal(
+    changes.find((change) => change.songId === SONGS[9].id)?.kind,
+    "left",
+  );
+  assert.equal(
+    changes.find((change) => change.songId === SONGS[10].id)?.kind,
+    "entered",
+  );
+  assert.equal(
+    changes.filter((change) => change.kind === "unchanged").length,
+    7,
+  );
+  assert.equal(JSON.stringify([before, after]), frozen);
+  assert.ok(
+    deriveBoardChanges(
+      compareBoardSnapshots(before, before, slots, ids)!,
+    ).every((change) => change.kind === "unchanged"),
+  );
+  for (const invalid of [
+    { ...after, projectId: "other" },
+    { ...after, picks: {} },
+    { ...after, picks: { ...after.picks, extra: SONGS[12].id } },
+    { ...after, picks: { ...after.picks, [slots[0].id]: "unknown" } },
+    { ...after, picks: { ...after.picks, [slots[0].id]: SONGS[0].id } },
+  ])
+    assert.equal(compareBoardSnapshots(before, invalid, slots, ids), null);
+  assert.equal(
+    compareBoardSnapshots(before, after, slots.slice(0, 6), ids),
+    null,
+  );
+  for (const locale of ["en", "ja", "ko", "zh-CN"] as const) {
+    const markup = renderToStaticMarkup(
+      createElement(BoardComparisonExport, {
+        exportCanvasId: "capsule",
+        experience: STANDARD_PICK_EXPERIENCE,
+        comparison: result,
+        affinity: deriveBoardAffinity(result)!,
+        locale,
+        showTitles: true,
+        showQrCode: false,
+        templateId: "classic",
+        sizePresetId: "portrait",
+        pageUrl: "https://mypick.kozueginko.com/",
+        timeCapsule: { before: "Before", after: "After" },
+      }),
+    );
+    assert.ok(markup.includes(TIME_CAPSULE_COPY[locale].title));
+    for (const label of ["entered", "left", "up", "down", "unchanged"] as const)
+      assert.ok(markup.includes(TIME_CAPSULE_COPY[locale][label]));
+    assert.ok(markup.includes('data-export-content-kind="time-capsule"'));
+  }
+});
 
 type ImageEventType = "load" | "error";
 type ImageListener = () => void;

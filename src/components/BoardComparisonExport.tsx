@@ -17,8 +17,10 @@ import type { PickExperience } from "../schema/pick-experience";
 import type { BoardAffinity } from "../utils/boardAffinity";
 import type { AvailableBoardComparison } from "../utils/boardComparison";
 import ExportQrCode from "./ExportQrCode";
+import BoardTimeCapsuleExport from "./BoardTimeCapsuleExport";
 
 interface BoardComparisonExportProps {
+  timeCapsule?: { before: string; after: string };
   exportCanvasId: string;
   experience: PickExperience;
   context?: ExperienceContext;
@@ -38,6 +40,7 @@ const EXPORT_FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif';
 
 export default function BoardComparisonExport({
+  timeCapsule,
   exportCanvasId,
   experience,
   context,
@@ -68,6 +71,20 @@ export default function BoardComparisonExport({
     .join(" · ");
   const sharedGridRows = Math.max(1, Math.ceil(comparison.shared.length / 2));
   const pageLabel = formatPageLabel(pageUrl);
+
+  if (timeCapsule)
+    return (
+      <BoardTimeCapsuleExport
+        exportCanvasId={exportCanvasId}
+        comparison={comparison}
+        locale={locale}
+        labels={timeCapsule}
+        composition={composition}
+        selectedBy={selectedByLabel}
+        pageUrl={pageUrl}
+        showQrCode={showQrCode}
+      />
+    );
 
   return (
     <div

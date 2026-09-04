@@ -27,6 +27,7 @@ interface AnchoredOptionMenuProps<T extends string> {
   disabled: boolean;
   compact?: boolean;
   fullWidth?: boolean;
+  selectionRole?: "menu" | "listbox";
 }
 
 export default function AnchoredOptionMenu<T extends string>({
@@ -37,6 +38,7 @@ export default function AnchoredOptionMenu<T extends string>({
   disabled,
   compact = false,
   fullWidth = false,
+  selectionRole = "menu",
 }: AnchoredOptionMenuProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
   const menuId = useId();
@@ -131,8 +133,15 @@ export default function AnchoredOptionMenu<T extends string>({
   };
 
   const handleMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      closeMenu(true);
+      return;
+    }
     if (event.key === "Tab") {
       event.preventDefault();
+      event.stopPropagation();
       const focusTarget = event.shiftKey
         ? triggerRef.current
         : findNextDocumentTabStop(triggerRef.current);
@@ -197,10 +206,10 @@ export default function AnchoredOptionMenu<T extends string>({
         }}
         onKeyDown={handleTriggerKeyDown}
         aria-labelledby={`${labelId} ${valueId}`}
-        aria-haspopup="menu"
+        aria-haspopup={selectionRole}
         aria-expanded={isOpen}
         aria-controls={isOpen ? menuId : undefined}
-        className={`flex min-h-11 w-full items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--line-strong)] bg-[var(--paper)] px-3 text-left text-[13px] font-medium text-[var(--foreground)] outline-none transition-[border-color,box-shadow,background-color] duration-150 focus:border-[var(--focus-ring)] focus:ring-2 focus:ring-[var(--focus-ring)] disabled:opacity-50 ${
+        className={`flex min-h-11 min-w-0 w-full items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--line-strong)] bg-[var(--paper)] px-3 text-left text-[13px] font-medium text-[var(--foreground)] outline-none transition-[border-color,box-shadow,background-color] duration-150 focus:border-[var(--focus-ring)] focus:ring-2 focus:ring-[var(--focus-ring)] disabled:opacity-50 ${
           isOpen ? "bg-[var(--project-primary-wash)]" : ""
         }`}
       >
@@ -225,7 +234,7 @@ export default function AnchoredOptionMenu<T extends string>({
         {(_, presenceState) => (
           <m.div
             id={menuId}
-            role="menu"
+            role={selectionRole}
             aria-label={label}
             aria-hidden={presenceState === "exiting"}
             inert={presenceState === "exiting"}
@@ -248,9 +257,14 @@ export default function AnchoredOptionMenu<T extends string>({
                     optionRefs.current[index] = element;
                   }}
                   type="button"
-                  role="menuitemradio"
+                  role={
+                    selectionRole === "listbox" ? "option" : "menuitemradio"
+                  }
                   tabIndex={-1}
-                  aria-checked={selected}
+                  aria-checked={selectionRole === "menu" ? selected : undefined}
+                  aria-selected={
+                    selectionRole === "listbox" ? selected : undefined
+                  }
                   onClick={() => handleSelect(option.value)}
                   className={`group flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left outline-none transition-[background-color,color,transform] duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)] active:scale-[0.985] ${
                     selected
@@ -260,7 +274,7 @@ export default function AnchoredOptionMenu<T extends string>({
                 >
                   <span
                     lang={option.lang}
-                    className="min-w-0 flex-1 truncate text-[14px] font-medium tracking-[-0.01em]"
+                    className={`min-w-0 flex-1 text-[14px] font-medium tracking-[-0.01em] ${selectionRole === "listbox" ? "break-words whitespace-normal" : "truncate"}`}
                   >
                     {option.label}
                   </span>

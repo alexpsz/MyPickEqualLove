@@ -48,6 +48,7 @@ export interface ExportRenderRequest {
 
 export interface ExportComparisonPayload {
   locale: AppLocale;
+  timeCapsule?: { before: string; after: string };
   shared: {
     projectId: string;
     experienceId: string;
@@ -303,6 +304,15 @@ function isExportComparisonPayload(
   value: unknown,
 ): value is ExportComparisonPayload {
   if (!isRecord(value) || !isAppLocale(value.locale)) return false;
+  if (
+    value.timeCapsule !== undefined &&
+    (!isRecord(value.timeCapsule) ||
+      ![value.timeCapsule.before, value.timeCapsule.after].every(
+        (label) =>
+          typeof label === "string" && label.length > 0 && label.length <= 160,
+      ))
+  )
+    return false;
   const shared = value.shared;
   return (
     isRecord(shared) &&

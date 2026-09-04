@@ -245,6 +245,8 @@ import BoardLibraryModal, {
   type BoardLibraryActionResult,
 } from "./BoardLibraryModal";
 import BoardComparisonExport from "./BoardComparisonExport";
+import { compareBoardSnapshots } from "../utils/boardTimeCapsule";
+import { TIME_CAPSULE_COPY } from "../i18n/timeCapsule";
 import BoardInsightsPanel from "./BoardInsightsPanel";
 import LocalBackupPanel from "./LocalBackupPanel";
 import BoardShareImportModal, {
@@ -3478,128 +3480,171 @@ export default function PickExperienceClient({
     () => generateImage("insights"),
     [generateImage],
   );
-  const handleGenerateComparisonImage = useCallback(async () => {
-    if (
-      generatingRef.current ||
-      boardShareDialog?.kind !== "import" ||
-      !boardShareDialog.comparison ||
-      !pendingBoardShareImport ||
-      boardShareComparisonAvailability?.availability !== "available"
-    ) {
-      return;
-    }
+  const handleGenerateComparisonImage = useCallback(
+    async (capsule?: { before: BoardSnapshot; after: BoardSnapshot }) => {
+      if (
+        generatingRef.current ||
+        (!capsule &&
+          (boardShareDialog?.kind !== "import" ||
+            !boardShareDialog.comparison ||
+            !pendingBoardShareImport ||
+            boardShareComparisonAvailability?.availability !== "available"))
+      ) {
+        return;
+      }
 
-    // The comparison export consumes only this verified in-memory snapshot.
-    // It does not call reset/import transactions or mutate export options.
-    const comparison = boardShareComparisonAvailability;
-    const affinity = deriveBoardAffinity(comparison);
-    if (!affinity) return;
+      // The comparison export consumes only this verified in-memory snapshot.
+      // It does not call reset/import transactions or mutate export options.
+      const comparison = capsule
+        ? compareBoardSnapshots(
+            capsule.before,
+            capsule.after,
+            slots,
+            new Set(Object.keys(SONGS_BY_ID)),
+          )
+        : boardShareComparisonAvailability;
+      if (!comparison || comparison.availability !== "available") return;
+      if (
+        capsule &&
+        (capsule.before.projectId !== experience.projectId ||
+          capsule.before.experienceId !== experience.id ||
+          capsule.before.contextId !== (effectiveContextId ?? null))
+      )
+        return;
+      const timeCapsule = capsule
+        ? {
+            before: `${capsule.before.name} · ${new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(capsule.before.createdAt))}`,
+            after: `${capsule.after.name} · ${new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(capsule.after.createdAt))}`,
+          }
+        : undefined;
+      const affinity = deriveBoardAffinity(comparison);
+      if (!affinity) return;
 
-    const currentPicks = filterStoredPicksForExperience({
-      experience,
-      storedPicks: storedPicksRef.current,
-      contextId: effectiveContextId,
-    });
-    const comparisonInputKey = JSON.stringify({
-      projectId: experience.projectId,
-      experienceId: experience.id,
-      contextId: effectiveContextId ?? null,
-      formulaId: affinity.formulaId,
-      shared: comparison.shared,
-      onlyCurrent: comparison.onlyCurrent,
-      onlyShared: comparison.onlyShared,
-    });
-    const generationId = ++previewGenerationIdRef.current;
-    const optionsKey = getPreviewOptionsKey(
-      showTitles,
-      false,
-      showQrCode,
-      activeTemplateId,
-      "comparison",
-      DEFAULT_EXPORT_SIZE_PRESET_ID,
-      comparisonInputKey,
-    );
-    const captureController = new AbortController();
-    activePreviewCaptureAbortRef.current = captureController;
-    generatingRef.current = true;
-    setGenerating(true);
+      const currentPicks = filterStoredPicksForExperience({
+        experience,
+        storedPicks: capsule?.after.picks ?? storedPicksRef.current,
+        contextId: effectiveContextId,
+      });
+      const comparisonInputKey = JSON.stringify({
+        projectId: experience.projectId,
+        experienceId: experience.id,
+        contextId: effectiveContextId ?? null,
+        formulaId: affinity.formulaId,
+        timeCapsule,
+        shared: comparison.shared,
+        onlyCurrent: comparison.onlyCurrent,
+        onlyShared: comparison.onlyShared,
+      });
+      const generationId = ++previewGenerationIdRef.current;
+      const optionsKey = getPreviewOptionsKey(
+        showTitles,
+        false,
+        showQrCode,
+        activeTemplateId,
+        "comparison",
+        DEFAULT_EXPORT_SIZE_PRESET_ID,
+        comparisonInputKey,
+      );
+      const captureController = new AbortController();
+      activePreviewCaptureAbortRef.current = captureController;
+      generatingRef.current = true;
+      setGenerating(true);
 
-    try {
-      const dataUrl = await captureExportImageInFrame(
-        {
-          kind: "comparison",
-          experienceId: experience.id,
-          contextId: effectiveContextId,
-          picks: { ...currentPicks },
-          showTitles,
-          transparentBg: false,
-          showQrCode,
-          templateId: activeTemplateId,
-          sizePresetId: DEFAULT_EXPORT_SIZE_PRESET_ID,
-          selectedBy: exportNickname,
-          pageUrl,
-          comparison: {
-            locale,
-            shared: {
-              projectId: pendingBoardShareImport.payload.p,
-              experienceId: pendingBoardShareImport.payload.e,
-              contextId: pendingBoardShareImport.payload.c ?? undefined,
-              picks: { ...pendingBoardShareImport.picks },
+      try {
+        const dataUrl = await captureExportImageInFrame(
+          {
+            kind: "comparison",
+            experienceId: experience.id,
+            contextId: effectiveContextId,
+            picks: { ...currentPicks },
+            showTitles,
+            transparentBg: false,
+            showQrCode,
+            templateId: activeTemplateId,
+            sizePresetId: DEFAULT_EXPORT_SIZE_PRESET_ID,
+            selectedBy: exportNickname,
+            pageUrl,
+            comparison: {
+              locale,
+              timeCapsule,
+              shared: {
+                projectId:
+                  capsule?.before.projectId ??
+                  pendingBoardShareImport!.payload.p,
+                experienceId:
+                  capsule?.before.experienceId ??
+                  pendingBoardShareImport!.payload.e,
+                contextId: capsule
+                  ? (capsule.before.contextId ?? undefined)
+                  : (pendingBoardShareImport!.payload.c ?? undefined),
+                picks: {
+                  ...(capsule?.before.picks ?? pendingBoardShareImport!.picks),
+                },
+              },
             },
           },
-        },
-        { signal: captureController.signal },
-      );
+          { signal: captureController.signal },
+        );
 
-      if (generationId === previewGenerationIdRef.current) {
-        setPendingBoardShareImport(null);
-        setBoardShareDialog(null);
-        setPreview({
-          kind: "comparison",
-          comparisonInputKey,
-          dataUrl,
-          optionsKey,
-          imageFileName: getComparisonImageFileName(posterImageFileName),
-          pageUrl,
-          previewLabel: t("boardComparison.exportPreviewLabel"),
-          shareText: t("boardComparison.exportShareText", {
-            shared: affinity.sharedSongCount,
-            score: affinity.points,
-          }),
-          shareHashtags: experience.share.hashtags.slice(),
-          shareTitle: t("boardComparison.exportShareTitle"),
-        });
-      }
-    } catch (error) {
-      if (!isAbortError(error)) {
-        console.error("Failed to generate board comparison image", error);
         if (generationId === previewGenerationIdRef.current) {
-          window.alert(t("errors.imageGenerationFailed"));
+          if (capsule) setShowBoardLibrary(false);
+          setPendingBoardShareImport(null);
+          setBoardShareDialog(null);
+          setPreview({
+            kind: "comparison",
+            comparisonInputKey,
+            dataUrl,
+            optionsKey,
+            imageFileName: getComparisonImageFileName(posterImageFileName),
+            pageUrl,
+            previewLabel: capsule
+              ? TIME_CAPSULE_COPY[locale].title
+              : t("boardComparison.exportPreviewLabel"),
+            shareText: capsule
+              ? TIME_CAPSULE_COPY[locale].title
+              : t("boardComparison.exportShareText", {
+                  shared: affinity.sharedSongCount,
+                  score: affinity.points,
+                }),
+            shareHashtags: experience.share.hashtags.slice(),
+            shareTitle: capsule
+              ? TIME_CAPSULE_COPY[locale].title
+              : t("boardComparison.exportShareTitle"),
+          });
         }
+      } catch (error) {
+        if (!isAbortError(error)) {
+          console.error("Failed to generate board comparison image", error);
+          if (generationId === previewGenerationIdRef.current) {
+            window.alert(t("errors.imageGenerationFailed"));
+          }
+        }
+      } finally {
+        if (activePreviewCaptureAbortRef.current === captureController) {
+          activePreviewCaptureAbortRef.current = null;
+        }
+        generatingRef.current = false;
+        setGenerating(false);
       }
-    } finally {
-      if (activePreviewCaptureAbortRef.current === captureController) {
-        activePreviewCaptureAbortRef.current = null;
-      }
-      generatingRef.current = false;
-      setGenerating(false);
-    }
-  }, [
-    activeTemplateId,
-    boardShareComparisonAvailability,
-    boardShareDialog,
-    effectiveContextId,
-    experience,
-    exportNickname,
-    locale,
-    pageUrl,
-    pendingBoardShareImport,
-    posterImageFileName,
-    showQrCode,
-    showTitles,
-    storedPicksRef,
-    t,
-  ]);
+    },
+    [
+      activeTemplateId,
+      boardShareComparisonAvailability,
+      slots,
+      boardShareDialog,
+      effectiveContextId,
+      experience,
+      exportNickname,
+      locale,
+      pageUrl,
+      pendingBoardShareImport,
+      posterImageFileName,
+      showQrCode,
+      showTitles,
+      storedPicksRef,
+      t,
+    ],
+  );
 
   const previewKind = preview?.kind ?? "picks";
   const previewSizePresetId =
@@ -4268,6 +4313,10 @@ export default function PickExperienceClient({
               currentPicks={storedPicks}
               slots={uiSlots}
               writable={boardLibraryWritable}
+              generating={generating}
+              onGenerateTimeCapsule={(before, after) => {
+                void handleGenerateComparisonImage({ before, after });
+              }}
               presenceState={presenceState}
               onSave={handleSaveBoard}
               onRename={handleRenameBoard}
@@ -4561,6 +4610,7 @@ export default function PickExperienceClient({
               context={activeContext}
               exportCanvasId={exportCanvasId}
               comparison={frameBoardComparison}
+              timeCapsule={frameCaptureRequest.comparison.timeCapsule}
               affinity={frameBoardAffinity}
               locale={frameCaptureRequest.comparison.locale}
               showTitles={showTitles}

@@ -17,6 +17,7 @@ import AppIcon from "./AppIcon";
 import { APPLE_OPACITY, APPLE_SPRING_GENTLE } from "./AppleMotion";
 import JapaneseContent from "./JapaneseContent";
 import type { PresenceState } from "./MotionPresence";
+import BoardTimeCapsule from "./BoardTimeCapsule";
 
 export type BoardLibraryActionResult =
   | { ok: true; name: string }
@@ -33,6 +34,8 @@ interface BoardLibraryModalProps {
   onDelete: (snapshotId: string) => BoardLibraryActionResult;
   onRestore: (snapshot: BoardSnapshot) => BoardLibraryActionResult;
   onClose: () => void;
+  onGenerateTimeCapsule?: (before: BoardSnapshot, after: BoardSnapshot) => void;
+  generating?: boolean;
 }
 
 export default function BoardLibraryModal({
@@ -46,6 +49,8 @@ export default function BoardLibraryModal({
   onDelete,
   onRestore,
   onClose,
+  onGenerateTimeCapsule,
+  generating = false,
 }: BoardLibraryModalProps) {
   const { locale, t } = useLocale();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -317,6 +322,14 @@ export default function BoardLibraryModal({
                 </p>
               </section>
 
+              {onGenerateTimeCapsule && slots.length === 10 ? (
+                <BoardTimeCapsule
+                  snapshots={snapshots}
+                  slots={slots}
+                  generating={generating}
+                  onGenerate={onGenerateTimeCapsule}
+                />
+              ) : null}
               <section aria-labelledby="saved-boards-heading">
                 <h3
                   id="saved-boards-heading"
