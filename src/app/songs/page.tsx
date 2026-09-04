@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SongCatalogIndex } from "../../components/SongCatalogPages";
 import { PROJECT_CONFIG } from "../../config/project";
-import { SONGS } from "../../data/songs";
+import { SONGS, MEMBERS_BY_ID } from "../../data/songs";
 import { SONG_CATALOG_PATH } from "../../utils/songRoutes";
 
 export const dynamic = "force-static";
@@ -14,13 +14,6 @@ export const metadata: Metadata = {
   },
 };
 
-const CATALOG_SONGS = SONGS.map(({ id, title, coverUrl, releaseDate }) => ({
-  id,
-  title,
-  coverUrl,
-  releaseDate,
-}));
-
 export default function SongsPage() {
-  return <SongCatalogIndex songs={CATALOG_SONGS} />;
+  return <SongCatalogIndex songs={SONGS} members={MEMBERS_BY_ID} />;
 }

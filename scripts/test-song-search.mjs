@@ -80,6 +80,106 @@ const {
   shouldShowGraduatedMemberFeaturesByDefault,
 } = await import(moduleUrl);
 
+const discoverySource = await readFile(
+  new URL("../src/utils/songDiscovery.ts", import.meta.url),
+  "utf8",
+);
+const routesSource = await readFile(
+  new URL("../src/utils/songRoutes.ts", import.meta.url),
+  "utf8",
+);
+const asModuleUrl = (text) =>
+  `data:text/javascript;base64,${Buffer.from(text).toString("base64")}`;
+const discoveryCompiled = ts
+  .transpileModule(discoverySource, { compilerOptions })
+  .outputText.replace('"./songCredits"', JSON.stringify(creditsModuleUrl))
+  .replace('"./songSearch"', JSON.stringify(moduleUrl))
+  .replace(
+    '"./songRoutes"',
+    JSON.stringify(
+      asModuleUrl(
+        ts.transpileModule(routesSource, { compilerOptions }).outputText,
+      ),
+    ),
+  );
+const {
+  readDiscovery,
+  discoveryHref,
+  discoverSongs,
+  songCreators,
+  DEFAULT_DISCOVERY,
+} = await import(asModuleUrl(discoveryCompiled));
+
+test("discovery URLs round-trip Unicode and reserved characters; malformed modes fall back", () => {
+  const state = {
+    ...DEFAULT_DISCOVERY,
+    q: "＝LOVE & 夏?",
+    year: "2026",
+    creator: "a/b",
+    view: "creators",
+    sort: "oldest",
+  };
+  assert.deepEqual(readDiscovery(discoveryHref(state).split("?")[1]), state);
+  assert.equal(discoveryHref(DEFAULT_DISCOVERY), "/songs/");
+  assert.equal(readDiscovery("?sort=bad&view=bad").sort, "relevance");
+  assert.equal(readDiscovery("?sort=bad&view=bad").view, "songs");
+});
+
+for (const project of ["equal-love", "nearly-equal-joy", "not-equal-me"]) {
+  test(`${project}: discovery uses only supplied catalog; release and creator drill-downs are exact`, async () => {
+    const songs = JSON.parse(
+      await readFile(
+        new URL(`../src/projects/${project}/songs.json`, import.meta.url),
+        "utf8",
+      ),
+    );
+    const all = discoverSongs(songs, {}, DEFAULT_DISCOVERY);
+    assert.equal(all.length, songs.length);
+    const release = songs.find((song) => song.releaseId).releaseId;
+    const released = discoverSongs(
+      songs,
+      {},
+      { ...DEFAULT_DISCOVERY, release },
+    );
+    assert.ok(released.length > 0);
+    assert.ok(released.every((song) => song.releaseId === release));
+    const creator = songs.flatMap(songCreators)[0];
+    assert.ok(creator);
+    const credited = discoverSongs(
+      songs,
+      {},
+      { ...DEFAULT_DISCOVERY, creator: creator.id },
+    );
+    assert.ok(credited.length > 0);
+    assert.ok(
+      credited.every((song) =>
+        songCreators(song).some((item) => item.id === creator.id),
+      ),
+    );
+    assert.deepEqual(
+      discoverSongs(
+        songs,
+        {},
+        { ...DEFAULT_DISCOVERY, creator: "unknown-creator" },
+      ),
+      [],
+    );
+    const oldest = discoverSongs(
+      songs,
+      {},
+      { ...DEFAULT_DISCOVERY, sort: "oldest" },
+    );
+    assert.deepEqual(
+      oldest.map((song) => song.releaseDate ?? ""),
+      oldest.map((song) => song.releaseDate ?? "").sort(),
+    );
+    assert.deepEqual(
+      songCreators({ ...songs[0], sourceStatus: "unverified" }),
+      [],
+    );
+  });
+}
+
 const storageSource = await readFile(storageSourceUrl, "utf8");
 const storageCompiled = ts.transpileModule(storageSource, {
   compilerOptions,

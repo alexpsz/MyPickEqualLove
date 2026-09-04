@@ -20,11 +20,15 @@ async function outputFixture(t) {
   return root;
 }
 
-function inspect(outputDirectory, { experienceSlugs = [], songIds = [] } = {}) {
+function inspect(
+  outputDirectory,
+  { experienceSlugs = [], songIds = [], discoveryRoutes = [] } = {},
+) {
   return inspectMyPickOutputIsolation({
     experienceSlugs,
     outputDirectory,
     songIds,
+    discoveryRoutes,
   });
 }
 
@@ -37,6 +41,8 @@ test("the MyPick output isolation inventory accepts the exact route families", a
     "songs/index.html",
     "songs/song-1/index.html",
     "live/event-1/index.html",
+    "releases/release-1/index.html",
+    "creators/creator-1/index.html",
   ]) {
     const filePath = path.join(output, relativePath);
     await mkdir(path.dirname(filePath), { recursive: true });
@@ -47,6 +53,7 @@ test("the MyPick output isolation inventory accepts the exact route families", a
     await inspect(output, {
       experienceSlugs: ["event-1"],
       songIds: ["song-1"],
+      discoveryRoutes: ["/releases/release-1/", "/creators/creator-1/"],
     }),
     [],
   );

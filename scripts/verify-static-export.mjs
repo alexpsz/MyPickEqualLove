@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { verifyGeneratedServiceWorker } from "./generate-service-worker.mjs";
 import { verifyStructuredDataExport } from "./verify-structured-data.mjs";
+import { loadSongDiscoveryRoutes } from "./song-discovery-routes.mjs";
 
 export const PROJECT_CONTRACTS = Object.freeze({
   "equal-love": Object.freeze({
@@ -102,6 +103,7 @@ export async function verifyStaticExport({
   const projects = await loadProjectExperiences(root);
   const expectedExperiences = projects.get(projectId) ?? [];
   const songIds = await loadProjectSongIds(root, projectId);
+  const discoveryRoutes = await loadSongDiscoveryRoutes(root, projectId);
   const foreignExperiences = Array.from(projects.entries())
     .filter(([candidateId]) => candidateId !== projectId)
     .flatMap(([, experiences]) => experiences);
@@ -204,10 +206,31 @@ export async function verifyStaticExport({
       experienceSlugs: expectedExperiences.map(({ slug }) => slug),
       outputDirectory: out,
       songIds,
+      discoveryRoutes,
     })),
   );
 
-  await verifySitemap(out, contract, expectedExperiences, songIds, violations);
+  for (const route of discoveryRoutes) {
+    const relative = `${route.slice(1)}index.html`;
+    const html = await readRequiredText(path.join(out, relative), violations);
+    if (html !== null) {
+      verifyCanonical(
+        html,
+        `${contract.siteUrl}${route}`,
+        relative,
+        violations,
+      );
+      verifyNoFrameworkError(html, relative, violations);
+    }
+  }
+  await verifySitemap(
+    out,
+    contract,
+    expectedExperiences,
+    songIds,
+    violations,
+    discoveryRoutes,
+  );
   await verifyReferencedAssets(out, contract.siteUrl, violations);
   violations.push(
     ...verifyStructuredDataExport({
@@ -228,7 +251,8 @@ export async function verifyStaticExport({
 
   return {
     projectId,
-    routes: 2 + songIds.length + expectedExperiences.length,
+    routes:
+      2 + songIds.length + expectedExperiences.length + discoveryRoutes.length,
   };
 }
 
@@ -236,6 +260,7 @@ export async function inspectMyPickOutputIsolation({
   experienceSlugs,
   outputDirectory,
   songIds,
+  discoveryRoutes = [],
 }) {
   const out = path.resolve(outputDirectory);
   const expectedHtml = new Set([
@@ -244,6 +269,7 @@ export async function inspectMyPickOutputIsolation({
     "_not-found/index.html",
     "index.html",
     "songs/index.html",
+    ...discoveryRoutes.map((route) => `${route.slice(1)}index.html`),
     ...experienceSlugs.map((slug) => `live/${slug}/index.html`),
     ...songIds.map(
       (songId) => `songs/${encodeURIComponent(songId)}/index.html`,
@@ -627,7 +653,14 @@ async function verifyProjectPublicAssets(
   }
 }
 
-async function verifySitemap(out, contract, experiences, songIds, violations) {
+async function verifySitemap(
+  out,
+  contract,
+  experiences,
+  songIds,
+  violations,
+  discoveryRoutes = [],
+) {
   const sitemapPath = path.join(out, "sitemap.xml");
   const sitemap = await readRequiredText(sitemapPath, violations);
   if (sitemap === null) return;
@@ -639,6 +672,7 @@ async function verifySitemap(out, contract, experiences, songIds, violations) {
   const expected = [
     `${contract.siteUrl}/`,
     `${contract.siteUrl}${SONG_CATALOG_PATH}`,
+    ...discoveryRoutes.map((route) => `${contract.siteUrl}${route}`),
     ...songIds.map(
       (songId) => `${contract.siteUrl}${getSongCanonicalPath(songId)}`,
     ),

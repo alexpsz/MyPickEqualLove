@@ -11,9 +11,16 @@ import {
   TRACK_TYPE_MESSAGE_KEYS,
 } from "../utils/songMetadata";
 import { getConfirmedSongCredits } from "../utils/songCredits";
-import { getSongPagePath, SONG_CATALOG_PATH } from "../utils/songRoutes";
+import {
+  getSongPagePath,
+  SONG_CATALOG_PATH,
+  RELEASE_CATALOG_PATH,
+  CREATOR_CATALOG_PATH,
+} from "../utils/songRoutes";
 import AppTopBar from "./AppTopBar";
 import Footer from "./Footer";
+import SongDiscoveryControls from "./SongDiscoveryControls";
+import type { DiscoveryState } from "../utils/songDiscovery";
 import JapaneseContent from "./JapaneseContent";
 import OfficialMediaLinks, {
   OfficialMediaCoverLink,
@@ -22,12 +29,16 @@ import { SongMembersSection, SongSourcesSection } from "./SongDetailSections";
 
 const SONG_CATALOG_BAR_BACKGROUND = `linear-gradient(90deg, ${PROJECT_THEME_COLOR}, var(--project-accent))`;
 
-type SongCatalogItem = Pick<Song, "id" | "title" | "coverUrl" | "releaseDate">;
-
 export function SongCatalogIndex({
   songs,
+  members,
+  initialState,
+  heading,
 }: {
-  songs: readonly SongCatalogItem[];
+  songs: readonly Song[];
+  members: Record<string, Member>;
+  initialState?: Partial<DiscoveryState>;
+  heading?: string;
 }) {
   const { t } = useLocale();
 
@@ -44,52 +55,64 @@ export function SongCatalogIndex({
             {t("songCatalog.eyebrow")}
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[var(--foreground)] sm:text-4xl">
-            {t("songCatalog.title", { group: PROJECT_CONFIG.groupName })}
+            {heading ? (
+              <JapaneseContent>{heading}</JapaneseContent>
+            ) : (
+              t("songCatalog.title", { group: PROJECT_CONFIG.groupName })
+            )}
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
             {t("songCatalog.description", { count: songs.length })}
           </p>
         </header>
 
-        <section
-          aria-label={t("songCatalog.title", {
-            group: PROJECT_CONFIG.groupName,
-          })}
-          className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        <SongDiscoveryControls
+          songs={songs}
+          members={members}
+          initialState={initialState}
         >
-          {songs.map((song) => (
-            <Link
-              key={song.id}
-              href={getSongPagePath(song.id)}
-              prefetch={false}
-              aria-label={t("songCatalog.openSongAria", {
-                title: song.title.ja,
+          {(results) => (
+            <section
+              aria-label={t("songCatalog.title", {
+                group: PROJECT_CONFIG.groupName,
               })}
-              className="official-panel group flex min-w-0 gap-3 p-3 transition-[border-color,box-shadow,transform] duration-150 hover:border-[var(--line-strong)] hover:shadow-[var(--shadow-panel)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] active:scale-[0.99]"
+              className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
             >
-              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--paper-soft)]">
-                <Image
-                  src={song.coverUrl}
-                  alt=""
-                  fill
-                  sizes="80px"
-                  className="object-cover"
-                />
-              </div>
-              <div className="min-w-0 py-0.5">
-                <h2 className="truncate text-base font-semibold tracking-[-0.015em] text-[var(--foreground)]">
-                  <JapaneseContent>{song.title.ja}</JapaneseContent>
-                </h2>
-                <p className="mt-1 truncate text-xs text-[var(--muted)]">
-                  {song.title.romaji}
-                </p>
-                <p className="mt-3 text-xs font-medium text-[var(--muted-soft)]">
-                  {song.releaseDate?.slice(0, 4) ?? ""}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </section>
+              {results.map((song) => (
+                <Link
+                  key={song.id}
+                  href={getSongPagePath(song.id)}
+                  prefetch={false}
+                  aria-label={t("songCatalog.openSongAria", {
+                    title: song.title.ja,
+                  })}
+                  className="official-panel group flex min-w-0 gap-3 p-3 transition-[border-color,box-shadow,transform] duration-150 hover:border-[var(--line-strong)] hover:shadow-[var(--shadow-panel)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] active:scale-[0.99]"
+                >
+                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--paper-soft)]">
+                    <Image
+                      src={song.coverUrl}
+                      alt=""
+                      fill
+                      sizes="80px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 py-0.5">
+                    <h2 className="truncate text-base font-semibold tracking-[-0.015em] text-[var(--foreground)]">
+                      <JapaneseContent>{song.title.ja}</JapaneseContent>
+                    </h2>
+                    <p className="mt-1 truncate text-xs text-[var(--muted)]">
+                      {song.title.romaji}
+                    </p>
+                    <p className="mt-3 text-xs font-medium text-[var(--muted-soft)]">
+                      {song.releaseDate?.slice(0, 4) ?? ""}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </section>
+          )}
+        </SongDiscoveryControls>
       </main>
       <Footer />
     </div>
@@ -262,6 +285,20 @@ function SongNavigation({
           {t("songCatalog.backToCatalog")}
         </Link>
       ) : null}
+      <Link
+        href={RELEASE_CATALOG_PATH}
+        prefetch={false}
+        className="official-button official-button-quiet"
+      >
+        {t("discovery.releases")}
+      </Link>
+      <Link
+        href={CREATOR_CATALOG_PATH}
+        prefetch={false}
+        className="official-button official-button-quiet"
+      >
+        {t("discovery.creators")}
+      </Link>
     </nav>
   );
 }
