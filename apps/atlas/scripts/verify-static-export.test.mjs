@@ -15,17 +15,12 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import test from "node:test";
-import { fileURLToPath } from "node:url";
-import {
-  inspectAtlasBuild,
-  MAX_TEXT_FILE_BYTES,
-  verifyAtlasBuild,
-} from "./verify-static-export.mjs";
+import test, { after } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const VERIFIER_PATH = path.join(SCRIPT_DIRECTORY, "verify-static-export.mjs");
-const PUBLIC_PROJECTION = JSON.parse(
+const COMPLETE_PUBLIC_PROJECTION = JSON.parse(
   readFileSync(
     path.resolve(
       SCRIPT_DIRECTORY,
@@ -34,6 +29,55 @@ const PUBLIC_PROJECTION = JSON.parse(
     "utf8",
   ),
 );
+// Negative cases exercise the unchanged verifier against bounded real route
+// profiles. The mandatory output-isolation build checks the complete catalog.
+const PUBLIC_PROJECTION = {
+  ...COMPLETE_PUBLIC_PROJECTION,
+  groups: COMPLETE_PUBLIC_PROJECTION.groups.map((group) => {
+    const selected = new Map(
+      [
+        group.events[0],
+        group.events.find((event) => event.performances.length === 0),
+        group.events.at(-1),
+      ]
+        .filter(Boolean)
+        .map((event) => [event.id, event]),
+    );
+    return {
+      ...group,
+      events: [...selected.values()].map((event) => ({
+        ...event,
+        performances: event.performances.slice(0, 2),
+      })),
+    };
+  }),
+};
+const verifierFixtureRoot = mkdtempSync(
+  path.join(tmpdir(), "atlas-verifier-code-"),
+);
+const fixtureVerifierPath = path.join(
+  verifierFixtureRoot,
+  "scripts/verify-static-export.mjs",
+);
+mkdirSync(path.dirname(fixtureVerifierPath), { recursive: true });
+mkdirSync(path.join(verifierFixtureRoot, "src/generated"), { recursive: true });
+copyFileSync(VERIFIER_PATH, fixtureVerifierPath);
+writeFileSync(
+  path.join(
+    verifierFixtureRoot,
+    "src/generated/public-atlas-projection.v1.json",
+  ),
+  JSON.stringify(PUBLIC_PROJECTION),
+);
+after(() => {
+  assert.equal(path.dirname(verifierFixtureRoot), path.resolve(tmpdir()));
+  assert.ok(
+    path.basename(verifierFixtureRoot).startsWith("atlas-verifier-code-"),
+  );
+  rmSync(verifierFixtureRoot, { recursive: true, force: true });
+});
+const { inspectAtlasBuild, MAX_TEXT_FILE_BYTES, verifyAtlasBuild } =
+  await import(pathToFileURL(fixtureVerifierPath).href);
 const EVENT_ROUTES = [
   "events",
   ...PUBLIC_PROJECTION.groups.flatMap((group) =>
