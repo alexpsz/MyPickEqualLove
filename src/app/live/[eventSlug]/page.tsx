@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PROJECT_CONFIG } from "../../../config/project";
 import PickExperienceClient from "../../../components/PickExperienceClient";
+import { getLiveAtlasOffer } from "../../../data/liveAtlasOffer";
 import {
   EMPTY_LIVE_EXPERIENCE_SLUG,
   findLiveExperienceBySlug,
@@ -104,5 +105,10 @@ export default async function LiveExperiencePage({
     notFound();
   }
 
-  return <PickExperienceClient experience={experience} />;
+  return (
+    <PickExperienceClient
+      experience={experience}
+      liveAtlasOffer={getLiveAtlasOffer(experience)}
+    />
+  );
 }

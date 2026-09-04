@@ -290,7 +290,10 @@ const ArchetypeResultModal = dynamic(() => import("./ArchetypeResultModal"), {
 type PickAssistantStorageIssue =
   import("./PickAssistantModal").PickAssistantStorageIssue;
 
+import { LiveAtlasEntry } from "./LiveAtlasEntry";
+
 interface PickExperienceClientProps {
+  liveAtlasOffer?: import("../schema/live-atlas").LiveAtlasOffer | null;
   experience: PickExperience;
 }
 
@@ -356,6 +359,7 @@ const isTransparentBackgroundAvailable = (
 
 export default function PickExperienceClient({
   experience,
+  liveAtlasOffer = null,
 }: PickExperienceClientProps) {
   const { locale, t } = useLocale();
   const isStandard = experience.kind === "standard";
@@ -4242,6 +4246,19 @@ export default function PickExperienceClient({
           ) : null}
           {isStandard && !isExportRealm ? (
             <Top10PreviewQueue slots={uiSlots} picks={picks} />
+          ) : null}
+          {!isStandard && !isExportRealm ? (
+            <LiveAtlasEntry
+              offer={liveAtlasOffer}
+              songTitles={Object.fromEntries(
+                Object.values(picks).map((song) => [song.id, song.title.ja]),
+              )}
+              songIds={slots.flatMap((slot) =>
+                picks[slot.id] ? [picks[slot.id].id] : [],
+              )}
+              contextId={effectiveContextId}
+              locale={locale}
+            />
           ) : null}
           <PickBoard
             slots={uiSlots}

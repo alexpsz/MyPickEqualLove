@@ -96,6 +96,10 @@ const EVENT_ROUTES = [
 const ISO = "2026-08-25T01:02:03.000Z";
 const PRODUCT_HTML = new Map([
   [
+    "import-live/index.html",
+    '<!doctype html><html><head><meta name="robots" content="noindex,nofollow,nocache"></head><body>Import Live</body></html>',
+  ],
+  [
     "recap/index.html",
     '<!doctype html><html><head><meta name="robots" content="noindex,nofollow,nocache"></head><body>Recap</body></html>',
   ],
@@ -132,6 +136,7 @@ const APP_ROUTE_MANIFEST = {
   "/local-event/page": "/local-event",
   "/memory/page": "/memory",
   "/recap/page": "/recap",
+  "/import-live/page": "/import-live",
   "/robots.txt/route": "/robots.txt",
 };
 const PUBLIC_ROUTES = [
@@ -143,6 +148,7 @@ const PUBLIC_ROUTES = [
   "/local-event",
   "/memory",
   "/recap",
+  "/import-live",
   "/robots.txt",
 ];
 const STATIC_PUBLIC_ROUTES = [
@@ -154,6 +160,7 @@ const STATIC_PUBLIC_ROUTES = [
   "/local-event",
   "/memory",
   "/recap",
+  "/import-live",
   "/robots.txt",
 ];
 const DYNAMIC_ROUTE_MANIFEST = [
@@ -336,6 +343,7 @@ function createValidFixture(atlasRoot) {
       "/local-event/page": "app/local-event/page.js",
       "/memory/page": "app/memory/page.js",
       "/recap/page": "app/recap/page.js",
+      "/import-live/page": "app/import-live/page.js",
       "/robots.txt/route": "app/robots.txt/route.js",
     }),
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import {
   JourneyNativeSelect,
@@ -29,6 +29,10 @@ import {
 import { SHELL_ROUTES } from "../../i18n/shell/shell-routes";
 
 interface EventRecordFormProps {
+  readonly beforeRecord?: () => Promise<boolean>;
+  readonly beforeRecordFailure?: string;
+  readonly requirePersonalTime?: boolean;
+  readonly singleSave?: boolean;
   readonly action: EventRecordAction;
   readonly locale: EventsLocale;
   readonly songs?: readonly SetlistSongViewModel[];
@@ -58,7 +62,12 @@ export function EventRecordForm({
   action,
   locale,
   songs = [],
+  beforeRecord,
+  beforeRecordFailure,
+  requirePersonalTime = false,
+  singleSave = false,
 }: EventRecordFormProps) {
+  const submitting = useRef(false);
   const messages = getEventsMessages(locale);
   const [mode, setMode] = useState<ExperienceMode>("in-person");
   const [occurredAt, setOccurredAt] = useState("");
@@ -69,10 +78,11 @@ export function EventRecordForm({
   const [validationError, setValidationError] = useState<
     "experienceTime" | null
   >(null);
-  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "failed">(
-    "idle",
-  );
+  const [status, setStatus] = useState<
+    "idle" | "saving" | "saved" | "failed" | "source-changed"
+  >("idle");
   const officialStartAt =
+    !requirePersonalTime &&
     action.kind === "record-performance" &&
     usesOfficialPerformanceStart(action, mode)
       ? action.officialStartAt
@@ -80,9 +90,14 @@ export function EventRecordForm({
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting.current || (singleSave && status === "saved")) return;
     let resolvedOccurredAt: string | null = null;
     if (action.kind === "record-performance") {
-      const resolution = resolvePerformanceOccurredAt(action, mode, occurredAt);
+      const resolution = resolvePerformanceOccurredAt(
+        requirePersonalTime ? { ...action, officialStartAt: null } : action,
+        mode,
+        occurredAt,
+      );
       if (resolution.status === "invalid-personal-time") {
         setValidationError("experienceTime");
         setStatus("idle");
@@ -91,8 +106,13 @@ export function EventRecordForm({
       resolvedOccurredAt = resolution.occurredAt;
     }
     setValidationError(null);
+    submitting.current = true;
     setStatus("saving");
     try {
+      if (beforeRecord && !(await beforeRecord())) {
+        setStatus("source-changed");
+        return;
+      }
       const { createBrowserJourneyRepository } =
         await import("../../storage/journey-storage");
       const repository = createBrowserJourneyRepository();
@@ -128,6 +148,8 @@ export function EventRecordForm({
       setStatus(result.status === "saved" ? "saved" : "failed");
     } catch {
       setStatus("failed");
+    } finally {
+      submitting.current = false;
     }
   };
 
@@ -277,7 +299,7 @@ export function EventRecordForm({
 
       <button
         className="atlas-events__primary"
-        disabled={status === "saving"}
+        disabled={status === "saving" || (singleSave && status === "saved")}
         type="submit"
       >
         {status === "saving"
@@ -294,6 +316,9 @@ export function EventRecordForm({
         </div>
       ) : null}
       {status === "failed" ? <p role="alert">{messages.saveFailed}</p> : null}
+      {status === "source-changed" ? (
+        <p role="alert">{beforeRecordFailure ?? messages.saveFailed}</p>
+      ) : null}
     </form>
   );
 }
