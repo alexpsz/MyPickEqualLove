@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "receiptId": "atlas-public-event-source-go-hold-v1",
-  "sourceCommit": "a02fb7661ba3bdce4f5819e5454200ef0a83794c",
+  "sourceCommit": "5fd511623fd452485eadc0424a029d421be64aee",
   "sourceRevisionAlgorithm": "sha256 of canonical UTF-8 atlas-public-source-revision-v1 input",
   "historicalBaseline": {
     "contractPath": "apps/atlas/src/contracts/baseline-receipt.ts",
@@ -15,7 +15,7 @@
   "contractFiles": [
     {
       "path": "apps/atlas/src/contracts/public-atlas-projection.ts",
-      "sha256": "c9267c2187eb789f77a3f37fba1782f5e1ca2234d85d567e6d7b12cc39e16331"
+      "sha256": "130c4804a4f419ba1bcaeb59ac3feb2b471c97dc623e223b4e2a1cf6357c04fd"
     },
     {
       "path": "apps/atlas/src/contracts/identity.ts",
@@ -255,5 +255,9 @@
         }
       }
     }
-  ]
+  ],
+  "historicalCatalog": {
+    "path": "src/projects/live-events.json",
+    "sha256": "c15345bb214feacbf71e794d9f6037440395d502f4ca6e739ede1a7dcd67fe4f"
+  }
 }
