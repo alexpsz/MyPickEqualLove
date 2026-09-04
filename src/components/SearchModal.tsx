@@ -35,6 +35,8 @@ import JapaneseContent, {
 import type { PresenceState } from "./MotionPresence";
 import { PreviewMediaIconControl } from "./OfficialMediaLinks";
 import { usePreviewAudio } from "./PreviewAudioProvider";
+import { OshimenLensControl, OshimenLensBadge } from "./OshimenLens";
+import { oshimenRelations } from "../utils/oshimenLens";
 
 type ReleaseFilter = "all" | ReleaseType;
 type TrackFilter = "all" | TrackType;
@@ -42,6 +44,7 @@ type TrackFilter = "all" | TrackType;
 export type { SearchSelectionMode } from "../utils/songSearch";
 
 interface SearchModalProps {
+  oshimenMemberId?: string | null;
   songs: Song[];
   members: Member[];
   releaseTypes: ReleaseType[];
@@ -153,6 +156,7 @@ function SongCredits({ song, t }: { song: Song; t: Translate }) {
 }
 
 export default function SearchModal({
+  oshimenMemberId,
   songs,
   members,
   releaseTypes,
@@ -185,6 +189,9 @@ export default function SearchModal({
   onOpenDetail,
 }: SearchModalProps) {
   const { t } = useLocale();
+  const [lensOverride, setLensOverride] = useState<string | null>(null);
+  const [lensMode, setLensMode] = useState("highlight");
+  const lensMember = lensOverride ?? oshimenMemberId ?? "";
   const { stop } = usePreviewAudio();
   const [searchQuery, setSearchQuery] = useState("");
   const [releaseTypeFilter, setReleaseTypeFilter] =
@@ -288,11 +295,18 @@ export default function SearchModal({
     });
 
     return rankSongsByQuery(
-      filterMatches,
+      filterMatches.filter(
+        (song) =>
+          lensMode !== "only" ||
+          !lensMember ||
+          oshimenRelations(song, lensMember).length > 0,
+      ),
       normalizedSearchQuery,
       membersById,
     ).map(({ song }) => song);
   }, [
+    lensMode,
+    lensMember,
     hideSelected,
     memberFilters,
     membersById,
@@ -306,6 +320,8 @@ export default function SearchModal({
   ]);
 
   const resetFilters = () => {
+    setLensMode("highlight");
+    setLensOverride(null);
     setReleaseTypeFilter("all");
     setTrackTypeFilter("all");
     setYearFilter("all");
@@ -512,6 +528,15 @@ export default function SearchModal({
               </button>
             </div>
 
+            <OshimenLensControl
+              members={members}
+              memberId={lensMember}
+              mode={lensMode}
+              onChange={(member, mode) => {
+                setLensOverride(member);
+                setLensMode(mode);
+              }}
+            />
             <div className="no-scrollbar mt-2 flex gap-2 overflow-x-auto pb-0.5">
               <FilterChip
                 active={
@@ -731,6 +756,10 @@ export default function SearchModal({
                             ))}
                           </div>
                           <SongCredits song={song} t={t} />
+                          <OshimenLensBadge
+                            song={song}
+                            memberId={lensMode === "off" ? "" : lensMember}
+                          />
                         </div>
                         <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--background)] text-[var(--muted)] transition-[background-color,color,transform] duration-150 group-hover:bg-[var(--project-primary)] group-hover:text-black group-active:scale-95 sm:flex">
                           <AppIcon

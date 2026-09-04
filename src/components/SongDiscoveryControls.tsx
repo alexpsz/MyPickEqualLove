@@ -1,6 +1,8 @@
 "use client";
 
 import { useSyncExternalStore, type ReactNode } from "react";
+import { OshimenLensControl, useLocalOshimen } from "./OshimenLens";
+import AppleMotion from "./AppleMotion";
 import { useLocale } from "../i18n/LocaleProvider";
 import type { Member, Song } from "../schema/music";
 import {
@@ -50,7 +52,7 @@ export default function SongDiscoveryControls({
 }: {
   songs: readonly Song[];
   members: Record<string, Member>;
-  children: (songs: Song[]) => ReactNode;
+  children: (songs: Song[], memberId: string) => ReactNode;
   initialState?: Partial<DiscoveryState>;
 }) {
   const { t } = useLocale();
@@ -60,7 +62,9 @@ export default function SongDiscoveryControls({
     () => discoveryHref(initialState).split("?")[1] ?? "",
   );
   const state = readDiscovery(search);
-  const results = discoverSongs(songs, members, state);
+  const localMember = useLocalOshimen();
+  const memberId = state.member === "none" ? "" : state.member || localMember;
+  const results = discoverSongs(songs, members, { ...state, member: memberId });
   const update = (patch: Partial<DiscoveryState>) => {
     const href = discoveryHref({ ...state, ...patch });
     if (window.location.pathname !== SONG_CATALOG_PATH) {
@@ -119,11 +123,22 @@ export default function SongDiscoveryControls({
     title: "discovery.title",
   };
   return (
-    <>
+    <AppleMotion>
       <section
         className="official-panel mt-6 min-w-0 space-y-4 p-4"
         aria-label={t("discovery.filters")}
       >
+        <OshimenLensControl
+          members={Object.values(members)}
+          memberId={memberId}
+          mode={state.lens}
+          onChange={(member, lens, explicitMember) =>
+            update({
+              member: explicitMember ? member || "none" : state.member,
+              lens,
+            })
+          }
+        />
         <form
           className="flex flex-wrap gap-2"
           onSubmit={(event) => {
@@ -312,7 +327,8 @@ export default function SongDiscoveryControls({
       {results.length === 0 && (
         <p className="py-8 text-center">{t("discovery.empty")}</p>
       )}
-      {state.view === "songs" && children(results)}
-    </>
+      {state.view === "songs" &&
+        children(results, state.lens === "off" ? "" : memberId)}
+    </AppleMotion>
   );
 }

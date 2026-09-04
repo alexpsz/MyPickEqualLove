@@ -90,10 +90,21 @@ const routesSource = await readFile(
 );
 const asModuleUrl = (text) =>
   `data:text/javascript;base64,${Buffer.from(text).toString("base64")}`;
+const lensModuleUrl = asModuleUrl(
+  ts.transpileModule(
+    await readFile(
+      new URL("../src/utils/oshimenLens.ts", import.meta.url),
+      "utf8",
+    ),
+    { compilerOptions },
+  ).outputText,
+);
+const { oshimenRelations } = await import(lensModuleUrl);
 const discoveryCompiled = ts
   .transpileModule(discoverySource, { compilerOptions })
   .outputText.replace('"./songCredits"', JSON.stringify(creditsModuleUrl))
   .replace('"./songSearch"', JSON.stringify(moduleUrl))
+  .replace('"./oshimenLens"', JSON.stringify(lensModuleUrl))
   .replace(
     '"./songRoutes"',
     JSON.stringify(
@@ -109,6 +120,52 @@ const {
   songCreators,
   DEFAULT_DISCOVERY,
 } = await import(asModuleUrl(discoveryCompiled));
+
+test("oshimen relations require explicit records and never infer Center", () => {
+  assert.deepEqual(oshimenRelations({ memberIds: ["a", "b"] }, "a"), [
+    "participation",
+  ]);
+  assert.deepEqual(
+    oshimenRelations({ memberIds: ["a"], trackType: "solo" }, "a"),
+    ["participation", "solo"],
+  );
+  assert.deepEqual(
+    oshimenRelations({ memberIds: ["a", "b"], trackType: "solo" }, "a"),
+    ["participation"],
+  );
+  assert.deepEqual(
+    oshimenRelations(
+      { memberIds: ["a", "b"], trackType: "unit", centerMemberIds: ["a"] },
+      "a",
+    ),
+    ["participation", "unit", "center"],
+  );
+  assert.deepEqual(oshimenRelations({}, "a"), []);
+  assert.deepEqual(oshimenRelations({ memberIds: ["b"] }, "a"), []);
+});
+test("oshimen URL preserves explicit members and combines filters without private defaults", () => {
+  assert.equal(discoveryHref(DEFAULT_DISCOVERY), "/songs/");
+  const state = readDiscovery("member=a&lens=only&year=2026");
+  assert.equal(readDiscovery(discoveryHref(state).split("?")[1]).member, "a");
+  const songs = [
+    {
+      id: "a",
+      title: { ja: "A", romaji: "A" },
+      memberIds: ["a"],
+      releaseDate: "2026-01-01",
+    },
+    { id: "b", title: { ja: "B", romaji: "B" }, releaseDate: "2026-01-01" },
+  ];
+  assert.deepEqual(
+    discoverSongs(songs, { a: { id: "a" } }, state).map((song) => song.id),
+    ["a"],
+  );
+  assert.equal(discoverSongs(songs, {}, state).length, 0);
+  assert.equal(
+    discoverSongs(songs, {}, { ...state, lens: "highlight" }).length,
+    2,
+  );
+});
 
 test("discovery URLs round-trip Unicode and reserved characters; malformed modes fall back", () => {
   const state = {

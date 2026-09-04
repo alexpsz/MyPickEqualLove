@@ -4348,6 +4348,7 @@ export default function PickExperienceClient({
         >
           {(searchPresentation, presenceState) => (
             <SearchModal
+              oshimenMemberId={oshimenMemberId}
               songs={searchPresentation.songs}
               members={MEMBERS}
               releaseTypes={RELEASE_TYPES}

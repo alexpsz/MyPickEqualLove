@@ -20,6 +20,7 @@ import {
 import AppTopBar from "./AppTopBar";
 import Footer from "./Footer";
 import SongDiscoveryControls from "./SongDiscoveryControls";
+import { OshimenLensBadge } from "./OshimenLens";
 import type { DiscoveryState } from "../utils/songDiscovery";
 import JapaneseContent from "./JapaneseContent";
 import OfficialMediaLinks, {
@@ -71,7 +72,7 @@ export function SongCatalogIndex({
           members={members}
           initialState={initialState}
         >
-          {(results) => (
+          {(results, memberId) => (
             <section
               aria-label={t("songCatalog.title", {
                 group: PROJECT_CONFIG.groupName,
@@ -107,6 +108,7 @@ export function SongCatalogIndex({
                     <p className="mt-3 text-xs font-medium text-[var(--muted-soft)]">
                       {song.releaseDate?.slice(0, 4) ?? ""}
                     </p>
+                    <OshimenLensBadge song={song} memberId={memberId} />
                   </div>
                 </Link>
               ))}

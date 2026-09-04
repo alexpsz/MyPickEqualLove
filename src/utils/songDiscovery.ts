@@ -2,6 +2,7 @@ import type { Member, Song } from "../schema/music";
 import { getConfirmedSongCreditCreators } from "./songCredits";
 import { rankSongsByQuery } from "./songSearch";
 import { SONG_CATALOG_PATH } from "./songRoutes";
+import { oshimenRelations } from "./oshimenLens";
 
 export const DISCOVERY_KEYS = [
   "q",
@@ -11,6 +12,8 @@ export const DISCOVERY_KEYS = [
   "type",
   "sort",
   "view",
+  "member",
+  "lens",
 ] as const;
 export type DiscoveryState = Record<(typeof DISCOVERY_KEYS)[number], string>;
 export const DEFAULT_DISCOVERY: DiscoveryState = {
@@ -21,6 +24,8 @@ export const DEFAULT_DISCOVERY: DiscoveryState = {
   type: "",
   sort: "relevance",
   view: "songs",
+  member: "",
+  lens: "highlight",
 };
 export function readDiscovery(search: string): DiscoveryState {
   const params = new URLSearchParams(search);
@@ -30,6 +35,8 @@ export function readDiscovery(search: string): DiscoveryState {
     state.sort = "relevance";
   if (!["songs", "releases", "creators"].includes(state.view))
     state.view = "songs";
+  if (!["off", "highlight", "only"].includes(state.lens))
+    state.lens = "highlight";
   if (
     !["", "single", "album", "digital", "dvd_bd", "other"].includes(state.type)
   )
@@ -87,6 +94,10 @@ export function discoverSongs(
 ): Song[] {
   const filtered = songs.filter(
     (song) =>
+      (state.lens !== "only" ||
+        !state.member ||
+        (Boolean(members[state.member]) &&
+          oshimenRelations(song, state.member).length > 0)) &&
       (!state.year || song.releaseDate?.startsWith(state.year)) &&
       (!state.release || song.releaseId === state.release) &&
       (!state.type || song.releaseType === state.type) &&

@@ -1,4 +1,17 @@
 const en = {
+  "lens.title": "Oshimen song lens",
+  "lens.member": "Member for this view",
+  "lens.off": "Off",
+  "lens.highlight": "Highlight",
+  "lens.only": "Only related songs",
+  "lens.participation": "Participation (including group songs)",
+  "lens.solo": "Solo",
+  "lens.unit": "Unit",
+  "lens.center": "Center (recorded)",
+  "lens.hint":
+    "Uses recorded participation only; group songs are not stronger matches. Solo, unit and Center appear only when recorded. Missing records are not evidence of absence. Your saved preference stays unchanged. In the song catalog, explicitly choosing a member adds them to the filter link; your local default stays private.",
+  "lens.noMember":
+    "Choose a member for this view, or set your local oshimen on the ranking page. No cross-site preference sharing.",
   "previewQueue.title": "Listen to my Top 10",
   "previewQueue.hint":
     "Apple Music previews, up to 30 seconds each. Changing your ranking or leaving this tab stops the queue. Press play to start again.",
@@ -654,6 +667,19 @@ export type MessageKey = keyof typeof en;
 type MessageCatalog = { [Key in MessageKey]: string };
 
 const ja: MessageCatalog = {
+  "lens.title": "推しメン楽曲レンズ",
+  "lens.member": "この表示のメンバー",
+  "lens.off": "オフ",
+  "lens.highlight": "ハイライト",
+  "lens.only": "関連曲のみ",
+  "lens.participation": "参加（全員曲を含む）",
+  "lens.solo": "ソロ",
+  "lens.unit": "ユニット",
+  "lens.center": "センター（記録あり）",
+  "lens.hint":
+    "記録された参加情報を使用します。全員曲を強い関連とは扱いません。ソロ・ユニット・センターは記録がある場合のみ表示し、情報不足は不参加を意味しません。保存済みの推しは変わりません。楽曲カタログで明示的に選んだメンバーのみ絞り込みリンクに追加し、ローカル設定は含めません。",
+  "lens.noMember":
+    "この表示のメンバーを選ぶか、ランキングページで推しを設定してください。サイト間で設定を共有しません。",
   "previewQueue.title": "Top 10を試聴",
   "previewQueue.hint":
     "Apple Musicの試聴を各曲最大30秒再生します。ランキングの変更や別タブへの移動で停止します。再開するには再生を押してください。",
@@ -1310,6 +1336,19 @@ const ja: MessageCatalog = {
 };
 
 const zhCN: MessageCatalog = {
+  "lens.title": "推しメン歌曲透镜",
+  "lens.member": "本次浏览的成员",
+  "lens.off": "关闭",
+  "lens.highlight": "高亮",
+  "lens.only": "只看相关歌曲",
+  "lens.participation": "参与（含全员曲）",
+  "lens.solo": "Solo",
+  "lens.unit": "Unit",
+  "lens.center": "Center（已有记录）",
+  "lens.hint":
+    "仅依据已有参与记录，全员曲不代表强相关。Solo、Unit、Center 仅在有明确记录时显示，缺少记录不代表未参与。已保存的推し不变。在歌曲目录中明确选择成员会加入筛选链接，本地默认推し不加入链接。",
+  "lens.noMember":
+    "请选择本次浏览的成员，或在榜单页设置本地推し。偏好不会跨站共享。",
   "previewQueue.title": "试听我的 Top 10",
   "previewQueue.hint":
     "按排名播放 Apple Music 试听，每首最多 30 秒。修改榜单或离开此标签页会停止队列，请点击播放重新开始。",
@@ -1912,6 +1951,19 @@ const zhCN: MessageCatalog = {
 };
 
 const ko: MessageCatalog = {
+  "lens.title": "오시멘 곡 렌즈",
+  "lens.member": "이 화면의 멤버",
+  "lens.off": "끄기",
+  "lens.highlight": "강조",
+  "lens.only": "관련 곡만",
+  "lens.participation": "참여 (단체곡 포함)",
+  "lens.solo": "솔로",
+  "lens.unit": "유닛",
+  "lens.center": "센터 (기록 있음)",
+  "lens.hint":
+    "기록된 참여 정보만 사용하며 단체곡을 더 강한 관련으로 보지 않습니다. 솔로·유닛·센터는 기록이 있을 때만 표시하며, 정보가 없다고 불참을 뜻하지 않습니다. 저장된 오시멘은 바뀌지 않습니다. 곡 목록에서 직접 선택한 멤버만 필터 링크에 추가하고 로컬 기본값은 넣지 않습니다.",
+  "lens.noMember":
+    "이 화면의 멤버를 선택하거나 랭킹 페이지에서 로컬 오시멘을 설정하세요. 사이트 간에 설정을 공유하지 않습니다.",
   "previewQueue.title": "나의 Top 10 미리 듣기",
   "previewQueue.hint":
     "Apple Music 미리 듣기를 곡마다 최대 30초 재생합니다. 순위를 바꾸거나 다른 탭으로 이동하면 중지됩니다. 다시 재생 버튼을 눌러 시작하세요.",
