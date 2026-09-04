@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  createMemoryLibraryEntries,
+  type MemoryLibraryEntry,
+} from "../../features/memory-library/library.js";
+import { LIBRARY_MESSAGES } from "../../i18n/memory/library-messages.js";
+import { MemoryLibrary } from "./MemoryLibrary.js";
 
 import { MEMORY_NICKNAME_MAX_LENGTH } from "../../contracts/memory-snapshot.js";
 import { useShell } from "../../i18n/shell/shell-context.js";
@@ -270,11 +276,23 @@ function MemoryPublicationSession({
 
 export interface MemoryPageProps {
   readonly resolvePublicContext?: MemoryPublicContextResolver;
+  readonly songGroupNames?: Readonly<Record<string, string>>;
 }
 
-export function MemoryPage({ resolvePublicContext }: MemoryPageProps = {}) {
+export function MemoryPage({
+  resolvePublicContext,
+  songGroupNames,
+}: MemoryPageProps = {}) {
   const { locale, theme } = useShell();
   const messages = getMemoryMessages(locale);
+  const libraryMessages = LIBRARY_MESSAGES[locale];
+  const [libraryEntries, setLibraryEntries] = useState<
+    readonly MemoryLibraryEntry[]
+  >([]);
+  const disclosureByCandidate = useRef(
+    new Map<number, MemoryDisclosureSelection>(),
+  );
+  const editorRef = useRef<HTMLElement>(null);
   const environmentKey = createMemoryPublicationEnvironmentKey(locale, theme);
   const [publicationGate] = useState(() => createMemoryPublicationGate());
   const [publicationRevision, setPublicationRevision] = useState(0);
@@ -291,14 +309,23 @@ export function MemoryPage({ resolvePublicContext }: MemoryPageProps = {}) {
     publicationGate.activate();
 
     const readJourney = async () => {
+      const read = await repository.read();
       const next = createMemorySourceCandidates(
-        await repository.read(),
+        read,
         resolvePublicContext,
+        songGroupNames,
       );
       if (!active) return;
       publicationGate.invalidate();
       setPublicationRevision((revision) => revision + 1);
       setReadState(next);
+      setLibraryEntries(
+        createMemoryLibraryEntries(
+          read,
+          next.status === "ready" ? next.candidates : [],
+        ),
+      );
+      disclosureByCandidate.current.clear();
       setCandidateIndex(null);
       setSelection(EMPTY_DISCLOSURE);
     };
@@ -321,7 +348,7 @@ export function MemoryPage({ resolvePublicContext }: MemoryPageProps = {}) {
       publicationGate.deactivate();
       window.removeEventListener("storage", handleStorage);
     };
-  }, [publicationGate, resolvePublicContext]);
+  }, [publicationGate, resolvePublicContext, songGroupNames]);
 
   useEffect(() => {
     publicationGate.invalidate();
@@ -330,15 +357,10 @@ export function MemoryPage({ resolvePublicContext }: MemoryPageProps = {}) {
   const candidates = readState.status === "ready" ? readState.candidates : [];
   const candidate =
     candidateIndex === null ? null : (candidates[candidateIndex] ?? null);
-  const displayCandidate = candidate
-    ? {
-        ...candidate,
-        songs: candidate.songs.map((song) => ({
-          ...song,
-          groupName: candidate.event.groupName ?? song.groupName,
-        })),
-      }
-    : null;
+  const displayCandidate = candidate;
+  const libraryEntry = libraryEntries.find(
+    (entry) => entry.candidateIndex === candidateIndex,
+  );
   const snapshotResult = displayCandidate
     ? createMemorySnapshot(displayCandidate, selection, messages.localGroupName)
     : null;
@@ -354,6 +376,8 @@ export function MemoryPage({ resolvePublicContext }: MemoryPageProps = {}) {
 
   const updateSelection = (next: MemoryDisclosureSelection) => {
     invalidatePublication();
+    if (candidateIndex !== null)
+      disclosureByCandidate.current.set(candidateIndex, next);
     setSelection(next);
   };
 
@@ -366,7 +390,8 @@ export function MemoryPage({ resolvePublicContext }: MemoryPageProps = {}) {
     setSelection((current) =>
       nextCandidate === null
         ? { ...EMPTY_DISCLOSURE, nickname: current.nickname }
-        : defaultDisclosureForCandidate(nextCandidate, current.nickname),
+        : (disclosureByCandidate.current.get(nextIndex!) ??
+          defaultDisclosureForCandidate(nextCandidate, current.nickname)),
     );
   };
 
@@ -377,8 +402,11 @@ export function MemoryPage({ resolvePublicContext }: MemoryPageProps = {}) {
           <span aria-hidden="true">←</span>
           {messages.backToJourney}
         </a>
-        <h1>{messages.title}</h1>
-        <p>{messages.description}</p>
+        <h1>{libraryMessages.title}</h1>
+        <p>{libraryMessages.description}</p>
+        <a className={styles.backLink} href="/recap/">
+          {libraryMessages.recap} →
+        </a>
       </header>
 
       {readState.status === "loading" ? (
@@ -396,198 +424,226 @@ export function MemoryPage({ resolvePublicContext }: MemoryPageProps = {}) {
           <p>{messages.unavailableDescription}</p>
         </section>
       ) : (
-        <div className={styles.workspace}>
-          <section className={`${styles.panel} ${styles.editorPanel}`}>
-            <div className={styles.sectionHeading}>
-              <h2>{messages.selectionTitle}</h2>
-            </div>
-            <MemoryCandidatePicker
-              candidates={candidates}
-              messages={messages}
-              onValueChange={selectCandidate}
-              value={candidateIndex === null ? "" : String(candidateIndex)}
-            />
+        <>
+          <MemoryLibrary
+            entries={libraryEntries}
+            locale={locale}
+            messages={messages}
+            selectedIndex={candidateIndex}
+            onOpen={(value) => {
+              selectCandidate(value);
+              requestAnimationFrame(() => editorRef.current?.focus());
+            }}
+          />
+          <div className={styles.workspace}>
+            <section
+              ref={editorRef}
+              tabIndex={-1}
+              className={`${styles.panel} ${styles.editorPanel}`}
+            >
+              <div className={styles.sectionHeading}>
+                <h2>{messages.selectionTitle}</h2>
+              </div>
+              <MemoryCandidatePicker
+                candidates={candidates}
+                messages={messages}
+                onValueChange={selectCandidate}
+                value={candidateIndex === null ? "" : String(candidateIndex)}
+              />
 
-            {displayCandidate ? (
-              <>
-                <div className={styles.experienceCard}>
-                  <p className={styles.experienceGroup}>
-                    {displayCandidate.event.groupName ??
-                      messages.localGroupName}
-                  </p>
-                  <h3>{displayCandidate.event.eventName}</h3>
-                  {displayCandidate.event.performanceName ? (
-                    <p className={styles.experiencePerformance}>
-                      {displayCandidate.event.performanceName}
-                    </p>
+              {displayCandidate ? (
+                <>
+                  {libraryEntry ? (
+                    <a
+                      className={styles.backLink}
+                      href={`/journey/#journey-${encodeURIComponent(libraryEntry.journeyId)}`}
+                    >
+                      {libraryMessages.edit} →
+                    </a>
                   ) : null}
-                  <div className={styles.experienceMeta}>
-                    <span>{displayCandidate.event.date}</span>
-                    {displayCandidate.venueName ? (
-                      <span>{displayCandidate.venueName}</span>
+                  <div className={styles.experienceCard}>
+                    <p className={styles.experienceGroup}>
+                      {displayCandidate.event.groupName ??
+                        messages.localGroupName}
+                    </p>
+                    <h3>{displayCandidate.event.eventName}</h3>
+                    {displayCandidate.event.performanceName ? (
+                      <p className={styles.experiencePerformance}>
+                        {displayCandidate.event.performanceName}
+                      </p>
                     ) : null}
-                    <span className={styles.modePill}>
-                      {messages.card.modes[displayCandidate.mode]}
-                    </span>
+                    <div className={styles.experienceMeta}>
+                      <span>{displayCandidate.event.date}</span>
+                      {displayCandidate.venueName ? (
+                        <span>{displayCandidate.venueName}</span>
+                      ) : null}
+                      <span className={styles.modePill}>
+                        {messages.card.modes[displayCandidate.mode]}
+                      </span>
+                    </div>
                   </div>
-                </div>
 
-                <fieldset className={styles.disclosure}>
-                  <legend>{messages.showTitle}</legend>
+                  <fieldset className={styles.disclosure}>
+                    <legend>{messages.showTitle}</legend>
 
-                  {displayCandidate.event.performanceName !== null ? (
+                    {displayCandidate.event.performanceName !== null ? (
+                      <label className={styles.checkboxRow}>
+                        <input
+                          checked={selection.includePerformanceName}
+                          onChange={(event) =>
+                            updateSelection({
+                              ...selection,
+                              includePerformanceName: event.target.checked,
+                            })
+                          }
+                          type="checkbox"
+                        />
+                        <span>{messages.includePerformanceName}</span>
+                      </label>
+                    ) : null}
+
                     <label className={styles.checkboxRow}>
                       <input
-                        checked={selection.includePerformanceName}
+                        checked={selection.includeMode}
                         onChange={(event) =>
                           updateSelection({
                             ...selection,
-                            includePerformanceName: event.target.checked,
+                            includeMode: event.target.checked,
                           })
                         }
                         type="checkbox"
                       />
-                      <span>{messages.includePerformanceName}</span>
+                      <span>{messages.includeMode}</span>
                     </label>
-                  ) : null}
 
-                  <label className={styles.checkboxRow}>
-                    <input
-                      checked={selection.includeMode}
-                      onChange={(event) =>
-                        updateSelection({
-                          ...selection,
-                          includeMode: event.target.checked,
-                        })
-                      }
-                      type="checkbox"
-                    />
-                    <span>{messages.includeMode}</span>
-                  </label>
-
-                  <label className={styles.nicknameField}>
-                    <span>{messages.nicknameLabel}</span>
-                    <span className={styles.nicknameInput}>
-                      <input
-                        maxLength={MEMORY_NICKNAME_MAX_LENGTH}
-                        onChange={(event) =>
-                          updateSelection({
-                            ...selection,
-                            nickname: event.target.value.slice(
-                              0,
-                              MEMORY_NICKNAME_MAX_LENGTH,
-                            ),
-                          })
-                        }
-                        placeholder={messages.nicknamePlaceholder}
-                        type="text"
-                        value={selection.nickname}
-                      />
-                      <span aria-hidden="true" className={styles.nicknameCount}>
-                        {selection.nickname.length}/{MEMORY_NICKNAME_MAX_LENGTH}
+                    <label className={styles.nicknameField}>
+                      <span>{messages.nicknameLabel}</span>
+                      <span className={styles.nicknameInput}>
+                        <input
+                          maxLength={MEMORY_NICKNAME_MAX_LENGTH}
+                          onChange={(event) =>
+                            updateSelection({
+                              ...selection,
+                              nickname: event.target.value.slice(
+                                0,
+                                MEMORY_NICKNAME_MAX_LENGTH,
+                              ),
+                            })
+                          }
+                          placeholder={messages.nicknamePlaceholder}
+                          type="text"
+                          value={selection.nickname}
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={styles.nicknameCount}
+                        >
+                          {selection.nickname.length}/
+                          {MEMORY_NICKNAME_MAX_LENGTH}
+                        </span>
                       </span>
-                    </span>
-                  </label>
-
-                  {displayCandidate.highlights.map((highlight, index) => (
-                    <label className={styles.checkboxRow} key={index}>
-                      <input
-                        checked={selection.highlightIndexes.includes(index)}
-                        onChange={() =>
-                          updateSelection({
-                            ...selection,
-                            highlightIndexes: toggleSingleIndex(
-                              selection.highlightIndexes,
-                              index,
-                            ),
-                          })
-                        }
-                        type="checkbox"
-                      />
-                      <span>{`${messages.includeHighlight} ${highlight}`}</span>
                     </label>
-                  ))}
 
-                  {displayCandidate.songs.map((song, index) => (
-                    <label className={styles.checkboxRow} key={index}>
+                    {displayCandidate.highlights.map((highlight, index) => (
+                      <label className={styles.checkboxRow} key={index}>
+                        <input
+                          checked={selection.highlightIndexes.includes(index)}
+                          onChange={() =>
+                            updateSelection({
+                              ...selection,
+                              highlightIndexes: toggleSingleIndex(
+                                selection.highlightIndexes,
+                                index,
+                              ),
+                            })
+                          }
+                          type="checkbox"
+                        />
+                        <span>{`${messages.includeHighlight} ${highlight}`}</span>
+                      </label>
+                    ))}
+
+                    {displayCandidate.songs.map((song, index) => (
+                      <label className={styles.checkboxRow} key={index}>
+                        <input
+                          checked={selection.songIndexes.includes(index)}
+                          onChange={() =>
+                            updateSelection({
+                              ...selection,
+                              songIndexes: toggleIndex(
+                                selection.songIndexes,
+                                index,
+                              ),
+                            })
+                          }
+                          type="checkbox"
+                        />
+                        <span>{`${messages.includeSong} ${song.groupName} · ${song.title}`}</span>
+                      </label>
+                    ))}
+
+                    <label className={styles.checkboxRow}>
                       <input
-                        checked={selection.songIndexes.includes(index)}
-                        onChange={() =>
-                          updateSelection({
-                            ...selection,
-                            songIndexes: toggleIndex(
-                              selection.songIndexes,
-                              index,
-                            ),
-                          })
-                        }
-                        type="checkbox"
-                      />
-                      <span>{`${messages.includeSong} ${song.groupName} · ${song.title}`}</span>
-                    </label>
-                  ))}
-
-                  <label className={styles.checkboxRow}>
-                    <input
-                      checked={selection.includeSummary}
-                      onChange={(event) =>
-                        updateSelection({
-                          ...selection,
-                          includeSummary: event.target.checked,
-                          summary: event.target.checked
-                            ? selection.summary
-                            : "",
-                        })
-                      }
-                      type="checkbox"
-                    />
-                    <span>{messages.includeSummary}</span>
-                  </label>
-                  {selection.includeSummary ? (
-                    <label className={styles.summaryField}>
-                      <span>{messages.summaryLabel}</span>
-                      <textarea
-                        maxLength={280}
+                        checked={selection.includeSummary}
                         onChange={(event) =>
                           updateSelection({
                             ...selection,
-                            summary: event.target.value,
+                            includeSummary: event.target.checked,
+                            summary: event.target.checked
+                              ? selection.summary
+                              : "",
                           })
                         }
-                        placeholder={messages.summaryPlaceholder}
-                        rows={3}
-                        value={selection.summary}
+                        type="checkbox"
                       />
+                      <span>{messages.includeSummary}</span>
                     </label>
+                    {selection.includeSummary ? (
+                      <label className={styles.summaryField}>
+                        <span>{messages.summaryLabel}</span>
+                        <textarea
+                          maxLength={280}
+                          onChange={(event) =>
+                            updateSelection({
+                              ...selection,
+                              summary: event.target.value,
+                            })
+                          }
+                          placeholder={messages.summaryPlaceholder}
+                          rows={3}
+                          value={selection.summary}
+                        />
+                      </label>
+                    ) : null}
+                  </fieldset>
+
+                  {displayCandidate.exactMyPickHref ? (
+                    <a
+                      className={styles.myPickLink}
+                      href={displayCandidate.exactMyPickHref}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      {messages.makeMyPick}
+                      <span aria-hidden="true">↗</span>
+                    </a>
                   ) : null}
-                </fieldset>
+                </>
+              ) : null}
+            </section>
 
-                {displayCandidate.exactMyPickHref ? (
-                  <a
-                    className={styles.myPickLink}
-                    href={displayCandidate.exactMyPickHref}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    {messages.makeMyPick}
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                ) : null}
-              </>
+            {displayCandidate ? (
+              <MemoryPublicationSession
+                environmentKey={environmentKey}
+                key={`${environmentKey}:${publicationRevision}`}
+                messages={messages}
+                planResult={planResult}
+                publicationGate={publicationGate}
+                snapshotResult={snapshotResult}
+              />
             ) : null}
-          </section>
-
-          {displayCandidate ? (
-            <MemoryPublicationSession
-              environmentKey={environmentKey}
-              key={`${environmentKey}:${publicationRevision}`}
-              messages={messages}
-              planResult={planResult}
-              publicationGate={publicationGate}
-              snapshotResult={snapshotResult}
-            />
-          ) : null}
-        </div>
+          </div>
+        </>
       )}
 
       <p className={styles.privacyLine}>

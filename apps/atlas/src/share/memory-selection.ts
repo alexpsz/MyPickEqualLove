@@ -154,6 +154,7 @@ function resolvePublicCandidateEvent(
 function candidatesFromDocument(
   document: JourneyDocumentV1,
   resolvePublicContext: MemoryPublicContextResolver | undefined,
+  songGroupNames: Readonly<Record<string, string>> | undefined,
 ): readonly MemorySourceCandidate[] {
   const candidates: MemorySourceCandidate[] = [];
 
@@ -184,7 +185,9 @@ function candidatesFromDocument(
         mode: entry.mode,
         highlights: [...entry.highlights],
         songs: entry.songRefs.slice(0, MEMORY_SONG_LIMIT).map((songRef) => ({
-          groupName: songRef.fallback.groupName,
+          groupName:
+            songGroupNames?.[songRef.fallback.groupName] ??
+            songRef.fallback.groupName,
           title: songRef.fallback.title,
         })),
         exactMyPickHref: context.exactMyPickHref,
@@ -198,6 +201,7 @@ function candidatesFromDocument(
 export function createMemorySourceCandidates(
   read: JourneyDocumentReadResult,
   resolvePublicContext?: MemoryPublicContextResolver,
+  songGroupNames?: Readonly<Record<string, string>>,
 ): MemoryCandidateReadResult {
   if (read.status === "absent") {
     return { status: "empty" };
@@ -206,7 +210,11 @@ export function createMemorySourceCandidates(
     return { status: "unavailable" };
   }
 
-  const candidates = candidatesFromDocument(read.value, resolvePublicContext);
+  const candidates = candidatesFromDocument(
+    read.value,
+    resolvePublicContext,
+    songGroupNames,
+  );
   return candidates.length > 0
     ? { status: "ready", candidates }
     : { status: "empty" };

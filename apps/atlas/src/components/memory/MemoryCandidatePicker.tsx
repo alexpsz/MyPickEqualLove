@@ -347,7 +347,7 @@ export function MemoryCandidatePicker({
 
             return (
               <div
-                aria-selected={active}
+                aria-selected={committed}
                 className={styles.candidateOption}
                 data-active={active || undefined}
                 data-committed={committed || undefined}

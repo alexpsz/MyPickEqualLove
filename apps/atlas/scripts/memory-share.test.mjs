@@ -99,6 +99,7 @@ await compileFile("ports/memory-snapshot-input.ts");
 await compileDirectory("i18n/memory");
 await compileDirectory("share");
 await compileDirectory("features/recap");
+await compileDirectory("features/memory-library");
 await compileDirectory("i18n/recap");
 await compileFile("components/memory/MemoryCandidatePicker.tsx");
 await compileFile("components/memory/MemoryPreview.tsx");
@@ -114,6 +115,9 @@ async function load(relativePath) {
 }
 
 const journeyContract = await load("contracts/journey-document.js");
+const { createMemoryLibraryEntries, filterMemoryLibrary } = await load(
+  "features/memory-library/library.js",
+);
 const { aggregateAnnualRecaps } = await load("features/recap/annual-recap.js");
 const { createRecapPlan, EMPTY_RECAP_DISCLOSURE } = await load(
   "share/recap-plan.js",
@@ -393,6 +397,142 @@ function oneCandidate() {
   assert.equal(projected.candidates.length, 1);
   return projected.candidates[0];
 }
+
+test("Library derives UTC years, preserves entry addresses and filters without changing Journey", () => {
+  const document = journeyDocument();
+  const entry = document.journeys[0].experienceEntries[0];
+  entry.occurredAt = "2025-12-31T23:59:59.000Z";
+  document.journeys[0].experienceEntries.push({
+    ...entry,
+    id: "repeat",
+    occurredAt: "2026-01-01T00:00:00.000Z",
+  });
+  document.journeys.push({
+    ...document.journeys[0],
+    id: "intent-only",
+    experienceEntries: [],
+  });
+  const raw = JSON.stringify(document);
+  const read = journeyContract.parseJourneyDocument(raw);
+  assert.equal(read.status, "valid");
+  const candidates = createMemorySourceCandidates(read).candidates;
+  const entries = createMemoryLibraryEntries(read, candidates);
+  assert.deepEqual(
+    entries.map((e) => [e.year, e.candidateIndex]),
+    [
+      ["2026", 1],
+      ["2025", 0],
+    ],
+  );
+  assert.equal(entries[0].entryId, "repeat");
+  assert.equal(
+    filterMemoryLibrary(entries, "2025", visible.group, visible.event).length,
+    1,
+  );
+  assert.equal(filterMemoryLibrary(entries, "2024", "", "").length, 0);
+  assert.equal(filterMemoryLibrary(entries, "", "unknown", "").length, 0);
+  assert.equal(JSON.stringify(read.value), raw);
+  for (const status of [
+    "absent",
+    "corrupt",
+    "future-version",
+    "invalid",
+    "read-failed",
+  ]) {
+    assert.deepEqual(createMemoryLibraryEntries({ status }, candidates), []);
+  }
+});
+
+test("Library keeps real cross-group song fallback and unknown venue through Memory draw plan", () => {
+  const document = journeyDocument();
+  const record = document.journeys[0];
+  record.subject.reference.fallback.groupName = "＝LOVE / ≠ME";
+  record.subject.reference.fallback.venueName = null;
+  record.experienceEntries[0].songRefs[0].fallback.groupName = "≠ME";
+  const read = journeyContract.parseJourneyDocument(JSON.stringify(document));
+  assert.equal(read.status, "valid");
+  const candidates = createMemorySourceCandidates(read).candidates;
+  const library = createMemoryLibraryEntries(read, candidates);
+  assert.equal(library[0].candidate.venueName, null);
+  const built = createMemorySnapshot(
+    library[0].candidate,
+    disclosure({ songIndexes: [0] }),
+    messages.localGroupName,
+  );
+  assert.equal(built.ok, true);
+  assert.equal(built.snapshot.selected.songs[0].value.groupName, "≠ME");
+  const plan = createMemoryDrawPlan(built.snapshot, messages);
+  assert.equal(plan.ok, true);
+  assert.ok(
+    JSON.stringify(plan.plan).includes(`≠ME · ${visible.selectedSong}`),
+  );
+  assert.equal(JSON.stringify(plan.plan).includes(sensitive.journeyId), false);
+});
+
+test("Memory names legacy song source keys using the existing route mapping, never the event owner", () => {
+  const document = journeyDocument();
+  document.journeys[0].subject.reference.fallback.groupName = "=LOVE / ≠ME";
+  document.journeys[0].experienceEntries[0].songRefs[0].fallback.groupName =
+    "not-equal-me";
+  const read = journeyContract.parseJourneyDocument(JSON.stringify(document));
+  const result = createMemorySourceCandidates(read, undefined, {
+    "not-equal-me": "≠ME",
+  });
+  assert.equal(result.candidates[0].songs[0].groupName, "≠ME");
+  assert.equal(result.candidates[0].songs[1].groupName, visible.group);
+  assert.equal(
+    read.value.journeys[0].experienceEntries[0].songRefs[0].fallback.groupName,
+    "not-equal-me",
+  );
+});
+
+test("real catalog references preserve a selected cross-group song independently of joint-event ownership", async () => {
+  const projection = JSON.parse(
+    await readFile(
+      join(sourceRoot, "generated/public-atlas-projection.v1.json"),
+      "utf8",
+    ),
+  );
+  const owner = projection.groups.find((g) => g.siteId === "equal-love");
+  const event = owner.events.find(
+    (e) => e.id === "equal-love:event:history-equal-love-1826",
+  );
+  const performance = event.performances.find((p) =>
+    p.participatingSiteIds?.includes("not-equal-me"),
+  );
+  const song = owner.events
+    .flatMap((e) => e.performances)
+    .flatMap((p) => p.setlist)[0].songRef;
+  const document = journeyDocument();
+  document.journeys[0].subject.reference = {
+    entityId: performance.id,
+    sourceRevision: projection.sourceRevision,
+    fallback: {
+      groupName: "≠ME",
+      title: event.displayName,
+      date: performance.date,
+      venueName: performance.venue.displayName,
+    },
+  };
+  document.journeys[0].experienceEntries[0].songRefs = [song];
+  const read = journeyContract.parseJourneyDocument(JSON.stringify(document));
+  assert.equal(read.status, "valid");
+  const candidate = createMemorySourceCandidates(read, undefined, {
+    "equal-love": "=LOVE",
+  }).candidates[0];
+  assert.equal(candidate.event.groupName, "≠ME");
+  const built = createMemorySnapshot(
+    candidate,
+    disclosure({ songIndexes: [0] }),
+    messages.localGroupName,
+  );
+  assert.equal(built.ok, true);
+  assert.equal(built.snapshot.selected.songs[0].value.groupName, "=LOVE");
+  assert.equal(
+    built.snapshot.selected.songs[0].value.title,
+    song.fallback.title,
+  );
+});
 
 function disclosure(overrides = {}) {
   return {
@@ -777,7 +917,7 @@ test("same-event candidates are distinguished by localized mode without changing
   assert.doesNotMatch(pickerSource, /modeInPerson|modeLivestream|modeArchive/);
 });
 
-test("Memory reuses the Journey event group for song labels before snapshot and PNG", async () => {
+test("Memory preserves the song source group across joint performances, snapshot and PNG", async () => {
   const candidate = {
     event: {
       groupName: "=LOVE",
@@ -788,16 +928,10 @@ test("Memory reuses the Journey event group for song labels before snapshot and 
     venueName: null,
     mode: "in-person",
     highlights: [],
-    songs: [{ groupName: "equal-love", title: visible.selectedSong }],
+    songs: [{ groupName: "≠ME", title: visible.selectedSong }],
     exactMyPickHref: null,
   };
-  const displayCandidate = {
-    ...candidate,
-    songs: candidate.songs.map((song) => ({
-      ...song,
-      groupName: candidate.event.groupName ?? song.groupName,
-    })),
-  };
+  const displayCandidate = candidate;
   const built = createMemorySnapshot(
     displayCandidate,
     disclosure({ songIndexes: [0] }),
@@ -805,13 +939,13 @@ test("Memory reuses the Journey event group for song labels before snapshot and 
   );
   assert.equal(built.ok, true);
   assert.equal(built.snapshot.event.groupName, "=LOVE");
-  assert.equal(built.snapshot.selected.songs[0].value.groupName, "=LOVE");
+  assert.equal(built.snapshot.selected.songs[0].value.groupName, "≠ME");
   const planned = createMemoryDrawPlan(built.snapshot, messages);
   assert.equal(planned.ok, true);
   const previewHtml = renderToStaticMarkup(
     react.createElement(MemoryPreview, { plan: planned.plan }),
   );
-  assert.ok(previewHtml.includes(`=LOVE · ${visible.selectedSong}`));
+  assert.ok(previewHtml.includes(`≠ME · ${visible.selectedSong}`));
   assert.equal(previewHtml.includes("equal-love"), false);
   assert.equal(JSON.stringify(planned.plan).includes("equal-love"), false);
 
@@ -819,7 +953,7 @@ test("Memory reuses the Journey event group for song labels before snapshot and 
     join(sourceRoot, "components", "memory", "MemoryPage.tsx"),
     "utf8",
   );
-  assert.match(
+  assert.doesNotMatch(
     pageSource,
     /groupName:\s*candidate\.event\.groupName\s*\?\?\s*song\.groupName/,
   );
@@ -2118,7 +2252,7 @@ test("the Memory editor uses the concise two-column design and safe defaults", a
   assert.match(pickerSource, /aria-activedescendant=/);
   assert.match(pickerSource, /role="listbox"/);
   assert.match(pickerSource, /role="option"/);
-  assert.match(pickerSource, /aria-selected=\{active\}/);
+  assert.match(pickerSource, /aria-selected=\{committed\}/);
   assert.match(pickerSource, /hidden=\{!isOpen\}/);
   assert.match(pickerSource, /scrollIntoView\(\{ block: "nearest"/);
   assert.match(pickerSource, /document\.addEventListener\("pointerdown"/);

@@ -21,6 +21,7 @@ export interface MemoryRouteContextRecord {
 }
 
 export interface MemoryRouteClientProps {
+  readonly songGroupNames?: Readonly<Record<string, string>>;
   readonly sourceRevision: string;
   readonly contextRecords: readonly MemoryRouteContextRecord[];
 }
@@ -64,11 +65,17 @@ export function createMemoryContextResolver(
 export function MemoryRouteClient({
   contextRecords,
   sourceRevision,
+  songGroupNames,
 }: MemoryRouteClientProps) {
   const resolvePublicContext = useMemo(
     () => createMemoryContextResolver(sourceRevision, contextRecords),
     [contextRecords, sourceRevision],
   );
 
-  return <MemoryPage resolvePublicContext={resolvePublicContext} />;
+  return (
+    <MemoryPage
+      resolvePublicContext={resolvePublicContext}
+      songGroupNames={songGroupNames}
+    />
+  );
 }

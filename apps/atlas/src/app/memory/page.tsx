@@ -5,7 +5,10 @@ import {
   MemoryRouteClient,
   type MemoryRouteContextRecord,
 } from "@/components/memory/MemoryRouteClient";
-import { eventPresentationOptions } from "@/config/canonical-mypick-links";
+import {
+  CANONICAL_GROUP_NAMES,
+  eventPresentationOptions,
+} from "@/config/canonical-mypick-links";
 import {
   mapEventDetail,
   resolveStaticPublicReference,
@@ -79,6 +82,7 @@ export default function MemoryRoute() {
   const projection = GENERATED_PUBLIC_ATLAS_PROJECTION;
   return (
     <MemoryRouteClient
+      songGroupNames={CANONICAL_GROUP_NAMES}
       contextRecords={createContextRecords()}
       sourceRevision={projection.sourceRevision}
     />

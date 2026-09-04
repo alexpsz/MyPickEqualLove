@@ -261,7 +261,12 @@ export function JourneyRecordCard({
   }
 
   return (
-    <article className={styles.card} ref={cardRef} tabIndex={-1}>
+    <article
+      id={`journey-${record.id}`}
+      className={styles.card}
+      ref={cardRef}
+      tabIndex={-1}
+    >
       <header className={styles.cardHeader}>
         <p className={styles.eyebrow}>
           {record.subject.kind === "public-reference"
