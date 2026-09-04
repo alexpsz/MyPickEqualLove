@@ -72,14 +72,10 @@ export function aggregateAnnualRecaps(
         if (seen.has(song.entityId)) continue;
         seen.add(song.entityId);
         const previous = bucket.songs.get(song.entityId);
-        const songGroup =
-          journey.subject.kind === "public-reference" &&
-          journey.subject.reference.entityId.split(":")[0] ===
-            song.entityId.split(":")[0]
-            ? group
-            : song.fallback.groupName;
         bucket.songs.set(song.entityId, {
-          label: previous?.label ?? `${songGroup} · ${song.fallback.title}`,
+          label:
+            previous?.label ??
+            `${song.fallback.groupName} · ${song.fallback.title}`,
           count: (previous?.count ?? 0) + 1,
         });
       }

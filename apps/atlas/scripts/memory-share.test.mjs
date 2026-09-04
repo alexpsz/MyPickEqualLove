@@ -180,6 +180,25 @@ function registerRecapTests() {
       assert.ok(!json.includes(token));
   });
 
+  test("annual recap keeps song ownership separate from a joint performance participant", () => {
+    const document = journeyDocument();
+    const journey = document.journeys[0];
+    journey.subject.reference.fallback.groupName = "≠ME";
+    journey.subject.reference.fallback.venueName = null;
+    const song = journey.experienceEntries[0].songRefs[0];
+    song.fallback.groupName = "＝LOVE";
+    journey.experienceEntries[0].songRefs = [song];
+    const read = journeyContract.parseJourneyDocument(JSON.stringify(document));
+    assert.equal(read.status, "valid");
+    const [recap] = aggregateAnnualRecaps(read);
+    assert.deepEqual(recap.groups, [{ label: "≠ME", count: 1 }]);
+    assert.deepEqual(recap.songs, [
+      { label: `＝LOVE · ${song.fallback.title}`, count: 1 },
+    ]);
+    assert.equal(recap.unknownVenues, 1);
+    assert.deepEqual(recap.venues, []);
+  });
+
   test("annual recap unavailable storage is never treated as valid data", () => {
     for (const raw of [
       null,
