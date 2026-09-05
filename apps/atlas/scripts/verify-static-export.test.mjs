@@ -17,6 +17,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test, { after } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { generatePwa } from "./atlas-pwa.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const VERIFIER_PATH = path.join(SCRIPT_DIRECTORY, "verify-static-export.mjs");
@@ -62,6 +63,10 @@ const fixtureVerifierPath = path.join(
 mkdirSync(path.dirname(fixtureVerifierPath), { recursive: true });
 mkdirSync(path.join(verifierFixtureRoot, "src/generated"), { recursive: true });
 copyFileSync(VERIFIER_PATH, fixtureVerifierPath);
+copyFileSync(
+  path.join(SCRIPT_DIRECTORY, "atlas-pwa.mjs"),
+  path.join(verifierFixtureRoot, "scripts/atlas-pwa.mjs"),
+);
 writeFileSync(
   path.join(
     verifierFixtureRoot,
@@ -406,6 +411,7 @@ function createValidFixture(atlasRoot) {
     JSON.stringify({ previewModeId: "normal-next-build-metadata" }),
   );
 
+  generatePwa(outputDirectory);
   return { atlasRoot, outputDirectory, nextDirectory };
 }
 
@@ -482,6 +488,24 @@ function withFixture(run) {
   }
 }
 
+test("Atlas PWA requires exact content and rejects nested copies", () => {
+  withFixture((fixture) => {
+    writeFixtureFile(
+      fixture.outputDirectory,
+      "atlas.webmanifest",
+      '{"start_url":"https://foreign.test/"}',
+    );
+    writeFixtureFile(
+      fixture.outputDirectory,
+      "nested/atlas-sw.js",
+      "// foreign",
+    );
+    const result = inspectFixture(fixture);
+    assertViolation(result, /invalid Atlas PWA artifact: atlas.webmanifest/);
+    assertViolation(result, /unexpected export artifact: nested\/atlas-sw.js/);
+  });
+});
+
 test("strict verifier accepts the bounded personal build and remains read-only", () => {
   withFixture((fixture) => {
     const before = snapshotTree(fixture.atlasRoot);
@@ -540,6 +564,7 @@ test("exact flattened Linux route payloads pass without widening the route bound
       );
     }
 
+    generatePwa(fixture.outputDirectory);
     assert.deepEqual(inspectFixture(fixture).violations, []);
 
     writeFixtureFile(
@@ -1173,6 +1198,10 @@ test("CLI uses only sibling out/.next, returns 0/1, and rejects path arguments",
       "",
     );
     copyFileSync(VERIFIER_PATH, script);
+    copyFileSync(
+      path.join(SCRIPT_DIRECTORY, "atlas-pwa.mjs"),
+      path.join(path.dirname(script), "atlas-pwa.mjs"),
+    );
 
     let result = spawnSync(process.execPath, [script], {
       cwd: atlasRoot,

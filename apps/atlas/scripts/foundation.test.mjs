@@ -133,7 +133,7 @@ test("Atlas is a private workspace with independent quality commands", () => {
 
   assert.equal(
     atlasPackage.scripts.build,
-    "next build --webpack && node ../../scripts/normalize-static-segments.mjs out",
+    "next build --webpack && node ../../scripts/normalize-static-segments.mjs out && node scripts/generate-pwa.mjs",
   );
 
   for (const dependency of ["next", "react", "react-dom"]) {

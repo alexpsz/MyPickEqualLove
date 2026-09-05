@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { usePathname } from "next/navigation";
+import { AtlasInstall } from "./atlas-install";
 
 import type { ProductFamilyDestination } from "@/config/product-family-navigation";
 import { SHELL_LOCALES, SHELL_MESSAGES } from "@/i18n/shell/messages";
@@ -119,6 +120,7 @@ function ShellFrame({ children, familyNavigation }: AtlasShellProps) {
         {children}
       </main>
       <footer className="atlas-shell__footer">
+        <AtlasInstall />
         <p>
           <ShellIcon name="lock" />
           <span>{messages.footer.privacy}</span>

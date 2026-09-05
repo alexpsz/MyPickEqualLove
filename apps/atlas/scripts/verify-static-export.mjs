@@ -11,6 +11,13 @@ import {
 import path from "node:path";
 import { TextDecoder } from "node:util";
 import { fileURLToPath } from "node:url";
+import {
+  PWA_FILES,
+  MANIFEST,
+  ICON,
+  OFFLINE,
+  renderWorker,
+} from "./atlas-pwa.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const ATLAS_ROOT = path.resolve(SCRIPT_DIRECTORY, "..");
@@ -961,6 +968,7 @@ function isAllowedTypesAppArtifact(remainder) {
 }
 
 function isAllowedOutputFile(relativePath) {
+  if (PWA_FILES.includes(relativePath)) return true;
   if (ALLOWED_OUTPUT_ROUTE_ARTIFACTS.has(relativePath)) return true;
   if (!relativePath.startsWith("_next/static/")) return false;
   const appPrefix = "_next/static/chunks/app/";
@@ -971,7 +979,11 @@ function isAllowedOutputFile(relativePath) {
 }
 
 function inspectOutputFiles(files, violations) {
-  for (const requiredFile of [...PRODUCT_HTML_FILES, "robots.txt"]) {
+  for (const requiredFile of [
+    ...PRODUCT_HTML_FILES,
+    "robots.txt",
+    ...PWA_FILES,
+  ]) {
     if (!files.includes(requiredFile)) {
       violations.push(`out: missing required file: ${requiredFile}`);
     }
@@ -996,6 +1008,7 @@ function inspectOutputFiles(files, violations) {
 
     if (file.endsWith(".html") && !PRODUCT_HTML_FILES.includes(file)) {
       const allowedFallback =
+        file === "atlas-offline.html" ||
         file === "404.html" ||
         file === "_not-found.html" ||
         FALLBACK_ROUTES.some((route) => file === `${route}/index.html`);
@@ -1058,7 +1071,10 @@ function inspectHtmlMetadata(file, html, violations) {
     if (relTokens.has("canonical")) {
       violations.push(`out: canonical metadata is not authorized: ${file}`);
     }
-    if (relTokens.has("manifest")) {
+    if (
+      relTokens.has("manifest") &&
+      attributes.get("href") !== "/atlas.webmanifest"
+    ) {
       violations.push(`out: manifest metadata is not authorized: ${file}`);
     }
   }
@@ -1570,6 +1586,20 @@ export function inspectAtlasBuild({ outputDirectory, nextDirectory }) {
 
   if (output.exists) {
     inspectOutputFiles(output.files, violations);
+    try {
+      const expected = {
+        "atlas.webmanifest": JSON.stringify(MANIFEST),
+        "atlas-icon.svg": ICON,
+        "atlas-offline.html": OFFLINE,
+        "atlas-sw.js": renderWorker(outputDirectory),
+      };
+      for (const [file, content] of Object.entries(expected)) {
+        if (readFileSync(path.join(outputDirectory, file), "utf8") !== content)
+          violations.push(`out: invalid Atlas PWA artifact: ${file}`);
+      }
+    } catch (error) {
+      violations.push(`out: Atlas PWA validation failed: ${error.message}`);
+    }
     for (const file of output.files.filter((candidate) =>
       candidate.endsWith(".html"),
     )) {

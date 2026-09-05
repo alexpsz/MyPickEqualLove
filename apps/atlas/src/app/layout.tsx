@@ -8,6 +8,7 @@ import { SHELL_THEME_BOOTSTRAP_SCRIPT } from "@/i18n/shell/shell-preferences";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  manifest: "/atlas.webmanifest",
   title: "Atlas | My Journey",
   description:
     "Discover approved real events, keep a local Journey, and make a Memory.",
