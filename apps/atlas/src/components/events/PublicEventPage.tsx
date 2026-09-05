@@ -12,6 +12,10 @@ import {
 } from "../../i18n/events/messages";
 import { EventEvidence } from "./EventEvidence";
 import { EventRecordForm } from "./EventRecordForm";
+import {
+  eventStatusMessages,
+  formatEventStatus,
+} from "../../i18n/events/status-messages";
 
 export function PublicEventPage({
   event,
@@ -21,6 +25,8 @@ export function PublicEventPage({
   readonly locale: EventsLocale;
 }) {
   const messages = getEventsMessages(locale);
+  const statusCopy = eventStatusMessages[locale];
+  const status = formatEventStatus(event.statusSummary, locale);
   return (
     <div
       className="atlas-events atlas-events--detail"
@@ -38,12 +44,18 @@ export function PublicEventPage({
             <dd>{event.dateRange}</dd>
           </div>
           <div>
-            <dt>{messages.venue}</dt>
-            <dd>{event.venueName}</dd>
+            <dt>
+              {statusCopy.venues.replace("{n}", String(event.venues.length))}
+            </dt>
+            <dd>{event.venues.join(" / ")}</dd>
           </div>
           <div>
-            <dt>{messages.lifecycle}</dt>
-            <dd>{getLifecycleLabel(messages, event.lifecycle)}</dd>
+            <dt>{statusCopy.heading}</dt>
+            <dd>
+              {status.label}
+              <br />
+              <small>{status.detail}</small>
+            </dd>
           </div>
         </dl>
         {event.canonicalEventHref ? (
@@ -71,6 +83,8 @@ export function PublicEventPage({
                     <strong>{performance.performanceName}</strong>
                     <small>
                       {performance.date} · {performance.venueName}
+                      {" · "}
+                      {getLifecycleLabel(messages, performance.lifecycle)}
                     </small>
                   </span>
                   <span aria-hidden="true">›</span>

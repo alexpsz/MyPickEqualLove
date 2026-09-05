@@ -23,6 +23,11 @@ import type {
   ReadableFallbackSnapshot,
 } from "../../contracts/public-reference.js";
 import { eventHref, performanceHref } from "./event-routes.js";
+import {
+  summarizeEventStatus,
+  sortEventPerformances,
+  type EventStatusSummary,
+} from "./event-status.js";
 
 export interface EventEvidenceViewModel {
   readonly verificationStatus: AtlasVerificationStatus;
@@ -75,6 +80,7 @@ export interface EventPresentationOptions {
 }
 
 export interface EventListItemViewModel {
+  readonly statusSummary: EventStatusSummary;
   readonly participatingSiteIds: readonly PublicAtlasSiteId[];
   readonly eventType: NonNullable<ProjectionEvent["eventType"]>;
   readonly years: readonly string[];
@@ -284,6 +290,7 @@ function mapEventSummary(
   );
   return {
     eventId: event.id,
+    statusSummary: summarizeEventStatus(event.lifecycle, event.performances),
     participatingSiteIds: event.participatingSiteIds ?? [group.siteId],
     eventType: event.eventType ?? "concert",
     years: [
@@ -570,14 +577,15 @@ export function mapEventDetail(
       projection.sourceRevision,
       options,
     ),
-    performances: found.event.performances.map((performance) =>
-      mapPerformanceSummary(
-        found.group,
-        found.event,
-        performance,
-        projection.sourceRevision,
-        options,
-      ),
+    performances: sortEventPerformances(found.event.performances).map(
+      (performance) =>
+        mapPerformanceSummary(
+          found.group,
+          found.event,
+          performance,
+          projection.sourceRevision,
+          options,
+        ),
     ),
   };
 }

@@ -6,12 +6,12 @@ import type { PublicAtlasSiteId } from "../../contracts/identity";
 import type { EventListItemViewModel } from "../../features/events/event-presentation";
 import {
   getEventsMessages,
-  getLifecycleLabel,
   type EventsLocale,
 } from "../../i18n/events/messages";
 import { SHELL_ROUTES } from "../../i18n/shell/shell-routes";
 import { historyMessages } from "../../i18n/events/history-messages";
 import type { PublicAtlasProjectionV1 } from "../../contracts/public-atlas-projection";
+import { formatEventStatus } from "../../i18n/events/status-messages";
 
 interface EventsDiscoveryProps {
   readonly events: readonly EventListItemViewModel[];
@@ -200,8 +200,9 @@ export function EventsDiscovery({
                   </p>
                   <p className="atlas-events__status">
                     {copy.types[event.eventType]} ·{" "}
-                    {getLifecycleLabel(messages, event.lifecycle)} ·{" "}
-                    {event.performanceCount} {messages.performances}
+                    {formatEventStatus(event.statusSummary, locale).label}
+                    <br />
+                    {formatEventStatus(event.statusSummary, locale).detail}
                   </p>
                 </div>
                 <div className="atlas-events__links">
