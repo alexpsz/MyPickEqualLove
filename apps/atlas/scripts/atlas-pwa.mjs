@@ -74,11 +74,15 @@ export function renderWorker(out) {
     )
     .sort();
   const version = createHash("sha256");
-  version.update(JSON.stringify(details));
+  // Bump the namespace when cache-key semantics change, even for identical assets.
+  version.update("atlas-url-keys-v2").update(JSON.stringify(details));
   for (const file of entries)
     version.update(file).update(readFileSync(path.join(out, file)));
   const urls = entries.map((file) =>
-    file.endsWith("index.html") ? `/${file.slice(0, -10)}` : `/${file}`,
+    (file.endsWith("index.html") ? `/${file.slice(0, -10)}` : `/${file}`)
+      .split("/")
+      .map(encodeURIComponent)
+      .join("/"),
   );
   return `// Generated Atlas static offline worker.
 const PREFIX = "atlas-offline-";
@@ -98,7 +102,11 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   // Revision checks must reach the real network, including when offline.
   if (request.method !== "GET" || request.cache === "no-store" || request.cache === "reload" || url.origin !== self.location.origin) return;
-  const key = url.pathname;
+  // Canonicalize each segment without turning an encoded slash into a separator.
+  // Chrome requests dynamic chunk brackets as %5B/%5D, unlike filesystem names.
+  let key;
+  try { key = url.pathname.split("/").map(segment => encodeURIComponent(decodeURIComponent(segment))).join("/"); }
+  catch { return; }
   const core = URLS.includes(key);
   const detail = DETAILS.has(key);
   if (!core && !detail && request.mode !== "navigate") return;

@@ -14,6 +14,17 @@ function harness() {
   }
   mkdirSync(path.join(root, "events/g/show"), { recursive: true });
   writeFileSync(path.join(root, "events/g/show/index.html"), "detail");
+  mkdirSync(
+    path.join(root, "_next/static/chunks/app/events/[siteId]/[eventLocalId]"),
+    { recursive: true },
+  );
+  writeFileSync(
+    path.join(
+      root,
+      "_next/static/chunks/app/events/[siteId]/[eventLocalId]/page.js",
+    ),
+    "dynamic route chunk",
+  );
   generatePwa(root);
   const source = renderWorker(root);
   const handlers = {};
@@ -123,6 +134,44 @@ test("precache contains core pages, never the event history", async () => {
     h.close();
   }
 });
+test("raw and percent-encoded dynamic chunks resolve to the same offline cache entry", async () => {
+  const h = harness();
+  try {
+    await h.event("install");
+    h.offline();
+    const raw =
+      "/_next/static/chunks/app/events/[siteId]/[eventLocalId]/page.js";
+    const encoded = raw.replaceAll("[", "%5B").replaceAll("]", "%5D");
+    for (const url of [
+      raw,
+      encoded,
+      encoded.replaceAll("%5B", "%5b").replaceAll("%5D", "%5d"),
+      encoded + "?v=test",
+    ]) {
+      assert.equal(
+        await (await h.request(url, { mode: "cors" })).text(),
+        encoded,
+      );
+    }
+    assert.equal(
+      h.request(encoded, { cache: "no-store", mode: "cors" }),
+      undefined,
+    );
+    assert.equal(
+      h.request(encoded.replace("/app/events/", "/app%2Fevents/"), {
+        mode: "cors",
+      }),
+      undefined,
+    );
+    assert.equal(
+      h.request(encoded.replace("%5B", "%broken"), { mode: "cors" }),
+      undefined,
+    );
+  } finally {
+    h.close();
+  }
+});
+
 test("no-store revision checks and cross-origin requests are not intercepted", async () => {
   const h = harness();
   try {
