@@ -37,6 +37,7 @@ await writeFile(
     "let nextId = 0;",
     "export function useCallback(callback) { return callback; }",
     "export function useEffect() {}",
+    "export function useLayoutEffect() {}",
     "export function useId() { nextId += 1; return `test-id-${nextId}`; }",
     "export function useMemo(factory) { return factory(); }",
     "export function useRef(value) { return { current: value }; }",
@@ -256,10 +257,30 @@ const {
   buildMemoryCandidatePickerOptions,
   commitMemoryCandidatePickerOption,
   resolveMemoryCandidatePickerKey,
+  resolveMemoryCandidatePlacement,
 } = await load("components/memory/MemoryCandidatePicker.js");
 const { createMemoryContextResolver } = await load(
   "components/memory/MemoryRouteClient.js",
 );
+
+test("Memory picker fits above bottom triggers and below top triggers within the visible viewport", () => {
+  assert.deepEqual(resolveMemoryCandidatePlacement(760, 838, 0, 844, 352), {
+    placement: "above",
+    maxHeight: 352,
+  });
+  assert.deepEqual(resolveMemoryCandidatePlacement(120, 198, 0, 844, 352), {
+    placement: "below",
+    maxHeight: 352,
+  });
+  assert.deepEqual(resolveMemoryCandidatePlacement(310, 388, 0, 600, 352), {
+    placement: "above",
+    maxHeight: 296,
+  });
+  assert.deepEqual(resolveMemoryCandidatePlacement(210, 288, 100, 400, 352), {
+    placement: "below",
+    maxHeight: 198,
+  });
+});
 
 const {
   createMemorySnapshot,
@@ -2295,7 +2316,8 @@ test("the Memory editor uses the concise two-column design and safe defaults", a
   assert.match(pickerSource, /role="option"/);
   assert.match(pickerSource, /aria-selected=\{committed\}/);
   assert.match(pickerSource, /hidden=\{!isOpen\}/);
-  assert.match(pickerSource, /scrollIntoView\(\{ block: "nearest"/);
+  assert.match(pickerSource, /listbox\.scrollTop/);
+  assert.doesNotMatch(pickerSource, /scrollIntoView/);
   assert.match(pickerSource, /document\.addEventListener\("pointerdown"/);
   assert.match(pickerSource, /event\.key/);
   assert.match(pickerSource, /findAdjacentTabStop/);

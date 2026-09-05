@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -91,6 +92,28 @@ export function buildMemoryCandidatePickerOptions(
 
 function boundedOptionIndex(index: number, optionCount: number) {
   return Math.min(Math.max(index, 0), Math.max(optionCount - 1, 0));
+}
+
+export function resolveMemoryCandidatePlacement(
+  triggerTop: number,
+  triggerBottom: number,
+  viewportTop: number,
+  viewportHeight: number,
+  preferredHeight: number,
+) {
+  const gap = 6;
+  const gutter = 8;
+  const above = Math.max(0, triggerTop - viewportTop - gap - gutter);
+  const below = Math.max(
+    0,
+    viewportTop + viewportHeight - triggerBottom - gap - gutter,
+  );
+  const placement =
+    below >= preferredHeight || below >= above ? "below" : "above";
+  return {
+    placement,
+    maxHeight: Math.min(preferredHeight, placement === "above" ? above : below),
+  };
 }
 
 export function resolveMemoryCandidatePickerKey({
@@ -185,6 +208,7 @@ export function MemoryCandidatePicker({
   const [activeIndex, setActiveIndex] = useState(committedIndex);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
+  const listboxRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef<Array<HTMLDivElement | null>>([]);
   const labelId = useId();
   const valueId = useId();
@@ -218,10 +242,56 @@ export function MemoryCandidatePicker({
     [closePicker, onValueChange, options],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    const updatePlacement = () => {
+      const trigger = triggerRef.current;
+      const listbox = listboxRef.current;
+      if (!trigger || !listbox) return;
+      const rect = trigger.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const preferredHeight = Math.min(
+        listbox.scrollHeight + 2,
+        22 *
+          Number.parseFloat(
+            window.getComputedStyle(document.documentElement).fontSize,
+          ),
+      );
+      const geometry = resolveMemoryCandidatePlacement(
+        rect.top,
+        rect.bottom,
+        viewport?.offsetTop ?? 0,
+        viewport?.height ?? window.innerHeight,
+        preferredHeight,
+      );
+      listbox.dataset.placement = geometry.placement;
+      listbox.style.maxHeight = `${geometry.maxHeight}px`;
+    };
+    updatePlacement();
+    window.addEventListener("resize", updatePlacement);
+    window.addEventListener("scroll", updatePlacement, true);
+    window.visualViewport?.addEventListener("resize", updatePlacement);
+    window.visualViewport?.addEventListener("scroll", updatePlacement);
+    return () => {
+      window.removeEventListener("resize", updatePlacement);
+      window.removeEventListener("scroll", updatePlacement, true);
+      window.visualViewport?.removeEventListener("resize", updatePlacement);
+      window.visualViewport?.removeEventListener("scroll", updatePlacement);
+    };
+  }, [isOpen, options]);
+
+  useLayoutEffect(() => {
     if (!isOpen) return;
     const activeOption = optionRefs.current[activeIndex];
-    activeOption?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const listbox = listboxRef.current;
+    if (!activeOption || !listbox) return;
+    // Scroll only the menu, never the page or another ancestor container.
+    const top = activeOption.offsetTop;
+    const bottom = top + activeOption.offsetHeight;
+    if (top < listbox.scrollTop) listbox.scrollTop = top;
+    else if (bottom > listbox.scrollTop + listbox.clientHeight) {
+      listbox.scrollTop = bottom - listbox.clientHeight;
+    }
   }, [activeIndex, isOpen]);
 
   useEffect(() => {
@@ -335,6 +405,7 @@ export function MemoryCandidatePicker({
           aria-labelledby={labelId}
           className={styles.candidateListbox}
           data-memory-candidate-listbox
+          ref={listboxRef}
           hidden={!isOpen}
           id={listboxId}
           role="listbox"
