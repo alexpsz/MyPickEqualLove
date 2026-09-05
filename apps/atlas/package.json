@@ -9,7 +9,7 @@
     "dev": "next dev --webpack",
     "lint": "eslint src next.config.ts eslint.config.mjs",
     "typecheck": "tsc --noEmit --incremental false",
-    "test": "node --test scripts/foundation.test.mjs scripts/contracts.test.mjs scripts/journey-storage.test.mjs scripts/backup-codec.test.mjs scripts/shell.test.mjs scripts/journey-ui.test.mjs scripts/events-ui.test.mjs scripts/memory-share.test.mjs scripts/verify-static-export.test.mjs scripts/live-import.test.mjs scripts/pwa.test.mjs",
+    "test": "node --test scripts/foundation.test.mjs scripts/contracts.test.mjs scripts/journey-storage.test.mjs scripts/backup-codec.test.mjs scripts/shell.test.mjs scripts/journey-ui.test.mjs scripts/events-ui.test.mjs scripts/event-status.test.mjs scripts/memory-share.test.mjs scripts/verify-static-export.test.mjs scripts/live-import.test.mjs scripts/pwa.test.mjs",
     "test:projection": "node --test ../../scripts/atlas/public-event-projection.test.mjs ../../scripts/atlas/historical-events.test.mjs",
     "build": "next build --webpack && node ../../scripts/normalize-static-segments.mjs out && node scripts/generate-pwa.mjs",
     "verify:static-export": "node scripts/verify-static-export.mjs",

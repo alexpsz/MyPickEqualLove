@@ -11,6 +11,7 @@ const temporary = await mkdtemp(join(tmpdir(), "atlas-event-status-"));
 after(() => rm(temporary, { recursive: true, force: true }));
 await writeFile(join(temporary, "package.json"), '{"type":"module"}');
 for (const file of [
+  "contracts/experience-limits.ts",
   "features/events/event-status.ts",
   "i18n/events/messages.ts",
   "i18n/events/status-messages.ts",

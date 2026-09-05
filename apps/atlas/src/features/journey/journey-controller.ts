@@ -1,4 +1,4 @@
-import { EXPERIENCE_SONG_LIMIT } from "../../contracts/experience-limits.js";
+import { EXPERIENCE_SONG_LIMIT } from "../../contracts/experience-limits";
 import {
   parseJourneyDocumentValue,
   type ExperienceMode,
