@@ -31,6 +31,9 @@ import {
 } from "../../share/memory-browser.js";
 import {
   createMemoryDrawPlan,
+  MEMORY_TEMPLATE_ID,
+  MEMORY_STORY_TEMPLATE_ID,
+  type MemoryTemplateId,
   type MemoryDrawPlanResult,
 } from "../../share/memory-draw-plan.js";
 import {
@@ -151,6 +154,8 @@ function MemoryPublicationSession({
         },
       },
       messages,
+      undefined,
+      planResult.plan.templateId,
     );
     if (!publicationGate.settle(ticket, environmentKey, "generate")) return;
 
@@ -228,6 +233,8 @@ function MemoryPublicationSession({
       ) : (
         <>
           <MemoryPreview
+            errorMessage={messages.generationFailed}
+            loadingMessage={messages.generating}
             className={styles.previewCard}
             plan={planResult.plan}
           />
@@ -300,6 +307,8 @@ export function MemoryPage({
     MemoryCandidateReadResult | { readonly status: "loading" }
   >({ status: "loading" });
   const [candidateIndex, setCandidateIndex] = useState<number | null>(null);
+  const [templateId, setTemplateId] =
+    useState<MemoryTemplateId>(MEMORY_TEMPLATE_ID);
   const [selection, setSelection] =
     useState<MemoryDisclosureSelection>(EMPTY_DISCLOSURE);
 
@@ -366,7 +375,7 @@ export function MemoryPage({
     : null;
   const planResult =
     snapshotResult?.ok === true
-      ? createMemoryDrawPlan(snapshotResult.snapshot, messages)
+      ? createMemoryDrawPlan(snapshotResult.snapshot, messages, templateId)
       : null;
 
   const invalidatePublication = () => {
@@ -483,6 +492,30 @@ export function MemoryPage({
                     </div>
                   </div>
 
+                  <fieldset className={styles.disclosure}>
+                    <legend>{messages.templateLabel}</legend>
+                    {(
+                      [MEMORY_TEMPLATE_ID, MEMORY_STORY_TEMPLATE_ID] as const
+                    ).map((id) => (
+                      <label className={styles.checkboxRow} key={id}>
+                        <input
+                          type="radio"
+                          name="memory-template"
+                          value={id}
+                          checked={templateId === id}
+                          onChange={() => {
+                            invalidatePublication();
+                            setTemplateId(id);
+                          }}
+                        />
+                        <span>
+                          {id === MEMORY_TEMPLATE_ID
+                            ? messages.landscapeTemplate
+                            : messages.storyTemplate}
+                        </span>
+                      </label>
+                    ))}
+                  </fieldset>
                   <fieldset className={styles.disclosure}>
                     <legend>{messages.showTitle}</legend>
 

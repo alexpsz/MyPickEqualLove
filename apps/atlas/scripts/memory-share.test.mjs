@@ -290,6 +290,8 @@ const {
 const {
   createMemoryDrawPlan,
   drawMemoryPlan,
+  layoutMemoryPlan,
+  MEMORY_STORY_TEMPLATE_ID,
   MEMORY_CANVAS_HEIGHT,
   MEMORY_CANVAS_WIDTH,
   MEMORY_TEMPLATE_ID,
@@ -300,6 +302,7 @@ const {
   createMemoryPublicationGate,
   downloadMemoryPng,
   generateMemoryPng,
+  renderMemoryPng,
   MEMORY_PNG_FILE_NAME,
   MEMORY_PNG_MIME_TYPE,
   shareMemoryPng,
@@ -926,7 +929,8 @@ test("the maximum nickname stays within the two-line Memory card budget", () => 
   assert.equal(planned.ok, true);
 
   const context = fakeCanvasContext({
-    measureWidth: (text) => Array.from(text).length * 20,
+    measureWidth: (text, { font }) =>
+      Array.from(text).length * (font.startsWith("700 18px") ? 20 : 10),
   });
   assert.doesNotThrow(() => drawMemoryPlan(context, planned.plan));
   const nicknameLines = context.drawnText.filter((text) => text.includes("推"));
@@ -1328,34 +1332,12 @@ test("the maximum legal 13-line preview stays fully reviewable at 390px", async 
   assert.match(previewBlock, /min-width:\s*0/);
   assert.match(previewBlock, /max-width:\s*100%/);
 
-  const mobileBlock = sourceBlock(css, "@media (max-width: 36rem)");
-  const mobilePreview = sourceBlock(mobileBlock, ".previewCard {");
-  assert.match(mobilePreview, /grid-template-columns:\s*minmax\(0,\s*1fr\)/);
-  assert.match(mobilePreview, /aspect-ratio:\s*auto/);
-  assert.match(mobilePreview, /overflow:\s*visible/);
-
-  const mobileBrand = sourceBlock(
-    mobileBlock,
-    ".previewCard [data-memory-preview-brand]",
-  );
-  assert.match(mobileBrand, /position:\s*static/);
-  assert.doesNotMatch(mobileBrand, /display:\s*none/);
-  assert.match(mobileBrand, /overflow-wrap:\s*anywhere/);
-
-  const groupBlock = sourceBlock(
-    css,
-    ".previewCard [data-memory-preview-group] {",
-  );
-  assert.match(groupBlock, /overflow-wrap:\s*anywhere/);
-  const dateChildren = sourceBlock(
-    css,
-    ".previewCard [data-memory-preview-date] strong",
-  );
-  assert.match(dateChildren, /min-width:\s*0/);
-  assert.match(dateChildren, /overflow-wrap:\s*anywhere/);
+  assert.match(css, /\.previewCard svg/);
+  assert.ok(previewHtml.includes("data-memory-layout"));
+  assert.ok(previewHtml.includes("1200 / 630"));
 });
 
-test("the renderer has one fixed 1200 by 630 template", () => {
+test("the renderer defaults to the existing landscape template", () => {
   assert.equal(MEMORY_CANVAS_WIDTH, 1200);
   assert.equal(MEMORY_CANVAS_HEIGHT, 630);
   assert.equal(MEMORY_TEMPLATE_ID, "atlas-memory-v1");
@@ -1409,6 +1391,115 @@ test("Canvas and toBlob success produce one generic PNG file", async () => {
   });
   assertExcludesSensitiveText(state.drawnText.join(" "));
   assertExcludesSensitiveText(result.artifact.file);
+});
+
+test("Story and landscape use matching measured lines without splitting fitting English words", async () => {
+  for (const templateId of [MEMORY_TEMPLATE_ID, MEMORY_STORY_TEMPLATE_ID]) {
+    for (const locale of Object.keys(MEMORY_MESSAGES)) {
+      const result = createMemoryDrawPlan(
+        whitelistedSnapshot({
+          eventName: "SPECIAL LIVE ANNIVERSARY CONCERT",
+          nickname: "推しと過ごした忘れられない一日",
+          mode: "archive",
+        }),
+        MEMORY_MESSAGES[locale],
+        templateId,
+      );
+      assert.equal(result.ok, true);
+      const plan = result.plan;
+      const context = fakeCanvasContext();
+      const layout = layoutMemoryPlan(context, plan);
+      drawMemoryPlan(context, plan);
+      const lines = layout.filter((c) => c.kind === "text");
+      assert.deepEqual(
+        context.drawnText,
+        lines.map((c) => c.text),
+      );
+      assert.ok(lines.some((c) => c.text.includes("ANNIVERSARY")));
+      assert.ok(
+        lines.every(
+          (c) =>
+            c.x >= 0 &&
+            c.x + c.measuredWidth <= plan.width &&
+            c.y < plan.height,
+        ),
+      );
+      assertExcludesSensitiveText(JSON.stringify(layout));
+      const { ports, state } = rendererFixture();
+      const png = await renderMemoryPng(plan, ports);
+      assert.equal(png.status, "ready");
+      assert.equal(
+        png.artifact.width,
+        templateId === MEMORY_TEMPLATE_ID ? 1200 : 1080,
+      );
+      assert.equal(
+        png.artifact.height,
+        templateId === MEMORY_TEMPLATE_ID ? 630 : 1920,
+      );
+      assert.equal(png.artifact.templateId, templateId);
+      assert.equal(state.toBlobCalls, 1);
+    }
+  }
+});
+
+test("Story rejects incompatible sizes and overflow before encoding", async () => {
+  const plan = createMemoryDrawPlan(
+    whitelistedSnapshot(),
+    messages,
+    MEMORY_STORY_TEMPLATE_ID,
+  ).plan;
+  for (const invalid of [
+    { ...plan, width: 1200 },
+    { ...plan, height: 630 },
+    {
+      ...plan,
+      sections: Array.from({ length: 40 }, () => ({
+        label: "Label",
+        values: ["Value"],
+      })),
+    },
+  ]) {
+    const { ports, state } = rendererFixture();
+    assert.deepEqual(await renderMemoryPng(invalid, ports), {
+      status: "failed",
+      stage: "draw",
+      journeyMutation: "none",
+    });
+    assert.equal(state.toBlobCalls, 0);
+  }
+});
+
+test("the production snapshot input adapter forwards the explicit Story choice", async () => {
+  const { ports } = rendererFixture();
+  const result = await generateMemoryPng(
+    readyInput(whitelistedSnapshot()),
+    messages,
+    ports,
+    MEMORY_STORY_TEMPLATE_ID,
+  );
+  assert.equal(result.status, "ready");
+  assert.equal(result.artifact.templateId, MEMORY_STORY_TEMPLATE_ID);
+  assert.equal(result.artifact.width, 1080);
+  assert.equal(result.artifact.height, 1920);
+  const html = renderToStaticMarkup(
+    react.createElement(MemoryPreview, { plan: planFor() }),
+  );
+  assert.match(html, /role="img"/);
+  assert.match(html, /aria-label=/);
+  assert.doesNotMatch(html, /aria-hidden="true"| hidden=/);
+});
+
+test("template round trips retire old images and pending generation", () => {
+  const gate = createMemoryPublicationGate();
+  gate.activate();
+  const landscape = gate.issue("en:light", "generate");
+  gate.invalidate();
+  const story = gate.issue("en:light", "generate");
+  assert.equal(gate.settle(landscape, "en:light", "generate"), false);
+  assert.equal(gate.settle(story, "en:light", "generate"), true);
+  gate.invalidate();
+  assert.equal(gate.ownsArtifact(story, "en:light"), false);
+  assert.equal(gate.ownsArtifact(landscape, "en:light"), false);
 });
 
 test("Canvas, font, drawing, file, and toBlob failures are explicit", async () => {
@@ -1517,7 +1608,7 @@ test("changing Canvas metrics cannot validate a different replacement layout", a
     stage: "draw",
     journeyMutation: "none",
   });
-  assert.ok(fixture.state.drawnText.includes(visible.event));
+  // A changed metric may now fail during the shared layout, before any paint.
   assert.equal(fixture.state.toBlobCalls, 0);
   assert.equal(fixture.state.fileCalls, 0);
 });
@@ -2328,7 +2419,7 @@ test("the Memory editor uses the concise two-column design and safe defaults", a
 
   assert.doesNotMatch(`${drawSource}\n${css}`, /\bInter\b/);
   assert.match(drawSource, /system-ui/);
-  assert.match(css, /grid-template-columns:\s*minmax\(0,\s*1\.35fr\)/);
+  assert.match(css, /\.previewCard svg/);
   assert.match(css, /width:\s*min\(calc\(100% - 2rem\),\s*76rem\)/);
   assert.match(css, /\.backLink[\s\S]*?min-height:\s*2\.75rem/);
   const directRuleBodies = (selector) =>

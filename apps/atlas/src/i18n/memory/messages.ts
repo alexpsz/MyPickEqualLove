@@ -2,6 +2,9 @@ import type { ExperienceMode } from "../../contracts/journey-document.js";
 import type { ShellLocale } from "../shell/messages.js";
 
 export interface MemoryMessages {
+  readonly templateLabel: string;
+  readonly landscapeTemplate: string;
+  readonly storyTemplate: string;
   readonly backToJourney: string;
   readonly title: string;
   readonly description: string;
@@ -57,6 +60,9 @@ export interface MemoryMessages {
 
 export const MEMORY_MESSAGES: Readonly<Record<ShellLocale, MemoryMessages>> = {
   "zh-CN": {
+    templateLabel: "图片版式",
+    landscapeTemplate: "横版 · 1200 × 630",
+    storyTemplate: "Story 竖版 · 1080 × 1920",
     backToJourney: "返回我的 Journey",
     title: "制作一张 Memory",
     description: "从这次经历里，选出你愿意留下和分享的内容。",
@@ -114,6 +120,9 @@ export const MEMORY_MESSAGES: Readonly<Record<ShellLocale, MemoryMessages>> = {
     },
   },
   en: {
+    templateLabel: "Image layout",
+    landscapeTemplate: "Landscape · 1200 × 630",
+    storyTemplate: "Story · 1080 × 1920",
     backToJourney: "Back to My Journey",
     title: "Make a Memory",
     description: "Choose what you want to keep and share from this experience.",
@@ -174,6 +183,9 @@ export const MEMORY_MESSAGES: Readonly<Record<ShellLocale, MemoryMessages>> = {
     },
   },
   ja: {
+    templateLabel: "画像レイアウト",
+    landscapeTemplate: "横長 · 1200 × 630",
+    storyTemplate: "ストーリー · 1080 × 1920",
     backToJourney: "My Journey に戻る",
     title: "Memory を一枚つくる",
     description: "この体験から、残したいこと、伝えたいことを選びます。",
@@ -234,6 +246,9 @@ export const MEMORY_MESSAGES: Readonly<Record<ShellLocale, MemoryMessages>> = {
     },
   },
   ko: {
+    templateLabel: "이미지 레이아웃",
+    landscapeTemplate: "가로 · 1200 × 630",
+    storyTemplate: "스토리 · 1080 × 1920",
     backToJourney: "My Journey로 돌아가기",
     title: "Memory 한 장 만들기",
     description: "이 경험에서 남기고 공유하고 싶은 내용을 골라 보세요.",

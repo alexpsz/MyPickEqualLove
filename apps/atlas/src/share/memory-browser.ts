@@ -3,9 +3,8 @@ import type { MemoryMessages } from "../i18n/memory/messages.js";
 import {
   createMemoryDrawPlan,
   drawMemoryPlan,
-  MEMORY_CANVAS_HEIGHT,
-  MEMORY_CANVAS_WIDTH,
   MEMORY_TEMPLATE_ID,
+  type MemoryTemplateId,
   type MemoryCanvasContext,
   type MemoryDrawPlan,
 } from "./memory-draw-plan.js";
@@ -30,9 +29,9 @@ export interface MemoryRendererPorts {
 }
 
 export interface MemoryPngArtifact {
-  readonly templateId: typeof MEMORY_TEMPLATE_ID;
-  readonly width: typeof MEMORY_CANVAS_WIDTH;
-  readonly height: typeof MEMORY_CANVAS_HEIGHT;
+  readonly templateId: MemoryDrawPlan["templateId"];
+  readonly width: MemoryDrawPlan["width"];
+  readonly height: MemoryDrawPlan["height"];
   readonly blob: Blob;
   readonly file: File;
 }
@@ -252,8 +251,8 @@ export async function renderMemoryPng(
   let context: MemoryCanvasContext | null;
   try {
     canvas = ports.createCanvas();
-    canvas.width = MEMORY_CANVAS_WIDTH;
-    canvas.height = MEMORY_CANVAS_HEIGHT;
+    canvas.width = plan.width;
+    canvas.height = plan.height;
     context = canvas.getContext("2d");
   } catch {
     return { status: "failed", stage: "canvas", journeyMutation: "none" };
@@ -302,9 +301,9 @@ export async function renderMemoryPng(
   return {
     status: "ready",
     artifact: {
-      templateId: MEMORY_TEMPLATE_ID,
-      width: MEMORY_CANVAS_WIDTH,
-      height: MEMORY_CANVAS_HEIGHT,
+      templateId: plan.templateId,
+      width: plan.width,
+      height: plan.height,
       blob,
       file,
     },
@@ -315,6 +314,7 @@ export async function generateMemoryPng(
   input: MemorySnapshotInputPort,
   messages: MemoryMessages,
   ports: MemoryRendererPorts = browserRendererPorts,
+  templateId: MemoryTemplateId = MEMORY_TEMPLATE_ID,
 ): Promise<MemoryPngGenerationResult> {
   let result: Awaited<ReturnType<MemorySnapshotInputPort["request"]>>;
   try {
@@ -329,7 +329,7 @@ export async function generateMemoryPng(
     return { status: "failed", stage: "input", journeyMutation: "none" };
   }
 
-  const planned = createMemoryDrawPlan(result.snapshot, messages);
+  const planned = createMemoryDrawPlan(result.snapshot, messages, templateId);
   if (!planned.ok) {
     return { status: "failed", stage: "snapshot", journeyMutation: "none" };
   }

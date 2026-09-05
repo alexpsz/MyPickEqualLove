@@ -4,6 +4,10 @@ import type { MemoryMessages } from "../i18n/memory/messages.js";
 export const MEMORY_CANVAS_WIDTH = 1200 as const;
 export const MEMORY_CANVAS_HEIGHT = 630 as const;
 export const MEMORY_TEMPLATE_ID = "atlas-memory-v1" as const;
+export const MEMORY_STORY_TEMPLATE_ID = "atlas-memory-story-v1" as const;
+export type MemoryTemplateId =
+  | typeof MEMORY_TEMPLATE_ID
+  | typeof MEMORY_STORY_TEMPLATE_ID;
 
 const MEMORY_DETAIL_LINE_BUDGET = 13;
 const LEFT_COLUMN_X = 64;
@@ -28,9 +32,9 @@ export interface MemoryDrawSection {
 }
 
 export interface MemoryDrawPlan {
-  readonly templateId: typeof MEMORY_TEMPLATE_ID;
-  readonly width: typeof MEMORY_CANVAS_WIDTH;
-  readonly height: typeof MEMORY_CANVAS_HEIGHT;
+  readonly templateId: MemoryTemplateId;
+  readonly width: 1200 | 1080;
+  readonly height: 630 | 1920;
   readonly groupName: string;
   readonly eventName: string;
   readonly dateLabel: string;
@@ -80,6 +84,7 @@ function detailLineCount(sections: readonly MemoryDrawSection[]) {
 export function createMemoryDrawPlan(
   value: unknown,
   messages: MemoryMessages,
+  templateId: MemoryTemplateId = MEMORY_TEMPLATE_ID,
 ): MemoryDrawPlanResult {
   const parsed = parseMemorySnapshot(value);
   if (!parsed.ok) {
@@ -123,7 +128,8 @@ export function createMemoryDrawPlan(
 
   if (
     estimatedLines(snapshot.event.eventName, 24) > 4 ||
-    detailLineCount(sections) > MEMORY_DETAIL_LINE_BUDGET
+    detailLineCount(sections) >
+      (templateId === MEMORY_STORY_TEMPLATE_ID ? 28 : MEMORY_DETAIL_LINE_BUDGET)
   ) {
     return { ok: false, reason: "content-too-long" };
   }
@@ -131,9 +137,11 @@ export function createMemoryDrawPlan(
   return {
     ok: true,
     plan: {
-      templateId: MEMORY_TEMPLATE_ID,
-      width: MEMORY_CANVAS_WIDTH,
-      height: MEMORY_CANVAS_HEIGHT,
+      templateId,
+      width:
+        templateId === MEMORY_STORY_TEMPLATE_ID ? 1080 : MEMORY_CANVAS_WIDTH,
+      height:
+        templateId === MEMORY_STORY_TEMPLATE_ID ? 1920 : MEMORY_CANVAS_HEIGHT,
       groupName: snapshot.event.groupName,
       eventName: snapshot.event.eventName,
       dateLabel: messages.card.dateLabel,
@@ -150,7 +158,10 @@ export function createMemoryDrawPlan(
   };
 }
 
-function measuredWidth(context: MemoryCanvasContext, value: string) {
+function measuredWidth(
+  context: Pick<MemoryCanvasContext, "measureText">,
+  value: string,
+) {
   const width = context.measureText(value).width;
   if (!Number.isFinite(width) || width < 0) {
     throw new Error("Canvas text measurement failed");
@@ -167,17 +178,28 @@ function wrapText(
   value: string,
   maxWidth: number,
 ): readonly string[] {
-  const characters = Array.from(value);
+  // Keep words intact when they fit. Split only oversized tokens, including
+  // unspaced CJK text, at grapheme boundaries rather than inside an emoji.
+  const tokens = value.match(/\s+|[^\s]+/gu) ?? [];
   const lines: string[] = [];
   let line = "";
-
-  for (const character of characters) {
-    const candidate = `${line}${character}`;
-    if (line.length > 0 && measuredWidth(context, candidate) > maxWidth) {
-      lines.push(line.trimEnd());
-      line = character.trimStart();
-    } else {
-      line = candidate;
+  const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+  for (const token of tokens) {
+    if (measuredWidth(context, line + token) <= maxWidth) {
+      line += token;
+      continue;
+    }
+    const word = token.trimStart();
+    if (measuredWidth(context, word) <= maxWidth) {
+      if (line.trim()) lines.push(line.trimEnd());
+      line = "";
+    }
+    for (const { segment } of segmenter.segment(word)) {
+      if (line && measuredWidth(context, line + segment) > maxWidth) {
+        lines.push(line);
+        line = "";
+      }
+      line += segment;
     }
   }
   if (line.length > 0) {
@@ -331,10 +353,15 @@ function drawTextLines(
   return y;
 }
 
-export function drawMemoryPlan(
-  context: MemoryCanvasContext,
-  plan: MemoryDrawPlan,
-) {
+function paintMemoryPlan(context: MemoryCanvasContext, plan: MemoryDrawPlan) {
+  if (
+    plan.templateId === MEMORY_STORY_TEMPLATE_ID &&
+    plan.width === 1080 &&
+    plan.height === 1920
+  ) {
+    drawStory(context, plan);
+    return;
+  }
   if (
     plan.templateId !== MEMORY_TEMPLATE_ID ||
     plan.width !== MEMORY_CANVAS_WIDTH ||
@@ -425,4 +452,142 @@ export function drawMemoryPlan(
   context.fillStyle = "#ff2f68";
   context.font = `700 19px ${SYSTEM_FONT_STACK}`;
   context.fillText("ATLAS MEMORY", 984, 568);
+}
+
+function drawStory(context: MemoryCanvasContext, plan: MemoryDrawPlan) {
+  context.textBaseline = "top";
+  context.fillStyle = "#ff3f72";
+  context.fillRect(0, 0, plan.width, plan.height);
+  context.fillStyle = "#ffffff";
+  context.fillRect(4, 4, plan.width - 8, plan.height - 8);
+  const x = 88;
+  const width = 904;
+  let y = 220;
+  const text = (
+    value: string,
+    size: number,
+    weight: number,
+    color: string,
+    lineHeight: number,
+  ) => {
+    context.font = `${weight} ${size}px ${SYSTEM_FONT_STACK}`;
+    context.fillStyle = color;
+    const lines = wrapText(context, value, width);
+    if (
+      lines.some((line) => measuredWidth(context, line) > width) ||
+      y + lines.length * lineHeight > 1660
+    ) {
+      throw new Error("Memory content exceeds the Story canvas");
+    }
+    y = drawTextLines(context, lines, x, y, lineHeight);
+  };
+  text(brandLine(plan), 30, 700, "#ff2f68", 40);
+  y += 40;
+  text(plan.eventName, 64, 700, "#201c22", 76);
+  y += 32;
+  text(`${plan.dateLabel} · ${plan.date}`, 28, 600, "#6e6670", 38);
+  if (plan.nicknameLine !== null) {
+    y += 18;
+    text(plan.nicknameLine, 28, 700, "#6e6670", 38);
+  }
+  y += 42;
+  context.fillStyle = "#eadfe3";
+  context.fillRect(x, y, width, 2);
+  y += 42;
+  if (!plan.sections.length)
+    text(plan.noOptionalDetails, 30, 500, "#6e6670", 42);
+  for (const section of plan.sections) {
+    text(section.label.toUpperCase(), 22, 700, "#ff2f68", 32);
+    y += 8;
+    for (const value of section.values) {
+      text(value, 30, 500, "#201c22", 40);
+      y += 8;
+    }
+    y += 20;
+  }
+  context.fillStyle = "#ff2f68";
+  context.font = `700 26px ${SYSTEM_FONT_STACK}`;
+  context.fillText("ATLAS MEMORY", x, 1720);
+}
+
+export type MemoryDrawCommand =
+  | {
+      readonly kind: "rect";
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+      readonly color: string;
+    }
+  | {
+      readonly kind: "text";
+      readonly x: number;
+      readonly y: number;
+      readonly text: string;
+      readonly font: string;
+      readonly color: string;
+      readonly measuredWidth: number;
+    };
+
+/** One measured line/coordinate plan consumed by both SVG DOM and PNG. */
+export function layoutMemoryPlan(
+  context: Pick<MemoryCanvasContext, "font" | "measureText">,
+  plan: MemoryDrawPlan,
+): readonly MemoryDrawCommand[] {
+  const commands: MemoryDrawCommand[] = [];
+  const recorder: MemoryCanvasContext = {
+    fillStyle: "",
+    font: "",
+    textBaseline: "top",
+    measureText(text) {
+      context.font = this.font;
+      return context.measureText(text);
+    },
+    fillRect(x, y, width, height) {
+      commands.push({
+        kind: "rect",
+        x,
+        y,
+        width,
+        height,
+        color: this.fillStyle,
+      });
+    },
+    fillText(text, x, y) {
+      context.font = this.font;
+      const width = measuredWidth(context, text);
+      if (x + width > plan.width - 4)
+        throw new Error("Memory text exceeds the canvas");
+      commands.push({
+        kind: "text",
+        text,
+        x,
+        y,
+        font: this.font,
+        color: this.fillStyle,
+        measuredWidth: width,
+      });
+    },
+  };
+  paintMemoryPlan(recorder, plan);
+  return commands;
+}
+
+export function drawMemoryPlan(
+  context: MemoryCanvasContext,
+  plan: MemoryDrawPlan,
+) {
+  const commands = layoutMemoryPlan(context, plan);
+  context.textBaseline = "top";
+  for (const command of commands) {
+    context.fillStyle = command.color;
+    if (command.kind === "rect") {
+      context.fillRect(command.x, command.y, command.width, command.height);
+    } else {
+      context.font = command.font;
+      if (measuredWidth(context, command.text) !== command.measuredWidth)
+        throw new Error("Memory font metrics changed");
+      context.fillText(command.text, command.x, command.y);
+    }
+  }
 }

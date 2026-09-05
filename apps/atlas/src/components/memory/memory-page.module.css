@@ -588,125 +588,25 @@
 
 .previewCard {
   position: relative;
-  display: grid;
+  display: block;
   box-sizing: border-box;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
-  gap: clamp(0.8rem, 2vw, 1.5rem);
   width: 100%;
   min-width: 0;
   max-width: 100%;
   aspect-ratio: 1200 / 630;
   overflow: hidden;
-  border: 2px solid #ff3f72;
   border-radius: 0;
   background: #fff;
-  color: #201c22;
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
-  padding: clamp(0.9rem, 2.6vw, 1.8rem);
+  padding: 0;
 }
 
-.previewCard [data-memory-preview-heading] {
-  min-width: 0;
-  border-right: 1px solid #eadfe3;
-  padding-right: clamp(0.7rem, 2vw, 1.4rem);
+.previewCard svg {
+  display: block;
 }
 
-.previewCard [data-memory-preview-group],
-.previewCard [data-memory-preview-title],
-.previewCard [data-memory-preview-date],
-.previewCard [data-memory-preview-nickname],
-.previewCard [data-memory-preview-details] dl,
-.previewCard [data-memory-preview-details] dd,
-.previewCard [data-memory-preview-empty],
-.previewCard [data-memory-preview-brand] {
-  margin: 0;
-}
-
-.previewCard [data-memory-preview-group] {
-  overflow-wrap: anywhere;
-  color: #ff2f68;
-  font-size: clamp(0.64rem, 1.35vw, 0.92rem);
-  font-weight: 800;
-}
-
-.previewCard [data-memory-preview-title] {
-  margin-top: clamp(0.55rem, 1.6vw, 1rem);
-  overflow-wrap: anywhere;
-  font-size: clamp(1.15rem, 3.3vw, 2.25rem);
-  line-height: 1.06;
-  letter-spacing: -0.04em;
-}
-
-.previewCard [data-memory-preview-date] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-  min-width: 0;
-  margin-top: clamp(0.65rem, 1.7vw, 1rem);
-  color: #6e6670;
-  font-size: clamp(0.6rem, 1.2vw, 0.82rem);
-}
-
-.previewCard [data-memory-preview-date] strong,
-.previewCard [data-memory-preview-date] span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.previewCard [data-memory-preview-date] strong::after {
-  content: " ·";
-}
-
-.previewCard [data-memory-preview-nickname] {
-  margin-top: clamp(0.45rem, 1.1vw, 0.7rem);
-  overflow-wrap: anywhere;
-  color: #6e6670;
-  font-size: clamp(0.56rem, 1.05vw, 0.74rem);
-  font-weight: 750;
-  line-height: 1.3;
-}
-
-.previewCard [data-memory-preview-details] {
-  min-width: 0;
-  padding-bottom: 1.25rem;
-}
-
-.previewCard [data-memory-preview-section] + [data-memory-preview-section] {
-  margin-top: clamp(0.4rem, 1.25vw, 0.75rem);
-}
-
-.previewCard [data-memory-preview-details] dt {
-  overflow-wrap: anywhere;
-  color: #ff2f68;
-  font-size: clamp(0.5rem, 1vw, 0.65rem);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.previewCard [data-memory-preview-details] dd,
-.previewCard [data-memory-preview-empty] {
-  margin-top: 0.16rem;
-  overflow-wrap: anywhere;
-  color: #201c22;
-  font-size: clamp(0.58rem, 1.2vw, 0.8rem);
-  line-height: 1.3;
-}
-
-.previewCard [data-memory-preview-brand] {
-  position: absolute;
-  right: clamp(0.9rem, 2.6vw, 1.8rem);
-  bottom: clamp(0.65rem, 1.8vw, 1.1rem);
-  color: #ff2f68;
-  font-size: clamp(0.48rem, 0.95vw, 0.65rem);
-  font-weight: 800;
-  letter-spacing: 0.04em;
+.previewCard[data-memory-template="atlas-memory-story-v1"] {
+  max-width: 28rem;
+  margin-inline: auto;
 }
 
 .previewActions,
@@ -807,26 +707,6 @@
 }
 
 @media (max-width: 36rem) {
-  .previewCard {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-    aspect-ratio: auto;
-    overflow: visible;
-  }
-
-  .previewCard [data-memory-preview-heading] {
-    border-right: 0;
-    border-bottom: 1px solid #eadfe3;
-    padding-right: 0;
-    padding-bottom: 1rem;
-  }
-
-  .previewCard [data-memory-preview-brand] {
-    position: static;
-    justify-self: end;
-    overflow-wrap: anywhere;
-  }
-
   .previewActions,
   .actions {
     align-items: stretch;
