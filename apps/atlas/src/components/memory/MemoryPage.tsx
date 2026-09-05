@@ -33,6 +33,7 @@ import {
   createMemoryDrawPlan,
   MEMORY_TEMPLATE_ID,
   MEMORY_STORY_TEMPLATE_ID,
+  MEMORY_TEMPLATE_SIZES,
   type MemoryTemplateId,
   type MemoryDrawPlanResult,
 } from "../../share/memory-draw-plan.js";
@@ -512,6 +513,7 @@ export function MemoryPage({
                           {id === MEMORY_TEMPLATE_ID
                             ? messages.landscapeTemplate
                             : messages.storyTemplate}
+                          {` · ${MEMORY_TEMPLATE_SIZES[id].width} × ${MEMORY_TEMPLATE_SIZES[id].height}`}
                         </span>
                       </label>
                     ))}

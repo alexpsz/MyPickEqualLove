@@ -122,6 +122,9 @@ await Promise.all([
   compileRenderModule("components/journey/LocalEventCreator.tsx"),
   compileRenderModule("app/journey/page.tsx"),
   compileRenderModule("app/local-event/page.tsx"),
+  compileRenderModule("components/shell/atlas-install.tsx", [
+    ["@/i18n/shell/shell-context", "../../i18n/shell/shell-context"],
+  ]),
   compileRenderModule("components/shell/atlas-shell.tsx", [
     ["@/i18n/shell/messages", "../../i18n/shell/messages"],
     ["@/i18n/shell/shell-context", "../../i18n/shell/shell-context"],

@@ -9,6 +9,14 @@ export type MemoryTemplateId =
   | typeof MEMORY_TEMPLATE_ID
   | typeof MEMORY_STORY_TEMPLATE_ID;
 
+export const MEMORY_TEMPLATE_SIZES = {
+  [MEMORY_TEMPLATE_ID]: {
+    width: MEMORY_CANVAS_WIDTH,
+    height: MEMORY_CANVAS_HEIGHT,
+  },
+  [MEMORY_STORY_TEMPLATE_ID]: { width: 1080, height: 1920 },
+} as const;
+
 const MEMORY_DETAIL_LINE_BUDGET = 13;
 const LEFT_COLUMN_X = 64;
 const LEFT_COLUMN_MAX_WIDTH = 560;
@@ -33,8 +41,8 @@ export interface MemoryDrawSection {
 
 export interface MemoryDrawPlan {
   readonly templateId: MemoryTemplateId;
-  readonly width: 1200 | 1080;
-  readonly height: 630 | 1920;
+  readonly width: (typeof MEMORY_TEMPLATE_SIZES)[MemoryTemplateId]["width"];
+  readonly height: (typeof MEMORY_TEMPLATE_SIZES)[MemoryTemplateId]["height"];
   readonly groupName: string;
   readonly eventName: string;
   readonly dateLabel: string;
@@ -138,10 +146,7 @@ export function createMemoryDrawPlan(
     ok: true,
     plan: {
       templateId,
-      width:
-        templateId === MEMORY_STORY_TEMPLATE_ID ? 1080 : MEMORY_CANVAS_WIDTH,
-      height:
-        templateId === MEMORY_STORY_TEMPLATE_ID ? 1920 : MEMORY_CANVAS_HEIGHT,
+      ...MEMORY_TEMPLATE_SIZES[templateId],
       groupName: snapshot.event.groupName,
       eventName: snapshot.event.eventName,
       dateLabel: messages.card.dateLabel,
@@ -356,8 +361,8 @@ function drawTextLines(
 function paintMemoryPlan(context: MemoryCanvasContext, plan: MemoryDrawPlan) {
   if (
     plan.templateId === MEMORY_STORY_TEMPLATE_ID &&
-    plan.width === 1080 &&
-    plan.height === 1920
+    plan.width === MEMORY_TEMPLATE_SIZES[MEMORY_STORY_TEMPLATE_ID].width &&
+    plan.height === MEMORY_TEMPLATE_SIZES[MEMORY_STORY_TEMPLATE_ID].height
   ) {
     drawStory(context, plan);
     return;
