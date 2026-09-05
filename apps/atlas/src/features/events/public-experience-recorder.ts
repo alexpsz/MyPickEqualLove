@@ -1,3 +1,4 @@
+import { EXPERIENCE_SONG_LIMIT } from "../../contracts/experience-limits.js";
 import {
   parseJourneyDocumentValue,
   type ExperienceMode,
@@ -103,12 +104,12 @@ export async function recordPublicExperience(
   input: PublicExperienceRecordInput,
 ): Promise<PublicExperienceRecordResult> {
   if (
-    input.songRefs.length > 3 ||
+    input.songRefs.length > EXPERIENCE_SONG_LIMIT ||
     !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(input.occurredAt)
   ) {
     return blocked(
       "invalid-input",
-      "An exact time and at most three songs are required",
+      `An exact time and at most ${EXPERIENCE_SONG_LIMIT} songs are required`,
     );
   }
   const normalizedHighlight = input.highlight.trim();

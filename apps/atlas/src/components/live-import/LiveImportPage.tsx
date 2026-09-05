@@ -68,7 +68,9 @@ export function LiveImportPage({ source }: { source: LiveImportSource }) {
             songs={preview.songs}
             beforeRecord={beforeRecord}
             beforeRecordFailure={copy.changed}
-            requirePersonalTime
+            initialSongIds={preview.songs.map(
+              (song) => song.songReference.entityId,
+            )}
             singleSave
           />
         </>

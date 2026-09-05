@@ -1,3 +1,4 @@
+import { EXPERIENCE_SONG_LIMIT } from "../contracts/experience-limits.js";
 import type {
   AnnualRecap,
   RecapCount,
@@ -51,7 +52,7 @@ export function createRecapPlan(
     });
   if (selection.groups) add(m.groups, recap.groups);
   if (selection.venues) add(m.venues, recap.venues);
-  if (selection.songs) add(m.songs, recap.songs, 2);
+  if (selection.songs) add(m.songs, recap.songs, EXPERIENCE_SONG_LIMIT);
   return {
     templateId: MEMORY_TEMPLATE_ID,
     width: MEMORY_CANVAS_WIDTH,

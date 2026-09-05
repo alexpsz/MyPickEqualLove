@@ -29,6 +29,7 @@ after(async () => {
 
 const pureSources = [
   "contracts/strict.ts",
+  "contracts/experience-limits.ts",
   "contracts/identity.ts",
   "contracts/public-reference.ts",
   "contracts/journey-document.ts",
@@ -99,6 +100,7 @@ async function compileRenderModule(relativePath, replacements = []) {
 
 await Promise.all([
   compileRenderModule("contracts/strict.ts"),
+  compileRenderModule("contracts/experience-limits.ts"),
   compileRenderModule("contracts/identity.ts"),
   compileRenderModule("contracts/public-reference.ts"),
   compileRenderModule("contracts/journey-document.ts"),

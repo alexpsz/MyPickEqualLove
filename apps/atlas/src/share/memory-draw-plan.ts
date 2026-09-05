@@ -17,7 +17,7 @@ export const MEMORY_TEMPLATE_SIZES = {
   [MEMORY_STORY_TEMPLATE_ID]: { width: 1080, height: 1920 },
 } as const;
 
-const MEMORY_DETAIL_LINE_BUDGET = 13;
+const MEMORY_DETAIL_LINE_BUDGET = 22;
 const LEFT_COLUMN_X = 64;
 const LEFT_COLUMN_MAX_WIDTH = 560;
 const EVENT_START_Y = 116;
@@ -429,6 +429,40 @@ function paintMemoryPlan(context: MemoryCanvasContext, plan: MemoryDrawPlan) {
   context.fillStyle = "#eadfe3";
   context.fillRect(676, 82, 1, 446);
 
+  // Use measured full text in both SVG and PNG. Compact only as much as needed;
+  // content that cannot fit at the minimum legible size remains a visible error.
+  const detailStyle = [21, 19, 17]
+    .map((fontSize) => {
+      context.font = `500 ${fontSize}px ${SYSTEM_FONT_STACK}`;
+      const lineHeight = fontSize + 7;
+      const labelHeight = fontSize === 21 ? 26 : 22;
+      const sectionGap = fontSize === 21 ? 12 : 8;
+      const valueGap = fontSize === 21 ? 5 : 3;
+      const height = plan.sections.reduce(
+        (total, section) =>
+          total +
+          labelHeight +
+          sectionGap +
+          section.values.reduce(
+            (sum, value) =>
+              sum +
+              wrapText(context, value, 408).length * lineHeight +
+              valueGap,
+            0,
+          ),
+        0,
+      );
+      return {
+        fontSize,
+        lineHeight,
+        labelHeight,
+        sectionGap,
+        valueGap,
+        height,
+      };
+    })
+    .find((style) => style.height <= 426);
+  if (!detailStyle) throw new Error("Memory content exceeds the canvas");
   let detailY = 100;
   if (plan.sections.length === 0) {
     context.fillStyle = "#6e6670";
@@ -439,15 +473,22 @@ function paintMemoryPlan(context: MemoryCanvasContext, plan: MemoryDrawPlan) {
       context.fillStyle = "#ff2f68";
       context.font = `700 16px ${SYSTEM_FONT_STACK}`;
       context.fillText(section.label.toUpperCase(), 724, detailY);
-      detailY += 26;
+      detailY += detailStyle.labelHeight;
 
       context.fillStyle = "#201c22";
-      context.font = `500 21px ${SYSTEM_FONT_STACK}`;
+      context.font = `500 ${detailStyle.fontSize}px ${SYSTEM_FONT_STACK}`;
       for (const value of section.values) {
-        detailY = drawWrappedText(context, value, 724, detailY, 408, 28);
-        detailY += 5;
+        detailY = drawWrappedText(
+          context,
+          value,
+          724,
+          detailY,
+          408,
+          detailStyle.lineHeight,
+        );
+        detailY += detailStyle.valueGap;
       }
-      detailY += 12;
+      detailY += detailStyle.sectionGap;
       if (detailY > 526) {
         throw new Error("Memory content exceeds the canvas");
       }

@@ -1,5 +1,15 @@
 import type { ExperienceMode } from "../../contracts/journey-document.js";
+import { EXPERIENCE_SONG_LIMIT } from "../../contracts/experience-limits.js";
 import type { ShellLocale } from "../shell/messages.js";
+
+export function getMemorySongLimitHint(locale: ShellLocale) {
+  return {
+    en: `Choose 0–${EXPERIENCE_SONG_LIMIT} songs. Uncheck one to choose another.`,
+    "zh-CN": `可选 0–${EXPERIENCE_SONG_LIMIT} 首歌；先取消一首即可换选其他歌曲。`,
+    ja: `0〜${EXPERIENCE_SONG_LIMIT}曲を選択。1曲解除して別の曲を選べます。`,
+    ko: `0~${EXPERIENCE_SONG_LIMIT}곡 선택. 한 곡을 해제하고 다른 곡을 선택하세요.`,
+  }[locale];
+}
 
 export interface MemoryMessages {
   readonly templateLabel: string;

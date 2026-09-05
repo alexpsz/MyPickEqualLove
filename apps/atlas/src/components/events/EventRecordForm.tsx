@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { EXPERIENCE_SONG_LIMIT } from "../../contracts/experience-limits";
 
 import {
   JourneyNativeSelect,
@@ -31,7 +32,7 @@ import { SHELL_ROUTES } from "../../i18n/shell/shell-routes";
 interface EventRecordFormProps {
   readonly beforeRecord?: () => Promise<boolean>;
   readonly beforeRecordFailure?: string;
-  readonly requirePersonalTime?: boolean;
+  readonly initialSongIds?: readonly string[];
   readonly singleSave?: boolean;
   readonly action: EventRecordAction;
   readonly locale: EventsLocale;
@@ -64,7 +65,7 @@ export function EventRecordForm({
   songs = [],
   beforeRecord,
   beforeRecordFailure,
-  requirePersonalTime = false,
+  initialSongIds = [],
   singleSave = false,
 }: EventRecordFormProps) {
   const submitting = useRef(false);
@@ -72,7 +73,8 @@ export function EventRecordForm({
   const [mode, setMode] = useState<ExperienceMode>("in-person");
   const [occurredAt, setOccurredAt] = useState("");
   const [highlight, setHighlight] = useState("");
-  const [selectedSongIds, setSelectedSongIds] = useState<readonly string[]>([]);
+  const [selectedSongIds, setSelectedSongIds] =
+    useState<readonly string[]>(initialSongIds);
   const [intent, setIntent] =
     useState<Exclude<JourneyIntent, null>>("interested");
   const [validationError, setValidationError] = useState<
@@ -82,7 +84,6 @@ export function EventRecordForm({
     "idle" | "saving" | "saved" | "failed" | "source-changed"
   >("idle");
   const officialStartAt =
-    !requirePersonalTime &&
     action.kind === "record-performance" &&
     usesOfficialPerformanceStart(action, mode)
       ? action.officialStartAt
@@ -93,11 +94,7 @@ export function EventRecordForm({
     if (submitting.current || (singleSave && status === "saved")) return;
     let resolvedOccurredAt: string | null = null;
     if (action.kind === "record-performance") {
-      const resolution = resolvePerformanceOccurredAt(
-        requirePersonalTime ? { ...action, officialStartAt: null } : action,
-        mode,
-        occurredAt,
-      );
+      const resolution = resolvePerformanceOccurredAt(action, mode, occurredAt);
       if (resolution.status === "invalid-personal-time") {
         setValidationError("experienceTime");
         setStatus("idle");
@@ -276,7 +273,10 @@ export function EventRecordForm({
                   <label key={`${song.order}-${song.songReference.entityId}`}>
                     <input
                       checked={selected}
-                      disabled={!selected && selectedSongIds.length >= 3}
+                      disabled={
+                        !selected &&
+                        selectedSongIds.length >= EXPERIENCE_SONG_LIMIT
+                      }
                       onChange={() =>
                         setSelectedSongIds((current) =>
                           selected

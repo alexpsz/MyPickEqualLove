@@ -29,12 +29,9 @@ export function resolveLiveImport(fragment: string, source: LiveImportSource) {
   return {
     performance,
     candidates: songs,
-    songs: performance.setlist.filter(
-      (song, index, all) =>
-        payload.songIds.includes(song.songReference.entityId) &&
-        all.findIndex(
-          (item) => item.songReference.entityId === song.songReference.entityId,
-        ) === index,
+    songs: payload.songIds.map(
+      (id) =>
+        performance.setlist.find((song) => song.songReference.entityId === id)!,
     ),
   };
 }

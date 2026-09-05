@@ -1,7 +1,7 @@
 export const LIVE_ATLAS_COPY = {
   en: {
     title: "Record in Atlas",
-    hint: "Preview the eligible songs in Atlas, choose up to three, then confirm your experience.",
+    hint: "Preview the eligible songs in Atlas, adjust your favorites, then confirm your experience.",
     incomplete: "Choose all six songs first.",
     unavailable: "Atlas is not configured for this site yet.",
     unmapped:
@@ -14,7 +14,7 @@ export const LIVE_ATLAS_COPY = {
   },
   "zh-CN": {
     title: "记录到 Atlas",
-    hint: "在 Atlas 预览符合本场歌单的歌曲，最多选三首，再确认你的经历。",
+    hint: "在 Atlas 预览符合本场歌单的歌曲，调整精选歌曲，再确认你的经历。",
     incomplete: "请先选满六首歌曲。",
     unavailable: "此站点尚未配置 Atlas 目标地址。",
     unmapped: "请选择已确认的单场演出，且当前选择中至少有一首属于本场歌单。",
@@ -26,7 +26,7 @@ export const LIVE_ATLAS_COPY = {
   },
   ja: {
     title: "Atlas に記録",
-    hint: "Atlas で対象曲を確認し、最大3曲を選んで体験を保存します。",
+    hint: "Atlas で対象曲を確認し、お気に入りの選曲を調整して体験を保存します。",
     incomplete: "まず6曲すべてを選んでください。",
     unavailable: "このサイトの Atlas リンクはまだ設定されていません。",
     unmapped: "選曲に少なくとも1曲が含まれる確認済みの公演を選んでください。",
@@ -38,7 +38,7 @@ export const LIVE_ATLAS_COPY = {
   },
   ko: {
     title: "Atlas에 기록",
-    hint: "Atlas에서 해당 공연의 곡을 확인하고 최대 세 곡을 골라 경험을 저장하세요.",
+    hint: "Atlas에서 해당 공연의 곡을 확인하고 선택을 조정한 뒤 경험을 저장하세요.",
     incomplete: "먼저 여섯 곡을 모두 선택하세요.",
     unavailable: "이 사이트에는 아직 Atlas 주소가 설정되지 않았습니다.",
     unmapped: "현재 선택한 곡이 한 곡 이상 포함된 확인된 공연을 선택하세요.",

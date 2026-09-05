@@ -1173,7 +1173,7 @@ test("stale, missing, mismatched, and unsafe public context never fabricate a My
   }
 });
 
-test("candidate projection keeps at most three saved songs in source order", () => {
+test("candidate projection preserves all five saved songs in source order", () => {
   const document = journeyDocument();
   document.journeys[0].experienceEntries[0].songRefs = Array.from(
     { length: 5 },
@@ -1188,10 +1188,12 @@ test("candidate projection keeps at most three saved songs in source order", () 
   assert.equal(parsed.status, "valid");
   const projected = createMemorySourceCandidates(parsed);
   assert.equal(projected.status, "ready");
-  assert.equal(MEMORY_SONG_LIMIT, 3);
+  assert.equal(MEMORY_SONG_LIMIT, 6);
   assert.deepEqual(
     projected.candidates[0].songs.map((song) => song.title),
-    ["Visible song 0", "Visible song 1", "Visible song 2"],
+    document.journeys[0].experienceEntries[0].songRefs.map(
+      (song) => song.fallback.title,
+    ),
   );
 });
 
@@ -1253,7 +1255,7 @@ test("invalid selections fail closed before preview or rendering", () => {
   const candidate = oneCandidate();
   const fourSongCandidate = {
     ...candidate,
-    songs: Array.from({ length: 4 }, (_, index) => ({
+    songs: Array.from({ length: 7 }, (_, index) => ({
       groupName: visible.group,
       title: `Visible song ${index}`,
     })),
@@ -1276,7 +1278,7 @@ test("invalid selections fail closed before preview or rendering", () => {
   assert.equal(
     createMemorySnapshot(
       fourSongCandidate,
-      disclosure({ songIndexes: [0, 1, 2, 3] }),
+      disclosure({ songIndexes: [0, 1, 2, 3, 4, 5, 6] }),
       messages.localGroupName,
     ).ok,
     false,
@@ -1294,7 +1296,7 @@ test("invalid selections fail closed before preview or rendering", () => {
   });
 });
 
-test("the maximum legal 13-line preview stays fully reviewable at 390px", async () => {
+test("the existing 13-line preview stays fully reviewable at 390px", async () => {
   const longUnbrokenGroup = "G".repeat(128);
   const highlights = Array.from({ length: 10 }, (_, index) => `item-${index}`);
   const planned = createMemoryDrawPlan(

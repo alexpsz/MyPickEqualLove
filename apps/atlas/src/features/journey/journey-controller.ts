@@ -1,3 +1,4 @@
+import { EXPERIENCE_SONG_LIMIT } from "../../contracts/experience-limits.js";
 import {
   parseJourneyDocumentValue,
   type ExperienceMode,
@@ -200,6 +201,8 @@ function normalizeSongReferences(
       normalized.push(reference);
     }
   }
+  if (normalized.length > EXPERIENCE_SONG_LIMIT)
+    throw new Error(`Choose at most ${EXPERIENCE_SONG_LIMIT} songs`);
   return normalized;
 }
 

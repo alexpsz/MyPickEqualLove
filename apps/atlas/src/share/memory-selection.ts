@@ -1,3 +1,4 @@
+import { EXPERIENCE_SONG_LIMIT } from "../contracts/experience-limits.js";
 import {
   MEMORY_NICKNAME_MAX_LENGTH,
   MEMORY_SNAPSHOT_SCHEMA_VERSION,
@@ -12,7 +13,7 @@ import type {
 } from "../contracts/journey-document.js";
 import type { PublicEntityReference } from "../contracts/public-reference.js";
 
-export const MEMORY_SONG_LIMIT = 3 as const;
+export const MEMORY_SONG_LIMIT = EXPERIENCE_SONG_LIMIT;
 
 export interface MemorySourceEvent {
   readonly groupName: string | null;
@@ -184,7 +185,7 @@ function candidatesFromDocument(
         venueName: context.venueName,
         mode: entry.mode,
         highlights: [...entry.highlights],
-        songs: entry.songRefs.slice(0, MEMORY_SONG_LIMIT).map((songRef) => ({
+        songs: entry.songRefs.map((songRef) => ({
           groupName:
             songGroupNames &&
             Object.hasOwn(songGroupNames, songRef.fallback.groupName)

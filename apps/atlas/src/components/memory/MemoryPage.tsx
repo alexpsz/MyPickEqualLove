@@ -1,4 +1,5 @@
 "use client";
+import { EXPERIENCE_SONG_LIMIT } from "../../contracts/experience-limits.js";
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -12,6 +13,7 @@ import { MEMORY_NICKNAME_MAX_LENGTH } from "../../contracts/memory-snapshot.js";
 import { useShell } from "../../i18n/shell/shell-context.js";
 import {
   getMemoryMessages,
+  getMemorySongLimitHint,
   type MemoryMessages,
 } from "../../i18n/memory/messages.js";
 import {
@@ -97,7 +99,9 @@ function defaultDisclosureForCandidate(
     includeMode: false,
     nickname,
     highlightIndexes: candidate.highlights.length > 0 ? [0] : [],
-    songIndexes: candidate.songs.map((_, index) => index),
+    songIndexes: candidate.songs
+      .map((_, index) => index)
+      .slice(0, EXPERIENCE_SONG_LIMIT),
     includeSummary: false,
     summary: "",
   };
@@ -598,10 +602,18 @@ export function MemoryPage({
                       </label>
                     ))}
 
+                    {displayCandidate.songs.length > 0 ? (
+                      <p>{getMemorySongLimitHint(locale)}</p>
+                    ) : null}
                     {displayCandidate.songs.map((song, index) => (
                       <label className={styles.checkboxRow} key={index}>
                         <input
                           checked={selection.songIndexes.includes(index)}
+                          disabled={
+                            !selection.songIndexes.includes(index) &&
+                            selection.songIndexes.length >=
+                              EXPERIENCE_SONG_LIMIT
+                          }
                           onChange={() =>
                             updateSelection({
                               ...selection,
