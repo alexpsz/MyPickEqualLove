@@ -1,3 +1,5 @@
+import { ATLAS_SITE_URL } from "../projects/product-family-sites";
+
 export const LIVE_ATLAS_FRAGMENT_PREFIX = "#live-atlas=";
 export const LIVE_ATLAS_IMPORT_PATH = "/import-live/";
 export const LIVE_ATLAS_MAX_FRAGMENT_LENGTH = 4096;
@@ -94,7 +96,7 @@ export function encodeLiveAtlasFragment(
 export function liveAtlasTargetOrigin(
   configured: string | undefined,
 ): string | null {
-  if (!configured) return null;
+  if (configured === undefined) return ATLAS_SITE_URL;
   try {
     const url = new URL(configured);
     if (

@@ -117,9 +117,17 @@ test("bounded allowlist roundtrip and no private fields emitted", () => {
   ])
     assert.equal(protocol.parseLiveAtlasFragment(value), null);
 });
-test("only configured HTTPS origins or explicit loopback test origins", () => {
+test("canonical Atlas default with validated explicit production and test overrides", () => {
+  assert.equal(
+    protocol.liveAtlasTargetOrigin(undefined),
+    "https://atlas.kozueginko.com",
+  );
+  assert.equal(
+    protocol.liveAtlasTargetOrigin("https://preview.example"),
+    "https://preview.example",
+  );
   for (const value of [
-    undefined,
+    "",
     "javascript:alert(1)",
     "http://external.example",
     "https://user:pass@example.com",
@@ -132,7 +140,7 @@ test("only configured HTTPS origins or explicit loopback test origins", () => {
     "http://127.0.0.1:3301",
   );
 });
-test("unconfigured target renders a disabled entry, while incomplete boards cannot create a link", () => {
+test("default target renders an Atlas link; invalid overrides and incomplete boards cannot create a link", () => {
   const { LiveAtlasEntry } = load("src/components/LiveAtlasEntry.tsx");
   const { createElement } = require("react");
   const { renderToStaticMarkup } = require("react-dom/server");
@@ -160,11 +168,26 @@ test("unconfigured target renders a disabled entry, while incomplete boards cann
       contextId: "day1",
       locale: "en",
     };
+    const defaultEntry = renderToStaticMarkup(
+      createElement(LiveAtlasEntry, props),
+    );
+    assert.match(
+      defaultEntry,
+      /href="https:\/\/atlas\.kozueginko\.com\/import-live\/#live-atlas=/,
+    );
+    process.env.NEXT_PUBLIC_ATLAS_ORIGIN = "";
     const disabled = renderToStaticMarkup(createElement(LiveAtlasEntry, props));
     assert.match(disabled, /Atlas is not configured/);
     assert.match(disabled, /<button[^>]*disabled/);
     assert.doesNotMatch(disabled, /<a /);
     process.env.NEXT_PUBLIC_ATLAS_ORIGIN = "http://127.0.0.1:3302";
+    const localEntry = renderToStaticMarkup(
+      createElement(LiveAtlasEntry, props),
+    );
+    assert.match(
+      localEntry,
+      /href="http:\/\/127\.0\.0\.1:3302\/import-live\/#live-atlas=/,
+    );
     const incomplete = renderToStaticMarkup(
       createElement(LiveAtlasEntry, { ...props, songIds: songIds.slice(1) }),
     );
