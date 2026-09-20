@@ -1545,28 +1545,78 @@ test("approval timestamps accept canonical UTC seconds but reject normalized cal
   }
 });
 
-test("freshness is GO before/on expiry and HOLD after expiry or for future evidence", async (t) => {
+test("review deadlines warn without blocking or changing projection bytes", async (t) => {
   const fixture = await createGoFixture(t);
+  for (const auditDate of ["2026-08-30", "2026-08-31"]) {
+    const audit = await auditWorkspace(options(fixture, { auditDate }));
+    assert.equal(audit.ok, true, audit.errors.join("\n"));
+    assert.deepEqual(audit.warnings, []);
+  }
+  const overdueOptions = options(fixture, { auditDate: "2026-09-01" });
+  const overdueAudit = await auditWorkspace(overdueOptions);
+  assert.equal(overdueAudit.ok, true, overdueAudit.errors.join("\n"));
+  assert.equal(overdueAudit.warnings.length, 4);
+  for (const warning of overdueAudit.warnings) {
+    assert.match(warning, /^MAINTENANCE_DUE:src\/projects\//);
+    assert.match(warning, /review due after 2026-08-31/);
+    assert.match(warning, /lastVerifiedAt=2026-08-01/);
+    assert.match(warning, /auditDate=2026-09-01/);
+    assert.match(warning, /refreshCadence=on-source-change/);
+    assert.match(warning, /owner=principal:fixture-/);
+  }
   assert.equal(
-    (await auditWorkspace(options(fixture, { auditDate: "2026-08-30" }))).ok,
-    true,
+    overdueAudit.warnings.filter((warning) =>
+      warning.includes("lifecycle=completed"),
+    ).length,
+    3,
   );
   assert.equal(
-    (await auditWorkspace(options(fixture, { auditDate: "2026-08-31" }))).ok,
-    true,
+    overdueAudit.warnings.filter((warning) =>
+      warning.includes("lifecycle=scheduled"),
+    ).length,
+    1,
   );
+
+  const freshGenerate = await generateProjection(options(fixture));
+  assert.equal(freshGenerate.ok, true);
+  assert.deepEqual(freshGenerate.warnings, []);
+  const freshArtifact = await readFile(fixture.artifactPath);
+  const overdueCheck = await checkProjection(overdueOptions);
+  const overdueGenerate = await generateProjection(overdueOptions);
+  for (const result of [overdueCheck, overdueGenerate]) {
+    assert.equal(result.ok, true, result.errors.join("\n"));
+    assert.equal(result.status, "GO");
+    assert.deepEqual(result.errors, []);
+    assert.deepEqual(result.warnings, overdueAudit.warnings);
+    assert.equal(result.sourceRevision, freshGenerate.sourceRevision);
+    assert.equal(result.artifactHash, freshGenerate.artifactHash);
+  }
+  assert.deepEqual(await readFile(fixture.artifactPath), freshArtifact);
+  assert.equal(freshArtifact.includes("MAINTENANCE_DUE"), false);
+
+  await writeFile(fixture.artifactPath, `${freshArtifact.toString("utf8")} `);
+  const driftCheck = await checkProjection(overdueOptions);
+  assert.equal(driftCheck.ok, false);
+  assert.equal(driftCheck.status, "HOLD");
+  assert.ok(
+    driftCheck.errors.some((error) => error.startsWith("ARTIFACT_DRIFT:")),
+  );
+  assert.deepEqual(driftCheck.warnings, overdueAudit.warnings);
+});
+
+test("future, reversed, and invalid evidence dates remain hard failures", async (t) => {
+  const fixture = await createGoFixture(t);
+  const futureAudit = await auditWorkspace(
+    options(fixture, { auditDate: "2026-07-30" }),
+  );
+  assert.equal(futureAudit.ok, false);
   assert.equal(
-    (
-      await auditWorkspace(options(fixture, { auditDate: "2026-09-01" }))
-    ).errors.some((error) => error.includes("stale after 2026-08-31")),
+    futureAudit.errors.some((error) =>
+      error.includes("cannot be after auditDate"),
+    ),
     true,
   );
-  assert.equal(
-    (
-      await auditWorkspace(options(fixture, { auditDate: "2026-07-30" }))
-    ).errors.some((error) => error.includes("cannot be after auditDate")),
-    true,
-  );
+  assert.deepEqual(futureAudit.warnings, []);
 
   const reversed = await createGoFixture(t);
   const reversedPath = resolve(reversed.root, FIXED_SEEDS[0].sourcePath);
@@ -1575,6 +1625,7 @@ test("freshness is GO before/on expiry and HOLD after expiry or for future evide
   await writeJson(reversedPath, reversedEvents);
   await commitFixture(reversed, [FIXED_SEEDS[0].sourcePath]);
   const reversedAudit = await auditWorkspace(options(reversed));
+  assert.equal(reversedAudit.ok, false);
   assert.equal(
     reversedAudit.errors.some((error) =>
       error.includes("must be <= lastVerifiedAt"),
@@ -1582,23 +1633,22 @@ test("freshness is GO before/on expiry and HOLD after expiry or for future evide
     true,
   );
 
-  assert.equal((await generateProjection(options(fixture))).ok, true);
-  const freshArtifact = await readFile(fixture.artifactPath);
-  const staleCheck = await checkProjection(
-    options(fixture, { auditDate: "2026-09-01" }),
-  );
-  assert.equal(staleCheck.ok, false);
-  assert.equal(
-    staleCheck.errors.some((error) => error.includes("stale after 2026-08-31")),
-    true,
-  );
-  assert.deepEqual(await readFile(fixture.artifactPath), freshArtifact);
-  const staleGenerate = await generateProjection(
-    options(fixture, { auditDate: "2026-09-01" }),
-  );
-  assert.equal(staleGenerate.ok, false);
-  assert.equal(staleGenerate.invalidated, true);
-  await assert.rejects(readFile(fixture.artifactPath), { code: "ENOENT" });
+  for (const field of ["asOf", "lastVerifiedAt"]) {
+    const invalid = await createGoFixture(t);
+    const sourcePath = resolve(invalid.root, FIXED_SEEDS[0].sourcePath);
+    const events = await readJson(sourcePath);
+    events[0].publicAtlasEvidence[field] = "2026-02-30";
+    await writeJson(sourcePath, events);
+    await commitFixture(invalid, [FIXED_SEEDS[0].sourcePath]);
+    const audit = await auditWorkspace(options(invalid));
+    assert.equal(audit.ok, false);
+    assert.ok(
+      audit.errors.some(
+        (error) => error.startsWith("SOURCE_SCHEMA:") && error.includes(field),
+      ),
+      audit.errors.join("\n"),
+    );
+  }
 });
 
 test("coverage and parent date closure reject gaps, conflicting exclusions, and in-range non-member dates", async (t) => {

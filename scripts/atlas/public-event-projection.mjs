@@ -645,6 +645,7 @@ function validatePublicAtlasEvidence(
   path,
   auditDate,
   authorityContract,
+  warnings,
 ) {
   exactKeys(value, path, [
     "asOf",
@@ -693,9 +694,16 @@ function validatePublicAtlasEvidence(
   if (value.refreshPolicy.onWithdrawal !== "HOLD") {
     fail(`${path}.refreshPolicy.onWithdrawal`, "must be HOLD");
   }
-  const expiryDate = addDays(lastVerifiedAt, staleAfterDays);
-  if (auditDate > expiryDate) {
-    fail(path, `stale after ${expiryDate}; auditDate is ${auditDate}`);
+  const maintenanceOwnerId = governancePrincipalId(
+    value.maintenanceOwnerId,
+    `${path}.maintenanceOwnerId`,
+    authorityContract,
+  );
+  const reviewDueDate = addDays(lastVerifiedAt, staleAfterDays);
+  if (auditDate > reviewDueDate) {
+    warnings.push(
+      `MAINTENANCE_DUE:${path}:review due after ${reviewDueDate}; lastVerifiedAt=${lastVerifiedAt}; auditDate=${auditDate}; lifecycle=${lifecycle}; refreshCadence=${refreshCadence}; owner=${maintenanceOwnerId}`,
+    );
   }
   return {
     asOf,
@@ -708,11 +716,7 @@ function validatePublicAtlasEvidence(
       onInvalidation: "HOLD",
       onWithdrawal: "HOLD",
     },
-    maintenanceOwnerId: governancePrincipalId(
-      value.maintenanceOwnerId,
-      `${path}.maintenanceOwnerId`,
-      authorityContract,
-    ),
+    maintenanceOwnerId,
   };
 }
 
@@ -803,7 +807,14 @@ function coverageIssuesFor(performance, excluded) {
       ];
 }
 
-function validateLiveSource(value, seed, songs, auditDate, authorityContract) {
+function validateLiveSource(
+  value,
+  seed,
+  songs,
+  auditDate,
+  authorityContract,
+  warnings,
+) {
   const path = seed.sourcePath;
   const events = array(value, path);
   const eventIds = new Set();
@@ -915,6 +926,7 @@ function validateLiveSource(value, seed, songs, auditDate, authorityContract) {
         `${eventPath}.publicAtlasEvidence`,
         auditDate,
         authorityContract,
+        warnings,
       );
       eventTimezone = evidence.timezone;
       ownerNames.add(evidence.maintenanceOwnerId);
@@ -1905,6 +1917,7 @@ export async function auditWorkspace({
     repositoryRoot,
   );
   const errors = [];
+  const warnings = [];
   const verifiedBytesByPath = new Map();
   let headCommit;
   let sourceCommitExists = false;
@@ -2164,6 +2177,7 @@ export async function auditWorkspace({
         songs,
         auditDate,
         authorityContract,
+        warnings,
       );
       if (!sameCounts(source.counts, seed.baselineCounts)) {
         seedErrors.push(
@@ -2237,6 +2251,7 @@ export async function auditWorkspace({
     seedResults,
     totals,
     errors,
+    warnings,
     verifiedBytesByPath,
   };
 }
@@ -2579,6 +2594,7 @@ export async function generateProjection(options = {}) {
       sourceRevision: null,
       invalidated: false,
       errors: [`ARTIFACT_PATH:${error.message}`],
+      warnings: [],
     };
   }
   try {
@@ -2594,6 +2610,7 @@ export async function generateProjection(options = {}) {
         sourceRevision: audit.sourceRevision,
         invalidated,
         errors: audit.errors,
+        warnings: audit.warnings,
       };
     }
     const generated = await buildProjection(audit);
@@ -2605,6 +2622,7 @@ export async function generateProjection(options = {}) {
       artifactHash: generated.projection.artifactHash,
       artifactPath,
       errors: [],
+      warnings: audit.warnings,
     };
   } catch (error) {
     let invalidated = false;
@@ -2625,6 +2643,7 @@ export async function generateProjection(options = {}) {
           ? [`INVALIDATION_FAILED:${invalidationError.message}`]
           : []),
       ],
+      warnings: audit?.warnings ?? [],
     };
   }
 }
@@ -2633,6 +2652,7 @@ export async function checkProjection(options = {}) {
   const repositoryRoot = options.repositoryRoot ?? DEFAULT_REPOSITORY_ROOT;
   const artifactPath =
     options.artifactPath ?? resolve(repositoryRoot, FIXED_ARTIFACT_PATH);
+  let audit;
   try {
     await validateExactArtifactPath(repositoryRoot, artifactPath);
   } catch (error) {
@@ -2641,10 +2661,11 @@ export async function checkProjection(options = {}) {
       status: "HOLD",
       sourceRevision: null,
       errors: [`ARTIFACT_PATH:${error.message}`],
+      warnings: [],
     };
   }
   try {
-    const audit = await auditWorkspace({ ...options, repositoryRoot });
+    audit = await auditWorkspace({ ...options, repositoryRoot });
     const actualBytes = await readExactArtifact(repositoryRoot, artifactPath);
     if (!audit.ok) {
       return {
@@ -2657,6 +2678,7 @@ export async function checkProjection(options = {}) {
             ? ["ARTIFACT_NOT_PUBLISHABLE:source receipt is not GO"]
             : []),
         ],
+        warnings: audit.warnings,
       };
     }
     const expected = await buildProjection(audit);
@@ -2668,6 +2690,7 @@ export async function checkProjection(options = {}) {
         errors: [
           "ARTIFACT_ABSENT:generate the projection from approved sources",
         ],
+        warnings: audit.warnings,
       };
     }
     const errors = [];
@@ -2697,6 +2720,7 @@ export async function checkProjection(options = {}) {
       sourceRevision: audit.sourceRevision,
       artifactHash: parsed?.artifactHash ?? null,
       errors,
+      warnings: audit.warnings,
     };
   } catch (error) {
     return {
@@ -2706,6 +2730,7 @@ export async function checkProjection(options = {}) {
       errors: [
         `FATAL:${error instanceof Error ? error.message : String(error)}`,
       ],
+      warnings: audit?.warnings ?? [],
     };
   }
 }

@@ -2,6 +2,9 @@ import { checkProjection } from "./public-event-projection.mjs";
 import { checkCanonicalMyPickLinks } from "./canonical-mypick-links.mjs";
 
 const result = await checkProjection();
+for (const warning of result.warnings) {
+  console.warn(`Atlas maintenance warning: ${warning}`);
+}
 const links = result.ok
   ? await checkCanonicalMyPickLinks()
   : { ok: false, errors: [] };

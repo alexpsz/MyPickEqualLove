@@ -72,9 +72,9 @@ CI integration therefore needs complete Git history (`checkout` with
 `fetch-depth: 0`, or an explicit fetch of every receipt commit); this E1 package
 does not change the shared workflow.
 
-A HOLD, withdrawal, stale source, drift, or schema failure invalidates an
+A HOLD, withdrawal, source drift, or schema failure invalidates an
 existing artifact and exits nonzero. `check` performs the same audit without
-writing; it exits nonzero for HOLD/withdrawal/staleness, missing or changed
+writing; it exits nonzero for HOLD/withdrawal, missing or changed
 inputs, an absent artifact, a hand-edited artifact, or a C0 schema change. Both
 commands accept only the exact repository-relative generated-artifact path; an
 arbitrary caller path is never read, removed, or written.
@@ -82,7 +82,7 @@ arbitrary caller path is never read, removed, or written.
 The current receipt is GO for all three bounded seeds. Each approval is bound
 to an exact source blob, the minimal referenced-song projection, configured
 authority, maintenance owner, and active withdrawal state. Any later HOLD,
-withdrawal, staleness, source drift, or referenced-song ID/title drift
+withdrawal, source drift, or referenced-song ID/title drift
 invalidates the generated projection.
 
 ## Deterministic revisions and hash
@@ -100,11 +100,25 @@ identical inputs produce byte-identical output.
 
 For a future GO, every Event in a seed must carry one `publicAtlasEvidence`
 object with explicit `asOf`, `lastVerifiedAt`, IANA `timezone`, public
-`lifecycle`, fail-closed refresh policy, and maintenance owner. The executable
-freshness rule is `asOf <= lastVerifiedAt <= auditDate`; an audit remains GO on
-the `lastVerifiedAt + staleAfterDays` expiry date and becomes HOLD the next day.
+`lifecycle`, refresh policy, and maintenance owner. Evidence dates must satisfy
+`asOf <= lastVerifiedAt <= auditDate`; invalid, reversed, or future dates remain
+hard failures. After `lastVerifiedAt + staleAfterDays`, the audit emits a
+`MAINTENANCE_DUE` warning with the source path, verification and audit dates,
+lifecycle, refresh cadence, and owner. Time passing alone does not invalidate
+previously approved facts or block publication. Lifecycle and cadence provide
+maintenance context; neither changes the warning threshold.
 That metadata covers the Event and its child Performances; each Performance date
 must be an exact member of the parent Event's evidence dates.
+
+`auditWorkspace`, `checkProjection`, and `generateProjection` return these
+reminders in `warnings`, separately from blocking `errors`. The generate/check
+CLIs include warnings in their JSON, and `verify:publication-state` prints each
+warning before reporting the current GO/HOLD result. Warnings never enter the
+generated artifact, `sourceRevision`, or `artifactHash`; no evidence date is
+rewritten by an audit. Actual source changes, invalidation, withdrawal, approval
+failures, and all existing schema, Git/blob/hash, reference, and artifact checks
+remain blocking. The supplemental historical catalog keeps its separate census
+cutoff and committed-byte validation; it has no rolling review deadline.
 
 Governance owners and signers use the canonical `principal:` grammar from the
 fixed publication-authority contract; approval authorities use its canonical
