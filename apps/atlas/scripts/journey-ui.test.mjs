@@ -99,6 +99,8 @@ async function compileRenderModule(relativePath, replacements = []) {
 }
 
 await Promise.all([
+  compileRenderModule("components/creative/TaskEntrypoints.tsx"),
+  compileRenderModule("i18n/creative/messages.ts"),
   compileRenderModule("contracts/strict.ts"),
   compileRenderModule("contracts/experience-limits.ts"),
   compileRenderModule("contracts/identity.ts"),
@@ -189,6 +191,12 @@ require.extensions[".css"] = (module) => {
     default: new Proxy({}, { get: (_target, property) => String(property) }),
   };
 };
+await mkdir(join(renderRoot, "components/creative"), { recursive: true });
+await writeFile(
+  join(renderRoot, "components/creative/creative.module.css"),
+  "",
+  "utf8",
+);
 
 const renderShellContext = require(
   join(renderRoot, "i18n/shell/shell-context.js"),
@@ -420,7 +428,7 @@ function createRestoreHarness({
 
 test("creates an exact C0 local Journey at absent revision zero", () => {
   const document = localJourney();
-  assert.equal(document.schemaVersion, 1);
+  assert.equal(document.schemaVersion, 2);
   assert.equal(document.revision, 0);
   assert.equal(document.journeys.length, 1);
   assert.deepEqual(document.journeys[0], {
@@ -892,7 +900,10 @@ test("both private routes compose one executable Atlas shell and follow its loca
 
       assert.equal(countRenderedTag(markup, "main"), 1, routeCase.pathname);
       assert.equal(countRenderedTag(markup, "header"), 1, routeCase.pathname);
-      assert.equal(countRenderedTag(markup, "nav"), 1, routeCase.pathname);
+      assert.match(markup, /<nav[^>]+class="atlas-shell__navigation"/);
+      assert.match(markup, /<nav[^>]+aria-label="[^"]+"[^>]+class="actions"/);
+      for (const path of ["/expectations/", "/chapters/", "/stage-archive/"])
+        assert.ok(markup.includes(`href="${path}"`));
       assert.equal(countRenderedTag(markup, "select"), 0, routeCase.pathname);
       assert.ok(markup.includes('aria-haspopup="menu"'), routeCase.pathname);
       assert.equal(
@@ -1349,7 +1360,7 @@ test("restore workflow rejects cancelled, invalid, future, corrupt, and oversize
   const cases = [
     { raw: "{", status: "corrupt" },
     {
-      raw: JSON.stringify({ schemaVersion: 2, future: true }),
+      raw: JSON.stringify({ schemaVersion: 3, future: true }),
       status: "future-version",
     },
     {
@@ -1650,7 +1661,12 @@ test("opaque Journey recovery is review-only, count-honest, and raw-bound", asyn
     );
     assert.deepEqual(harness.state.session.dryRun.applyPlan.summary, {
       current: { status, countsAvailable: false },
-      replacement: { journeys: 1, experienceEntries: 0 },
+      replacement: {
+        journeys: 1,
+        experienceEntries: 0,
+        expectations: 0,
+        setlistChapters: 0,
+      },
     });
     assert.equal(storage.setCalls.length, 0);
     assert.equal(await harness.workflow.apply(), "applied");

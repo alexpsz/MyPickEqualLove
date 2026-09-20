@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ChangeEvent } from "react";
 import { useLocale } from "../i18n/LocaleProvider";
+import { expressionText } from "../i18n/expression";
 import type { MessageKey } from "../i18n/messages";
 import {
   BACKUP_MAX_DOCUMENT_CHARACTERS,
@@ -36,7 +37,7 @@ export default function LocalBackupPanel({
   prepareRestore,
   applyRestore,
 }: LocalBackupPanelProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const chooseFileButtonRef = useRef<HTMLButtonElement>(null);
   const [restorePlan, setRestorePlan] = useState<RestorePlanSuccess | null>(
@@ -234,6 +235,33 @@ export default function LocalBackupPanel({
                         remove: restorePlan.boardSummary.remove,
                       })}
                     </p>
+                  ) : null}
+                  {restorePlan.expressionSummary ? (
+                    <div className="mt-4 grid gap-4">
+                      {(["guides", "bookmarks"] as const).map((kind) => (
+                        <section key={kind}>
+                          <h4 className="text-sm font-semibold">
+                            {expressionText(
+                              locale,
+                              kind === "guides" ? "guides" : "moments",
+                            )}
+                          </h4>
+                          <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                            {(
+                              ["add", "overwrite", "remove", "skip"] as const
+                            ).map((action) => (
+                              <SummaryCount
+                                key={action}
+                                label={t(`backup.${action}`)}
+                                value={
+                                  restorePlan.expressionSummary![kind][action]
+                                }
+                              />
+                            ))}
+                          </dl>
+                        </section>
+                      ))}
+                    </div>
                   ) : null}
                   <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
                     {restorePlan.localeIncluded

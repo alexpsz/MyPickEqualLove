@@ -39,6 +39,8 @@ test("the MyPick output isolation inventory accepts the exact route families", a
     "404/index.html",
     "_not-found/index.html",
     "songs/index.html",
+    "guides/index.html",
+    "guides/read/index.html",
     "songs/song-1/index.html",
     "live/event-1/index.html",
     "releases/release-1/index.html",

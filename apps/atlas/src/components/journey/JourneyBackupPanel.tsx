@@ -29,6 +29,7 @@ import {
 } from "../../storage/journey-storage";
 import { JourneyFeedbackAlert, TextNotice } from "./JourneyAlerts";
 import styles from "./journey-ui.module.css";
+import { CREATIVE_MESSAGES } from "../../i18n/creative/messages";
 
 type ReadyDryRun = Extract<
   AtlasBackupDryRunResult,
@@ -803,6 +804,27 @@ export function JourneyBackupPanel({
             )}
           </p>
           <div className={styles.summaryGrid}>
+            {(["expectations", "setlistChapters"] as const).map((kind) => {
+              const plan = restoreState.session.dryRun.applyPlan;
+              const copy = CREATIVE_MESSAGES[locale];
+              return (
+                <div key={kind}>
+                  <strong>
+                    {kind === "expectations"
+                      ? copy.expectationsCount
+                      : copy.chaptersCount}
+                  </strong>
+                  {plan.kind === "recover-journey-document-from-raw" ? (
+                    <p>{plan.summary.replacement[kind]}</p>
+                  ) : (
+                    <p>
+                      {copy.restoreCounts}: {plan.summary[kind].before} →{" "}
+                      {plan.summary[kind].after} · {plan.summary[kind].deleted}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
             {restoreState.session.dryRun.applyPlan.kind ===
             "recover-journey-document-from-raw" ? (
               <>

@@ -10,6 +10,7 @@ import {
 } from "../utils/songRoutes";
 import { SITE_URL } from "../utils/constants";
 import { getSongPagePath, SONG_CATALOG_PATH } from "../utils/songRoutes";
+import { GUIDE_PATH } from "../utils/guideDocument";
 
 export const dynamic = "force-static";
 
@@ -18,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...[
       RELEASE_CATALOG_PATH,
       CREATOR_CATALOG_PATH,
+      GUIDE_PATH,
       ...discoveryEntries(SONGS).releases.map((entry) =>
         getReleasePagePath(entry.id),
       ),

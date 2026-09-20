@@ -572,7 +572,7 @@ test("rejects the document, version, field, namespace, and size matrix", () => {
     parseDocument({ ...valid, format: "other" }),
     "unsupported-format",
   );
-  assertFailure(parseDocument({ ...valid, version: 2 }), "unsupported-version");
+  assertFailure(parseDocument({ ...valid, version: 3 }), "unsupported-version");
   assertFailure(parseDocument({ ...valid, unknown: true }), "invalid-document");
   assertFailure(
     parseDocument({ ...valid, exportedAt: "yesterday" }),
@@ -1321,4 +1321,138 @@ test("saved-board dry-run distinguishes add, overwrite, skip, and removal", () =
     skip: 1,
     remove: 1,
   });
+});
+
+test("v2 expression backups round-trip private content and disclose legacy replacement removals", () => {
+  const fixture = getFixture("equal-love");
+  const key = fixture.standardKeys.boardLibrary;
+  const guide = {
+    version: 1,
+    id: "guide-one",
+    projectId: "equal-love",
+    title: "Start here",
+    songs: fixture.songIds.slice(0, 3).map((songId) => ({ songId })),
+    featuredSongId: fixture.songIds[0],
+    createdAt: EXPORTED_AT,
+    updatedAt: EXPORTED_AT,
+  };
+  const bookmark = {
+    id: "moment-one",
+    projectId: "equal-love",
+    songId: fixture.songIds[0],
+    videoId: "abcdefghijk",
+    seconds: 30,
+    privateNote: "Private memory; never implicitly shared",
+    createdAt: EXPORTED_AT,
+    updatedAt: EXPORTED_AT,
+  };
+  const library = {
+    schemaVersion: 2,
+    revision: 7,
+    snapshots: [makeSnapshot(fixture, "saved", "Saved")],
+    guides: [guide],
+    bookmarks: [bookmark],
+  };
+  const raw = JSON.stringify(library);
+  const storage = new MemoryStorage({ [key]: raw });
+  const backup = createBackupDocument(
+    {
+      exportedAt: EXPORTED_AT,
+      keys: storage.keys(),
+      getItem: (entry) => storage.getItem(entry),
+    },
+    "equal-love",
+  );
+  assert.equal(backup.version, 2);
+  assert.equal(backup.entries[key], raw);
+  const parsed = parseBackupDocument(JSON.stringify(backup), "equal-love");
+  assert.equal(parsed.ok, true);
+  assert.equal(storage.writes, 0);
+  const samePlan = planBackupRestore(
+    backup,
+    currentStorage(storage),
+    "equal-love",
+  );
+  assert.equal(samePlan.ok, true);
+  if (!samePlan.ok) throw new Error("v2 backup failed to plan");
+  assert.deepEqual(samePlan.expressionSummary, {
+    guides: { add: 0, overwrite: 0, skip: 1, remove: 0 },
+    bookmarks: { add: 0, overwrite: 0, skip: 1, remove: 0 },
+  });
+  const legacy = {
+    ...documentWithEntries({
+      [key]: JSON.stringify({ schemaVersion: 1, snapshots: library.snapshots }),
+    }),
+    version: 1 as const,
+  };
+  assert.equal(
+    parseBackupDocument(JSON.stringify(legacy), "equal-love").ok,
+    true,
+  );
+  const replacePlan = planBackupRestore(
+    legacy,
+    currentStorage(storage),
+    "equal-love",
+  );
+  assert.equal(replacePlan.ok, true);
+  if (!replacePlan.ok) throw new Error("legacy backup failed to plan");
+  assert.deepEqual(replacePlan.expressionSummary, {
+    guides: { add: 0, overwrite: 0, skip: 0, remove: 1 },
+    bookmarks: { add: 0, overwrite: 0, skip: 0, remove: 1 },
+  });
+  assert.equal(
+    storage.writes,
+    0,
+    "backup reads and restore preview must not migrate or erase data",
+  );
+  assert.equal(storage.getItem(key), raw);
+  const unknownSong = {
+    ...library,
+    bookmarks: [{ ...bookmark, songId: "unknown-song" }],
+  };
+  assertFailure(
+    parseBackupDocument(
+      JSON.stringify(
+        documentWithEntries({
+          [key]: JSON.stringify(unknownSong),
+        }),
+      ),
+      "equal-love",
+    ),
+    "invalid-entry",
+  );
+});
+
+test("restore rollback preserves a competing writer's private library value", () => {
+  const fixture = getFixture("equal-love");
+  const key = fixture.standardKeys.boardLibrary;
+  const original = JSON.stringify({
+    schemaVersion: 1,
+    snapshots: [makeSnapshot(fixture, "before", "Before")],
+  });
+  const replacement = JSON.stringify({
+    schemaVersion: 1,
+    snapshots: [makeSnapshot(fixture, "backup", "Backup")],
+  });
+  const concurrent = JSON.stringify({
+    schemaVersion: 1,
+    snapshots: [makeSnapshot(fixture, "other", "Other tab")],
+  });
+  class RacingStorage extends MemoryStorage {
+    override setItem(entry: string, value: string) {
+      super.setItem(entry, value);
+      if (entry === key && value === replacement)
+        this.data.set(key, concurrent);
+    }
+  }
+  const storage = new RacingStorage({ [key]: original });
+  const plan = planBackupRestore(
+    documentWithEntries({ [key]: replacement }),
+    currentStorage(storage),
+    "equal-love",
+  );
+  if (!plan.ok) throw new Error("plan failed");
+  const result = applyBackupRestoreTransaction({ storage, plan });
+  assert.deepEqual(result, { status: "write-failed", rollbackComplete: false });
+  assert.equal(storage.getItem(key), concurrent);
 });

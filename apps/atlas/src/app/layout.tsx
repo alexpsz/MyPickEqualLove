@@ -9,6 +9,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   manifest: "/atlas.webmanifest",
+  icons: { icon: "/atlas-icon.svg" },
   title: "Atlas | My Journey",
   description:
     "Discover approved real events, keep a local Journey, and make a Memory.",

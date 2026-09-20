@@ -22,6 +22,8 @@ import type { PresenceState } from "./MotionPresence";
 import type { SearchSelectionMode } from "./SearchModal";
 import { SongMembersSection, SongSourcesSection } from "./SongDetailSections";
 import { usePreviewAudio } from "./PreviewAudioProvider";
+import SongMoments from "./SongMoments";
+import CreatorNextSteps from "./CreatorNextSteps";
 
 interface SongDetailModalProps {
   song: Song;
@@ -244,6 +246,8 @@ export default function SongDetailModal({
               </DetailSection>
 
               <SongSourcesSection song={song} surface="modal" />
+              <SongMoments key={song.id} songId={song.id} />
+              <CreatorNextSteps song={song} />
 
               <OfficialMediaLinks songId={song.id} headingLevel="h3" />
             </div>

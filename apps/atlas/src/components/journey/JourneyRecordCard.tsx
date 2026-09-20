@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import type {
   ExperienceMode,
-  JourneyDocumentV1,
+  JourneyDocument,
   JourneyIntent,
   JourneyRecord,
 } from "../../contracts/journey-document";
@@ -30,7 +30,7 @@ import {
 } from "./JourneyFormControls";
 import styles from "./journey-ui.module.css";
 
-export type JourneyMutation = (current: JourneyDocumentV1) => JourneyDocumentV1;
+export type JourneyMutation = (current: JourneyDocument) => JourneyDocument;
 
 type JourneyMutationRunner = (
   binding: JourneyInteractionBinding,

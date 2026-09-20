@@ -15,6 +15,7 @@ import AppIcon from "./AppIcon";
 import { APPLE_OPACITY, APPLE_SPRING_GENTLE } from "./AppleMotion";
 import JapaneseContent from "./JapaneseContent";
 import type { PresenceState } from "./MotionPresence";
+import { expressionText } from "../i18n/expression";
 
 export type PickAssistantStorageIssue =
   | "corrupt"
@@ -24,6 +25,8 @@ export type PickAssistantStorageIssue =
   | "unavailable";
 
 interface PickAssistantModalProps {
+  insertionCandidates?: Song[];
+  onTryInsertion?: (songId: string) => void;
   shortlist: Song[];
   session: PickAssistantSession | null;
   applicationPlan: RankedPickPlan | null;
@@ -58,6 +61,8 @@ interface PickAssistantModalProps {
 }
 
 export default function PickAssistantModal({
+  insertionCandidates = [],
+  onTryInsertion,
   shortlist,
   session,
   applicationPlan,
@@ -90,7 +95,7 @@ export default function PickAssistantModal({
   onApply,
   onResetStorage,
 }: PickAssistantModalProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const panelRef = useRef<HTMLDivElement>(null);
   const leftChoiceRef = useRef<HTMLButtonElement>(null);
   const applyRef = useRef<HTMLButtonElement>(null);
@@ -215,6 +220,27 @@ export default function PickAssistantModal({
         </div>
 
         <div className="no-scrollbar grid min-h-0 flex-1 gap-4 overflow-y-auto overscroll-contain bg-[var(--background)] px-4 py-4 sm:px-6 sm:py-5">
+          {onTryInsertion && insertionCandidates.length ? (
+            <section className="official-panel grid gap-2 p-4">
+              <h3 className="font-semibold">
+                {expressionText(locale, "insertion")}
+              </h3>
+              <p className="text-sm text-[var(--muted)]">
+                {expressionText(locale, "insertionHint")}
+              </p>
+              {insertionCandidates.map((song) => (
+                <button
+                  key={song.id}
+                  type="button"
+                  className="official-button min-h-11 text-left"
+                  onClick={() => onTryInsertion(song.id)}
+                  disabled={mutationsBlocked}
+                >
+                  <span lang="ja">{song.title.ja}</span>
+                </button>
+              ))}
+            </section>
+          ) : null}
           {reviewNotice && !storageIssue ? (
             <p
               role="status"

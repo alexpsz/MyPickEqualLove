@@ -1,6 +1,6 @@
 import type {
   JourneyDocumentReadResult,
-  JourneyDocumentV1,
+  JourneyDocument,
 } from "../contracts/journey-document.js";
 
 export type JourneyRevisionExpectation =
@@ -198,17 +198,17 @@ export type JourneyDeleteMutationResult =
 
 export interface CompareAndWriteJourneyInput {
   readonly expectedRevision: JourneyRevisionExpectation;
-  readonly next: JourneyDocumentV1;
+  readonly next: JourneyDocument;
 }
 
 export interface ReplaceJourneyInput {
   readonly expectedRevision: JourneyRevisionExpectation;
-  readonly replacement: JourneyDocumentV1;
+  readonly replacement: JourneyDocument;
 }
 
 export interface RecoverJourneyInput {
   readonly expectedRaw: JourneyOpaqueRawExpectation;
-  readonly replacement: JourneyDocumentV1;
+  readonly replacement: JourneyDocument;
 }
 
 declare const validatedRevisionBrand: unique symbol;

@@ -18,7 +18,7 @@ import {
   type ContractIssue,
 } from "./strict.js";
 
-export const JOURNEY_DOCUMENT_SCHEMA_VERSION = 1 as const;
+export const JOURNEY_DOCUMENT_SCHEMA_VERSION = 2 as const;
 
 export type JourneyIntent = "interested" | "planned" | null;
 export type ExperienceMode = "in-person" | "livestream" | "archive";
@@ -63,17 +63,73 @@ export interface JourneyRecord {
 }
 
 export interface JourneyDocumentV1 {
-  readonly schemaVersion: typeof JOURNEY_DOCUMENT_SCHEMA_VERSION;
+  readonly schemaVersion: 1;
   readonly revision: number;
   readonly updatedAt: string;
   readonly journeys: readonly JourneyRecord[];
+}
+
+export interface EventExpectation {
+  readonly id: string;
+  readonly snapshot: {
+    readonly capturedAt: string;
+    readonly eventRef: PublicEntityReference<"event">;
+    readonly performanceRef: PublicEntityReference<"performance"> | null;
+    readonly songRefs: readonly PublicEntityReference<"song">[];
+    readonly privateText: string;
+  };
+  readonly comparisonTarget: {
+    readonly journeyId: string;
+    readonly experienceEntryId: string;
+  } | null;
+}
+
+export interface SetlistChapter {
+  readonly id: string;
+  readonly title: string;
+  readonly startOrder: number;
+  readonly endOrder: number;
+  readonly privateText: string;
+}
+export interface ChapterPerformance {
+  readonly performanceRef: PublicEntityReference<"performance">;
+  readonly setlistSnapshot: readonly {
+    readonly order: number;
+    readonly songRef: PublicEntityReference<"song">;
+  }[];
+  readonly chapters: readonly SetlistChapter[];
+}
+export interface SetlistChapterWork {
+  readonly id: string;
+  readonly title: string;
+  readonly performances: readonly ChapterPerformance[];
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+export interface JourneyDocumentV2 {
+  readonly schemaVersion: 2;
+  readonly revision: number;
+  readonly updatedAt: string;
+  readonly journeys: readonly JourneyRecord[];
+  readonly expectations: readonly EventExpectation[];
+  readonly setlistChapters: readonly SetlistChapterWork[];
+}
+export type JourneyDocument = JourneyDocumentV1 | JourneyDocumentV2;
+
+/** Pure compatibility view; reading a legacy document never changes storage. */
+export function currentJourneyDocument(
+  value: JourneyDocument,
+): JourneyDocumentV2 {
+  return value.schemaVersion === 2
+    ? value
+    : { ...value, schemaVersion: 2, expectations: [], setlistChapters: [] };
 }
 
 export type JourneyDocumentReadResult =
   | { readonly status: "absent" }
   | {
       readonly status: "valid";
-      readonly value: JourneyDocumentV1;
+      readonly value: JourneyDocument;
       readonly raw: string;
     }
   | {
@@ -244,13 +300,17 @@ function parseJourney(value: unknown, path: string): JourneyRecord {
   };
 }
 
-export function parseJourneyDocumentValue(value: unknown): JourneyDocumentV1 {
+export function parseJourneyDocumentValue(value: unknown): JourneyDocument {
   const record = expectRecord(value, "$");
+  const schemaVersion = expectLiteral(record.schemaVersion, "$.schemaVersion", [
+    1, 2,
+  ] as const);
   expectExactKeys(record, "$", [
     "schemaVersion",
     "revision",
     "updatedAt",
     "journeys",
+    ...(schemaVersion === 2 ? ["expectations", "setlistChapters"] : []),
   ]);
   const updatedAt = expectIsoTimestamp(record.updatedAt, "$.updatedAt");
   const journeys = expectArray(record.journeys, "$.journeys").map(
@@ -269,13 +329,249 @@ export function parseJourneyDocumentValue(value: unknown): JourneyDocumentV1 {
       "document updatedAt must include Journey updates",
     );
   }
-  return {
-    schemaVersion: expectLiteral(record.schemaVersion, "$.schemaVersion", [
-      JOURNEY_DOCUMENT_SCHEMA_VERSION,
-    ]),
+  const common = {
     revision: expectInteger(record.revision, "$.revision", { min: 0 }),
     updatedAt,
     journeys,
+  };
+  if (schemaVersion === 1) return { schemaVersion, ...common };
+  const expectations = parseUniqueCollection(
+    record.expectations,
+    "$.expectations",
+    parseExpectation,
+  );
+  const setlistChapters = parseUniqueCollection(
+    record.setlistChapters,
+    "$.setlistChapters",
+    parseChapterWork,
+  );
+  if (
+    expectations.some((item) => item.snapshot.capturedAt > updatedAt) ||
+    setlistChapters.some((item) => item.updatedAt > updatedAt)
+  ) {
+    throw new ContractValidationError(
+      "$.updatedAt",
+      "document timestamp must include all saved work",
+    );
+  }
+  return { schemaVersion, ...common, expectations, setlistChapters };
+}
+
+function parseUniqueCollection<T extends { readonly id: string }>(
+  value: unknown,
+  path: string,
+  parse: (value: unknown, path: string) => T,
+): T[] {
+  const items = expectArray(value, path);
+  if (items.length > 200)
+    throw new ContractValidationError(path, "at most 200 saved works");
+  const result = items.map((item, index) => parse(item, `${path}[${index}]`));
+  if (new Set(result.map((item) => item.id)).size !== result.length)
+    throw new ContractValidationError(path, "duplicate work id");
+  return result;
+}
+function workId(value: unknown, path: string) {
+  return expectPattern(
+    value,
+    path,
+    LOCAL_ID_PATTERN,
+    "expected stable lowercase id",
+  );
+}
+function parseExpectation(value: unknown, path: string): EventExpectation {
+  const record = expectRecord(value, path);
+  expectExactKeys(record, path, ["id", "snapshot", "comparisonTarget"]);
+  const snapshot = expectRecord(record.snapshot, `${path}.snapshot`);
+  expectExactKeys(snapshot, `${path}.snapshot`, [
+    "capturedAt",
+    "eventRef",
+    "performanceRef",
+    "songRefs",
+    "privateText",
+  ]);
+  const eventRef = parsePublicReferenceValue(
+    snapshot.eventRef,
+    `${path}.snapshot.eventRef`,
+    ["event"],
+  );
+  const performanceRef =
+    snapshot.performanceRef === null
+      ? null
+      : parsePublicReferenceValue(
+          snapshot.performanceRef,
+          `${path}.snapshot.performanceRef`,
+          ["performance"],
+        );
+  if (
+    performanceRef &&
+    eventIdForPerformance(performanceRef.entityId) !== eventRef.entityId
+  )
+    throw new ContractValidationError(
+      path,
+      "performance must belong to expected event",
+    );
+  const songs = expectArray(snapshot.songRefs, `${path}.snapshot.songRefs`).map(
+    (item, index) =>
+      parsePublicReferenceValue(item, `${path}.snapshot.songRefs[${index}]`, [
+        "song",
+      ]),
+  );
+  if (
+    songs.length > 12 ||
+    new Set(songs.map((song) => song.entityId)).size !== songs.length
+  )
+    throw new ContractValidationError(
+      path,
+      "choose at most twelve unique expected songs",
+    );
+  let comparisonTarget: EventExpectation["comparisonTarget"] = null;
+  if (record.comparisonTarget !== null) {
+    const target = expectRecord(
+      record.comparisonTarget,
+      `${path}.comparisonTarget`,
+    );
+    expectExactKeys(target, `${path}.comparisonTarget`, [
+      "journeyId",
+      "experienceEntryId",
+    ]);
+    comparisonTarget = {
+      journeyId: workId(target.journeyId, path),
+      experienceEntryId: workId(target.experienceEntryId, path),
+    };
+  }
+  return {
+    id: workId(record.id, `${path}.id`),
+    snapshot: {
+      capturedAt: expectIsoTimestamp(snapshot.capturedAt, path),
+      eventRef,
+      performanceRef,
+      songRefs: songs,
+      privateText: expectString(snapshot.privateText, path, {
+        min: 0,
+        max: 2000,
+      }),
+    },
+    comparisonTarget,
+  };
+}
+export function eventIdForPerformance(id: string) {
+  const [site, , event] = id.split(":");
+  return `${site}:event:${event}`;
+}
+function parseChapterWork(value: unknown, path: string): SetlistChapterWork {
+  const record = expectRecord(value, path);
+  expectExactKeys(record, path, [
+    "id",
+    "title",
+    "performances",
+    "createdAt",
+    "updatedAt",
+  ]);
+  const performances = expectArray(
+    record.performances,
+    `${path}.performances`,
+  ).map((item, index): ChapterPerformance => {
+    const p = `${path}.performances[${index}]`;
+    const performance = expectRecord(item, p);
+    expectExactKeys(performance, p, [
+      "performanceRef",
+      "setlistSnapshot",
+      "chapters",
+    ]);
+    const performanceRef = parsePublicReferenceValue(
+      performance.performanceRef,
+      p,
+      ["performance"],
+    );
+    const setlistSnapshot = expectArray(performance.setlistSnapshot, p).map(
+      (entry) => {
+        const row = expectRecord(entry, p);
+        expectExactKeys(row, p, ["order", "songRef"]);
+        return {
+          order: expectInteger(row.order, p, { min: 1 }),
+          songRef: parsePublicReferenceValue(row.songRef, p, ["song"]),
+        };
+      },
+    );
+    if (
+      !setlistSnapshot.length ||
+      setlistSnapshot.length > 200 ||
+      setlistSnapshot.some(
+        (row, i) => i > 0 && row.order <= setlistSnapshot[i - 1].order,
+      )
+    )
+      throw new ContractValidationError(
+        p,
+        "saved setlist must preserve strictly increasing occurrence order",
+      );
+    const chapters = parseUniqueCollection(
+      performance.chapters,
+      `${p}.chapters`,
+      (entry, at): SetlistChapter => {
+        const chapter = expectRecord(entry, at);
+        expectExactKeys(chapter, at, [
+          "id",
+          "title",
+          "startOrder",
+          "endOrder",
+          "privateText",
+        ]);
+        return {
+          id: workId(chapter.id, at),
+          title: expectString(chapter.title, at, { max: 100 }),
+          startOrder: expectInteger(chapter.startOrder, at, { min: 1 }),
+          endOrder: expectInteger(chapter.endOrder, at, { min: 1 }),
+          privateText: expectString(chapter.privateText, at, {
+            min: 0,
+            max: 2000,
+          }),
+        };
+      },
+    );
+    if (chapters.length < 3 || chapters.length > 6)
+      throw new ContractValidationError(
+        p,
+        "each performance requires three to six personal chapters",
+      );
+    let cursor = 0;
+    for (const chapter of chapters) {
+      const end = setlistSnapshot.findIndex(
+        (row) => row.order === chapter.endOrder,
+      );
+      if (setlistSnapshot[cursor]?.order !== chapter.startOrder || end < cursor)
+        throw new ContractValidationError(
+          p,
+          "chapters must partition the saved setlist without gaps or overlap",
+        );
+      cursor = end + 1;
+    }
+    if (cursor !== setlistSnapshot.length)
+      throw new ContractValidationError(
+        p,
+        "chapters must cover the saved setlist",
+      );
+    return { performanceRef, setlistSnapshot, chapters };
+  });
+  if (
+    performances.length < 1 ||
+    performances.length > 2 ||
+    new Set(performances.map((p) => p.performanceRef.entityId)).size !==
+      performances.length
+  )
+    throw new ContractValidationError(
+      path,
+      "select one or two distinct performances",
+    );
+  const createdAt = expectIsoTimestamp(record.createdAt, path);
+  const updatedAt = expectIsoTimestamp(record.updatedAt, path);
+  if (updatedAt < createdAt)
+    throw new ContractValidationError(path, "updatedAt precedes creation");
+  return {
+    id: workId(record.id, path),
+    title: expectString(record.title, path, { max: 100 }),
+    performances,
+    createdAt,
+    updatedAt,
   };
 }
 

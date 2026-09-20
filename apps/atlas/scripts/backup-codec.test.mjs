@@ -146,7 +146,7 @@ test("round trips the complete Atlas-only Journey envelope", () => {
 
   assert.equal(result.status, "valid");
   assert.equal(result.value.productFamilySiteId, "atlas");
-  assert.equal(result.value.schemaVersion, 1);
+  assert.equal(result.value.schemaVersion, 2);
   assert.equal(result.value.exportedAt, EXPORTED_AT);
   assert.deepEqual(result.value.journey, journeyDocument());
 });
@@ -208,15 +208,15 @@ test("envelope keys are exact and cross-product backups fail closed", () => {
 });
 
 test("future, corrupt, and invalid backup content retain raw diagnostics", () => {
-  const futureRaw = JSON.stringify({ schemaVersion: 2, future: true });
+  const futureRaw = JSON.stringify({ schemaVersion: 3, future: true });
   const future = backup.parseAtlasBackup(futureRaw);
   assert.deepEqual(future, {
     status: "future-version",
     raw: futureRaw,
-    version: 2,
+    version: 3,
     issue: {
       path: "$.schemaVersion",
-      message: "unsupported future backup schema version 2",
+      message: "unsupported future backup schema version 3",
     },
   });
 
@@ -428,7 +428,12 @@ test("opaque recovery preserves exact raw, starts revision zero, and reports onl
     assert.equal(result.applyPlan.replacement.revision, 0);
     assert.deepEqual(result.applyPlan.summary, {
       current: { status: item.status, countsAvailable: false },
-      replacement: { journeys: 1, experienceEntries: 1 },
+      replacement: {
+        journeys: 1,
+        experienceEntries: 1,
+        expectations: 0,
+        setlistChapters: 0,
+      },
     });
     assert.equal("journeys" in result.applyPlan.summary, false);
   }
@@ -659,6 +664,22 @@ test("dry-run summary retains unchanged Journey and experience entries", () => {
 
   assert.equal(result.status, "ready");
   assert.deepEqual(result.applyPlan.summary, {
+    expectations: {
+      before: 0,
+      after: 0,
+      added: 0,
+      updated: 0,
+      deleted: 0,
+      unchanged: 0,
+    },
+    setlistChapters: {
+      before: 0,
+      after: 0,
+      added: 0,
+      updated: 0,
+      deleted: 0,
+      unchanged: 0,
+    },
     journeys: {
       before: 1,
       after: 1,

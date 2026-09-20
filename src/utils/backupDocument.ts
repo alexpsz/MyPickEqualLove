@@ -39,14 +39,14 @@ import {
 import { isThemePreference } from "./themePreference";
 
 export const BACKUP_FORMAT = "mypick.backup" as const;
-export const BACKUP_VERSION = 1 as const;
+export const BACKUP_VERSION = 2 as const;
 export const BACKUP_MAX_ENTRIES = 256;
 export const BACKUP_MAX_ENTRY_CHARACTERS = 5 * 1024 * 1024;
 export const BACKUP_MAX_DOCUMENT_CHARACTERS = 8 * 1024 * 1024;
 
 export interface BackupDocument {
   format: typeof BACKUP_FORMAT;
-  version: typeof BACKUP_VERSION;
+  version: 1 | typeof BACKUP_VERSION;
   projectId: ProjectId;
   exportedAt: string;
   entries: Record<string, string>;
@@ -120,6 +120,10 @@ export interface RestorePlanSuccess {
   entries: RestorePlanEntry[];
   summary: RestorePlanSummary;
   boardSummary: RestoreBoardSummary | null;
+  expressionSummary: {
+    guides: RestoreBoardSummary;
+    bookmarks: RestoreBoardSummary;
+  } | null;
   localeIncluded: boolean;
   observedKeys: string[];
 }
@@ -285,6 +289,7 @@ export function planBackupRestore(
     entries,
     summary,
     boardSummary: summarizeBoardRestore(entries, expectedProjectId),
+    expressionSummary: summarizeExpressionRestore(entries, expectedProjectId),
     localeIncluded: Object.hasOwn(
       validation.document.entries,
       LOCALE_STORAGE_KEY,
@@ -551,7 +556,7 @@ function validateBackupDocument(
 ): BackupParseResult {
   if (!isPlainRecord(value)) return failure("invalid-document");
   if (value.format !== BACKUP_FORMAT) return failure("unsupported-format");
-  if (value.version !== BACKUP_VERSION) {
+  if (value.version !== 1 && value.version !== BACKUP_VERSION) {
     return failure("unsupported-version");
   }
   if (
@@ -603,7 +608,7 @@ function validateBackupDocument(
 
   const document: BackupDocument = {
     format: BACKUP_FORMAT,
-    version: BACKUP_VERSION,
+    version: value.version,
     projectId: expectedProjectId,
     exportedAt: value.exportedAt,
     entries,
@@ -831,9 +836,14 @@ function validateBoardLibraryEntry(
   facts: ProjectValidationFacts,
 ) {
   const value = parseJsonRecord(key, rawValue);
+  const expectedKeys =
+    value.schemaVersion === 1
+      ? ["schemaVersion", "snapshots"]
+      : ["schemaVersion", "revision", "snapshots", "guides", "bookmarks"];
   if (
-    !hasExactKeys(value, ["schemaVersion", "snapshots"]) ||
-    value.schemaVersion !== BOARD_LIBRARY_SCHEMA_VERSION ||
+    !hasExactKeys(value, expectedKeys) ||
+    (value.schemaVersion !== 1 &&
+      value.schemaVersion !== BOARD_LIBRARY_SCHEMA_VERSION) ||
     !Array.isArray(value.snapshots)
   ) {
     invalidEntry(key);
@@ -865,6 +875,14 @@ function validateBoardLibraryEntry(
   }
   if (parseBoardLibrary(rawValue, facts.projectId).status !== "loaded") {
     invalidEntry(key);
+  }
+  const parsed = parseBoardLibrary(rawValue, facts.projectId).document;
+  for (const guide of parsed.guides) {
+    if (!guide.songs.every((song) => facts.catalogSongIds.has(song.songId)))
+      invalidEntry(key);
+  }
+  for (const bookmark of parsed.bookmarks) {
+    if (!facts.catalogSongIds.has(bookmark.songId)) invalidEntry(key);
   }
 }
 
@@ -1098,6 +1116,43 @@ function summarizeBoardRestore(
     (snapshot) => !backupIds.has(snapshot.id),
   ).length;
   return summary;
+}
+
+function summarizeExpressionRestore(
+  entries: readonly RestorePlanEntry[],
+  projectId: ProjectId,
+): RestorePlanSuccess["expressionSummary"] {
+  const entry = entries.find((item) => item.key.endsWith("_board_library_v1"));
+  if (!entry) return null;
+  const current =
+    entry.currentValue === null
+      ? null
+      : parseBoardLibrary(entry.currentValue, projectId);
+  const backup =
+    entry.backupValue === null
+      ? null
+      : parseBoardLibrary(entry.backupValue, projectId);
+  if (
+    (current && current.status !== "loaded") ||
+    (backup && backup.status !== "loaded")
+  )
+    return null;
+  const summarize = (kind: "guides" | "bookmarks"): RestoreBoardSummary => {
+    const before = current?.document[kind] ?? [];
+    const after = backup?.document[kind] ?? [];
+    const byId = new Map(before.map((item) => [item.id, item]));
+    const afterIds = new Set(after.map((item) => item.id));
+    const result = { add: 0, overwrite: 0, skip: 0, remove: 0 };
+    for (const item of after) {
+      const old = byId.get(item.id);
+      if (!old) result.add++;
+      else if (JSON.stringify(old) === JSON.stringify(item)) result.skip++;
+      else result.overwrite++;
+    }
+    result.remove = before.filter((item) => !afterIds.has(item.id)).length;
+    return result;
+  };
+  return { guides: summarize("guides"), bookmarks: summarize("bookmarks") };
 }
 
 function sameBoardSnapshot(left: BoardSnapshot, right: BoardSnapshot) {

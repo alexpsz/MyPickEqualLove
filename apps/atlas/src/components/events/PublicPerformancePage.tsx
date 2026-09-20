@@ -8,6 +8,7 @@ import {
 } from "../../i18n/events/messages";
 import { EventEvidence } from "./EventEvidence";
 import { EventRecordForm } from "./EventRecordForm";
+import { CREATIVE_MESSAGES } from "../../i18n/creative/messages";
 
 export function PublicPerformancePage({
   performance,
@@ -23,6 +24,22 @@ export function PublicPerformancePage({
         ← {messages.backToEvent}
       </a>
       <header className="atlas-events__record-hero">
+        <div>
+          <a
+            className="atlas-events__mypick-link"
+            href={`/expectations/#${encodeURIComponent(performance.performanceId)}`}
+          >
+            {CREATIVE_MESSAGES[locale].expectations}
+          </a>
+          {performance.setlist.length >= 3 && (
+            <a
+              className="atlas-events__mypick-link"
+              href={`/chapters/#${encodeURIComponent(performance.performanceId)}`}
+            >
+              {CREATIVE_MESSAGES[locale].chapters}
+            </a>
+          )}
+        </div>
         <p className="atlas-events__group">
           {performance.groupName} · {performance.eventName}
         </p>

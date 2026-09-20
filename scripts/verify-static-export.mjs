@@ -29,6 +29,7 @@ export const PROJECT_CONTRACTS = Object.freeze({
 
 const ROUTABLE_STATUSES = new Set(["published", "archived"]);
 const SONG_CATALOG_PATH = "/songs/";
+const EXPRESSION_ROUTES = ["/guides/", "/guides/read/"];
 const FRAMEWORK_ERROR_MARKERS = [
   "__next_error__",
   "NEXT_HTTP_ERROR_FALLBACK",
@@ -59,6 +60,9 @@ const ATLAS_ROUTE_SEGMENTS = new Set([
   "local-event",
   "memory",
   "performances",
+  "expectations",
+  "chapters",
+  "stage-archive",
 ]);
 const ATLAS_RUNTIME_MARKERS = [
   "@mypick/atlas",
@@ -210,7 +214,7 @@ export async function verifyStaticExport({
     })),
   );
 
-  for (const route of discoveryRoutes) {
+  for (const route of [...discoveryRoutes, ...EXPRESSION_ROUTES]) {
     const relative = `${route.slice(1)}index.html`;
     const html = await readRequiredText(path.join(out, relative), violations);
     if (html !== null) {
@@ -220,7 +224,12 @@ export async function verifyStaticExport({
         relative,
         violations,
       );
-      verifyNoFrameworkError(html, relative, violations);
+      verifyNoFrameworkError(
+        html,
+        relative,
+        violations,
+        route !== "/guides/read/",
+      );
     }
   }
   await verifySitemap(
@@ -252,7 +261,11 @@ export async function verifyStaticExport({
   return {
     projectId,
     routes:
-      2 + songIds.length + expectedExperiences.length + discoveryRoutes.length,
+      2 +
+      songIds.length +
+      expectedExperiences.length +
+      discoveryRoutes.length +
+      EXPRESSION_ROUTES.length,
   };
 }
 
@@ -269,6 +282,7 @@ export async function inspectMyPickOutputIsolation({
     "_not-found/index.html",
     "index.html",
     "songs/index.html",
+    ...EXPRESSION_ROUTES.map((route) => `${route.slice(1)}index.html`),
     ...discoveryRoutes.map((route) => `${route.slice(1)}index.html`),
     ...experienceSlugs.map((slug) => `live/${slug}/index.html`),
     ...songIds.map(
@@ -469,11 +483,18 @@ function verifyCanonical(html, expected, label, violations) {
   }
 }
 
-function verifyNoFrameworkError(html, label, violations) {
+function verifyNoFrameworkError(html, label, violations, indexable = true) {
   verifyNoFrameworkErrorMarkers(html, label, violations);
   const robots = extractMetaContent(html, "name", "robots");
-  if (robots?.split(/\s*,\s*/).includes("noindex")) {
+  const directives = new Set(robots?.split(/\s*,\s*/));
+  if (indexable && directives.has("noindex")) {
     violations.push(`${label} is unexpectedly marked noindex`);
+  }
+  if (
+    !indexable &&
+    (!directives.has("noindex") || !directives.has("nofollow"))
+  ) {
+    violations.push(`${label} must explicitly exclude indexing and following`);
   }
 }
 
@@ -672,6 +693,7 @@ async function verifySitemap(
   const expected = [
     `${contract.siteUrl}/`,
     `${contract.siteUrl}${SONG_CATALOG_PATH}`,
+    `${contract.siteUrl}/guides/`,
     ...discoveryRoutes.map((route) => `${contract.siteUrl}${route}`),
     ...songIds.map(
       (songId) => `${contract.siteUrl}${getSongCanonicalPath(songId)}`,

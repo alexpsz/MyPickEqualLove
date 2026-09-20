@@ -2,7 +2,7 @@ import { EXPERIENCE_SONG_LIMIT } from "../../contracts/experience-limits.js";
 import {
   parseJourneyDocumentValue,
   type ExperienceMode,
-  type JourneyDocumentV1,
+  type JourneyDocument,
   type JourneyIntent,
 } from "../../contracts/journey-document.js";
 import type { PublicEntityReference } from "../../contracts/public-reference.js";
@@ -31,7 +31,7 @@ export interface PublicExperienceRecordInput {
 export type PublicExperienceRecordResult =
   | {
       readonly status: "saved";
-      readonly document: JourneyDocumentV1;
+      readonly document: JourneyDocument;
       readonly journeyId: string;
     }
   | {
@@ -64,10 +64,10 @@ function blocked(
 
 async function commit(
   repository: JourneyRepository,
-  current: JourneyDocumentV1 | null,
-  next: JourneyDocumentV1,
+  current: JourneyDocument | null,
+  next: JourneyDocument,
 ): Promise<
-  | { readonly ok: true; readonly document: JourneyDocumentV1 }
+  | { readonly ok: true; readonly document: JourneyDocument }
   | { readonly ok: false; readonly result: PublicExperienceRecordResult }
 > {
   const validated = validateCompareAndWriteJourneyInput({

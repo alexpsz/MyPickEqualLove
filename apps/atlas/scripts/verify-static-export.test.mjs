@@ -100,6 +100,10 @@ const EVENT_ROUTES = [
 ];
 const ISO = "2026-08-25T01:02:03.000Z";
 const PRODUCT_HTML = new Map([
+  ...["expectations", "chapters", "stage-archive"].map((route) => [
+    `${route}/index.html`,
+    `<!doctype html><html><head><meta name="robots" content="noindex,nofollow,noarchive"></head><body>${route}</body></html>`,
+  ]),
   [
     "import-live/index.html",
     '<!doctype html><html><head><meta name="robots" content="noindex,nofollow,nocache"></head><body>Import Live</body></html>',
@@ -142,6 +146,9 @@ const APP_ROUTE_MANIFEST = {
   "/memory/page": "/memory",
   "/recap/page": "/recap",
   "/import-live/page": "/import-live",
+  "/expectations/page": "/expectations",
+  "/chapters/page": "/chapters",
+  "/stage-archive/page": "/stage-archive",
   "/robots.txt/route": "/robots.txt",
 };
 const PUBLIC_ROUTES = [
@@ -154,6 +161,9 @@ const PUBLIC_ROUTES = [
   "/memory",
   "/recap",
   "/import-live",
+  "/expectations",
+  "/chapters",
+  "/stage-archive",
   "/robots.txt",
 ];
 const STATIC_PUBLIC_ROUTES = [
@@ -166,6 +176,9 @@ const STATIC_PUBLIC_ROUTES = [
   "/memory",
   "/recap",
   "/import-live",
+  "/expectations",
+  "/chapters",
+  "/stage-archive",
   "/robots.txt",
 ];
 const DYNAMIC_ROUTE_MANIFEST = [
@@ -349,6 +362,9 @@ function createValidFixture(atlasRoot) {
       "/memory/page": "app/memory/page.js",
       "/recap/page": "app/recap/page.js",
       "/import-live/page": "app/import-live/page.js",
+      "/expectations/page": "app/expectations/page.js",
+      "/chapters/page": "app/chapters/page.js",
+      "/stage-archive/page": "app/stage-archive/page.js",
       "/robots.txt/route": "app/robots.txt/route.js",
     }),
   );
@@ -1051,6 +1067,12 @@ function concreteJourneyDocument() {
 test("serialized and escaped concrete Journey instances are rejected", () => {
   for (const content of [
     JSON.stringify(concreteJourneyDocument()),
+    JSON.stringify({
+      ...concreteJourneyDocument(),
+      schemaVersion: 2,
+      expectations: [],
+      setlistChapters: [],
+    }),
     `const fixture = ${JSON.stringify(JSON.stringify(concreteJourneyDocument()))};`,
   ]) {
     withFixture((fixture) => {
@@ -1064,6 +1086,51 @@ test("serialized and escaped concrete Journey instances are rejected", () => {
         /concrete personal Journey instance/,
       );
     });
+  }
+});
+
+test("v2 private expectations and chapter works never belong in static output", () => {
+  for (const document of [
+    {
+      schemaVersion: 2,
+      journeys: [],
+      expectations: [
+        {
+          id: "expect-private",
+          snapshot: { capturedAt: ISO, privateText: "Private anticipation" },
+        },
+      ],
+      setlistChapters: [],
+    },
+    {
+      schemaVersion: 2,
+      journeys: [],
+      expectations: [],
+      setlistChapters: [
+        {
+          id: "chapter-private",
+          createdAt: ISO,
+          performances: [{ chapters: [{ privateText: "Private chapter" }] }],
+        },
+      ],
+    },
+  ]) {
+    for (const content of [
+      JSON.stringify(document),
+      JSON.stringify(JSON.stringify(document)),
+    ]) {
+      withFixture((fixture) => {
+        writeFixtureFile(
+          fixture.nextDirectory,
+          "server/chunks/private-creative.js",
+          content,
+        );
+        assertViolation(
+          inspectFixture(fixture),
+          /concrete personal Journey instance/,
+        );
+      });
+    }
   }
 });
 

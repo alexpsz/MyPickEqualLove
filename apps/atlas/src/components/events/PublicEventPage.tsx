@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CREATIVE_MESSAGES } from "../../i18n/creative/messages";
 
 import type { CSSProperties } from "react";
 
@@ -36,6 +37,12 @@ export function PublicEventPage({
         ← {messages.backToEvents}
       </Link>
       <header className="atlas-events__record-hero">
+        <a
+          className="atlas-events__mypick-link"
+          href={`/expectations/#${encodeURIComponent(event.eventId)}`}
+        >
+          {CREATIVE_MESSAGES[locale].expectations}
+        </a>
         <p className="atlas-events__group">{event.groupName}</p>
         <h1>{event.eventName}</h1>
         <dl className="atlas-events__facts">

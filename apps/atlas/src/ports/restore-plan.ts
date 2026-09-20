@@ -1,4 +1,7 @@
-import type { JourneyDocumentV1 } from "../contracts/journey-document.js";
+import {
+  currentJourneyDocument,
+  type JourneyDocument,
+} from "../contracts/journey-document.js";
 import {
   validateJourneyOpaqueRecoveryTransition,
   validateJourneyRevisionTransition,
@@ -20,6 +23,8 @@ export interface RestoreEntitySummary {
 export interface RestoreSummary {
   readonly journeys: RestoreEntitySummary;
   readonly experienceEntries: RestoreEntitySummary;
+  readonly expectations: RestoreEntitySummary;
+  readonly setlistChapters: RestoreEntitySummary;
 }
 
 export interface OpaqueRecoverySummary {
@@ -30,6 +35,8 @@ export interface OpaqueRecoverySummary {
   readonly replacement: {
     readonly journeys: number;
     readonly experienceEntries: number;
+    readonly expectations: number;
+    readonly setlistChapters: number;
   };
 }
 
@@ -56,21 +63,21 @@ export type RestorePlanInput =
       readonly status: "valid";
       readonly raw: string;
       readonly expectedRevision: JourneyStorageExpectation;
-      readonly current: JourneyDocumentV1 | null;
-      readonly replacement: JourneyDocumentV1;
+      readonly current: JourneyDocument | null;
+      readonly replacement: JourneyDocument;
     };
 
 export interface JourneyReplaceApplyPlan {
   readonly kind: "replace-journey-document";
   readonly expectedRevision: JourneyRevisionExpectation;
-  readonly replacement: JourneyDocumentV1;
+  readonly replacement: JourneyDocument;
   readonly summary: RestoreSummary;
 }
 
 export interface JourneyRecoveryApplyPlan {
   readonly kind: "recover-journey-document-from-raw";
   readonly expectation: JourneyOpaqueRawExpectation;
-  readonly replacement: JourneyDocumentV1;
+  readonly replacement: JourneyDocument;
   readonly summary: OpaqueRecoverySummary;
 }
 
@@ -123,8 +130,8 @@ function summarizeByIdentity<T>(
 }
 
 export function createRestoreSummary(
-  current: JourneyDocumentV1 | null,
-  replacement: JourneyDocumentV1,
+  current: JourneyDocument | null,
+  replacement: JourneyDocument,
 ): RestoreSummary {
   const beforeJourneys = current?.journeys ?? [];
   const afterJourneys = replacement.journeys;
@@ -151,16 +158,29 @@ export function createRestoreSummary(
       afterEntries,
       (entry) => entry.identity,
     ),
+    expectations: summarizeByIdentity(
+      current ? currentJourneyDocument(current).expectations : [],
+      currentJourneyDocument(replacement).expectations,
+      (item) => item.id,
+    ),
+    setlistChapters: summarizeByIdentity(
+      current ? currentJourneyDocument(current).setlistChapters : [],
+      currentJourneyDocument(replacement).setlistChapters,
+      (item) => item.id,
+    ),
   };
 }
 
 export function createOpaqueRecoverySummary(
   status: JourneyUnreadableStatus,
-  replacement: JourneyDocumentV1,
+  replacement: JourneyDocument,
 ): OpaqueRecoverySummary {
   return {
     current: { status, countsAvailable: false },
     replacement: {
+      expectations: currentJourneyDocument(replacement).expectations.length,
+      setlistChapters:
+        currentJourneyDocument(replacement).setlistChapters.length,
       journeys: replacement.journeys.length,
       experienceEntries: replacement.journeys.reduce(
         (count, journey) => count + journey.experienceEntries.length,
@@ -171,7 +191,7 @@ export function createOpaqueRecoverySummary(
 }
 
 function currentMatchesExpectation(
-  current: JourneyDocumentV1 | null,
+  current: JourneyDocument | null,
   expectedRevision: JourneyStorageExpectation,
 ) {
   if (expectedRevision.state === "present") {

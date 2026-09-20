@@ -1,7 +1,8 @@
 import {
   parseJourneyDocument,
   parseJourneyDocumentValue,
-  type JourneyDocumentV1,
+  currentJourneyDocument,
+  type JourneyDocument,
 } from "../contracts/journey-document.js";
 import {
   ContractValidationError,
@@ -21,30 +22,30 @@ import {
 import type { JourneyStorageExpectation } from "../ports/journey-repository.js";
 
 export const ATLAS_BACKUP_PRODUCT_FAMILY_SITE_ID = "atlas" as const;
-export const ATLAS_BACKUP_SCHEMA_VERSION = 1 as const;
+export const ATLAS_BACKUP_SCHEMA_VERSION = 2 as const;
 /**
  * Atlas-only import ceiling. U2 may use this against File.size before File.text(),
  * but the codec enforces it again for every raw string it receives.
  */
 export const ATLAS_BACKUP_MAX_BYTES = 8 * 1024 * 1024;
 
-export interface AtlasBackupEnvelopeV1 {
+export interface AtlasBackupEnvelope {
   readonly productFamilySiteId: typeof ATLAS_BACKUP_PRODUCT_FAMILY_SITE_ID;
-  readonly schemaVersion: typeof ATLAS_BACKUP_SCHEMA_VERSION;
+  readonly schemaVersion: 1 | 2;
   readonly exportedAt: string;
-  readonly journey: JourneyDocumentV1;
+  readonly journey: JourneyDocument;
 }
 
 export interface AtlasBackupEncodeInput {
   readonly exportedAt: string;
-  readonly journey: JourneyDocumentV1;
+  readonly journey: JourneyDocument;
 }
 
 export type AtlasBackupParseResult =
   | {
       readonly status: "valid";
       readonly raw: string;
-      readonly value: AtlasBackupEnvelopeV1;
+      readonly value: AtlasBackupEnvelope;
     }
   | {
       readonly status: "future-version";
@@ -81,7 +82,7 @@ export type AtlasBackupPreflightResult =
       readonly status: "ready";
       readonly raw: string;
       readonly importByteLength: number;
-      readonly backup: AtlasBackupEnvelopeV1;
+      readonly backup: AtlasBackupEnvelope;
     }
   | {
       readonly status: "cancelled";
@@ -130,7 +131,7 @@ export interface AtlasBackupRestoreTransaction {
 
 export interface AtlasBackupDryRunInput {
   readonly import: AtlasBackupImportInput;
-  readonly current: JourneyDocumentV1 | null;
+  readonly current: JourneyDocument | null;
   readonly now: string;
   readonly transaction: AtlasBackupRestoreTransaction;
 }
@@ -141,7 +142,7 @@ export type AtlasBackupDryRunResult =
       readonly raw: string;
       readonly importByteLength: number;
       readonly replacementByteLength: number;
-      readonly backup: AtlasBackupEnvelopeV1;
+      readonly backup: AtlasBackupEnvelope;
       readonly applyPlan: JourneyRestoreApplyPlan;
     }
   | (AtlasBackupPreflightFailure & { readonly applyPlan: null })
@@ -187,7 +188,7 @@ function rawForDiagnostic(value: unknown): string | null {
 
 function requireExportedAtAtOrAfterJourney(
   exportedAt: string,
-  journey: JourneyDocumentV1,
+  journey: JourneyDocument,
 ) {
   if (exportedAt < journey.updatedAt) {
     throw new ContractValidationError(
@@ -198,7 +199,7 @@ function requireExportedAtAtOrAfterJourney(
   return exportedAt;
 }
 
-function parseAtlasBackupEnvelopeValue(value: unknown): AtlasBackupEnvelopeV1 {
+function parseAtlasBackupEnvelopeValue(value: unknown): AtlasBackupEnvelope {
   const record = expectRecord(value, "$");
   expectExactKeys(record, "$", [
     "productFamilySiteId",
@@ -214,6 +215,7 @@ function parseAtlasBackupEnvelopeValue(value: unknown): AtlasBackupEnvelopeV1 {
       [ATLAS_BACKUP_PRODUCT_FAMILY_SITE_ID],
     ),
     schemaVersion: expectLiteral(record.schemaVersion, "$.schemaVersion", [
+      1,
       ATLAS_BACKUP_SCHEMA_VERSION,
     ]),
     exportedAt: requireExportedAtAtOrAfterJourney(
@@ -580,7 +582,7 @@ export function dryRunAtlasBackupRestore(
           ? { state: "absent" }
           : { state: "present", revision: current.revision };
     const replacement = parseJourneyDocumentValue({
-      schemaVersion: preflight.backup.journey.schemaVersion,
+      ...currentJourneyDocument(preflight.backup.journey),
       revision:
         actualExpectedRevision.state === "present"
           ? actualExpectedRevision.revision + 1

@@ -268,6 +268,8 @@ import JapaneseContent, {
 } from "./JapaneseContent";
 import MotionPresence from "./MotionPresence";
 import NewSongsBanner from "./NewSongsBanner";
+import ExpressionTaskLinks from "./ExpressionTaskLinks";
+import LocalRankInsertion from "./LocalRankInsertion";
 import OnboardingEmptyState from "./OnboardingEmptyState";
 import OshimenPreferenceControl from "./OshimenPreferenceControl";
 import PickBoard from "./PickBoard";
@@ -833,6 +835,14 @@ export default function PickExperienceClient({
     useState<ExportRenderRequest | null>(null);
   const [framePageUrl, setFramePageUrl] = useState<string | null>(null);
   const [showPickAssistant, setShowPickAssistant] = useState(false);
+  const [localInsertion, setLocalInsertion] = useState<{
+    candidateId: string;
+    orderedIds: string[];
+    slotIds: string[];
+    expected: StoredPicks;
+    raw: string | null;
+    legacyRaw: string | null;
+  } | null>(null);
   const [pickAssistantSnapshot, setPickAssistantSnapshot] =
     useState<PickAssistantSnapshot>(() =>
       createEmptyPickAssistantSnapshot(PICK_ASSISTANT_CONFIG.schemaVersion),
@@ -2146,6 +2156,51 @@ export default function PickExperienceClient({
 
   const handleOpenPickAssistant = () => {
     openPickAssistant(DIALOG_RETURN_KEYS.pickAssistant);
+  };
+
+  const handleTryInsertion = (candidateId: string) => {
+    if (
+      !isStandard ||
+      isExportRealm ||
+      !assistantEligibleSongIds.has(candidateId)
+    )
+      return;
+    const slotIds = slots.map((slot) => slot.id);
+    const expected = { ...storedPicksRef.current };
+    const orderedIds = slotIds.map((id) => expected[id]);
+    if (
+      slotIds.length !== 10 ||
+      orderedIds.some((id) => !id) ||
+      new Set(orderedIds).size !== 10 ||
+      orderedIds.includes(candidateId)
+    )
+      return;
+    try {
+      const raw = localStorage.getItem(storageKeys.picksV2);
+      const legacyRaw = localStorage.getItem(storageKeys.picks);
+      const fresh = loadStoredBoard({
+        storage: localStorage,
+        versionedKey: storageKeys.picksV2,
+        legacyKey: storageKeys.picks,
+        sanitize: sanitizeBoardPicks,
+      });
+      if (
+        !isWritableStorageStatus(fresh.status) ||
+        !sameStoredPicks(expected, fresh.picks)
+      )
+        return;
+      setLocalInsertion({
+        candidateId,
+        orderedIds,
+        slotIds,
+        expected,
+        raw,
+        legacyRaw,
+      });
+      setShowPickAssistant(false);
+    } catch {
+      setBoardStatusMessage(t("boardLibrary.error.storage"));
+    }
   };
 
   const handleOnboardingOpenPickAssistant = () => {
@@ -4162,6 +4217,11 @@ export default function PickExperienceClient({
 
         {showNewSongsBanner ? (
           <NewSongsBanner
+            onTryInsertion={
+              isStandard && Object.keys(storedPicks).length === 10
+                ? handleOpenPickAssistant
+                : undefined
+            }
             count={songDiscoveryNewSongIds.length}
             onViewNewSongs={handleGlobalSearchClick}
             onMarkSeen={handleMarkSongDiscoverySongsSeen}
@@ -4227,6 +4287,11 @@ export default function PickExperienceClient({
         ) : null}
 
         <main className="app-content-shell flex flex-1 flex-col px-4 sm:px-6 md:px-8">
+          {!isExportRealm ? (
+            <div className="mb-4">
+              <ExpressionTaskLinks />
+            </div>
+          ) : null}
           {showOnboarding ? (
             <div
               ref={onboardingRegionRef}
@@ -4493,6 +4558,20 @@ export default function PickExperienceClient({
         >
           {(assistant, presenceState) => (
             <PickAssistantModal
+              insertionCandidates={
+                isStandard && Object.keys(storedPicks).length === 10
+                  ? Array.from(
+                      new Set([
+                        ...assistantShortlistIds,
+                        ...songDiscoveryNewSongIds,
+                      ]),
+                    )
+                      .filter((id) => !Object.values(storedPicks).includes(id))
+                      .map((id) => SONGS_BY_ID[id])
+                      .filter((song): song is Song => Boolean(song))
+                  : []
+              }
+              onTryInsertion={handleTryInsertion}
               shortlist={assistant.shortlist}
               session={assistant.session}
               applicationPlan={assistant.applicationPlan}
@@ -4536,6 +4615,34 @@ export default function PickExperienceClient({
             />
           )}
         </MotionPresence>
+
+        {localInsertion ? (
+          <LocalRankInsertion
+            key={localInsertion.candidateId}
+            candidateId={localInsertion.candidateId}
+            orderedIds={localInsertion.orderedIds}
+            slotIds={localInsertion.slotIds}
+            onClose={() => setLocalInsertion(null)}
+            onApply={(nextPicks) => {
+              try {
+                if (
+                  !sameStoredPicks(
+                    storedPicksRef.current,
+                    localInsertion.expected,
+                  ) ||
+                  localStorage.getItem(storageKeys.picksV2) !==
+                    localInsertion.raw ||
+                  localStorage.getItem(storageKeys.picks) !==
+                    localInsertion.legacyRaw
+                )
+                  return false;
+                return commitUserMutation("assistant", nextPicks);
+              } catch {
+                return false;
+              }
+            }}
+          />
+        ) : null}
 
         <MotionPresence
           value={

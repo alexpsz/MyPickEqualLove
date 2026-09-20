@@ -6,9 +6,17 @@ import {
   parseLegacyExportOptions,
   serializeExportOptions,
 } from "./exportOptions";
+import {
+  EXPRESSION_LIMIT,
+  parseGuideDocument,
+  parseSongBookmark,
+  type GuideDocument,
+  type SongBookmark,
+} from "./guideDocument";
 
 export const CURRENT_BOARD_SCHEMA_VERSION = 2;
-export const BOARD_LIBRARY_SCHEMA_VERSION = 1;
+// The existing key is retained. Its suffix is not the document version.
+export const BOARD_LIBRARY_SCHEMA_VERSION = 2;
 export const BOARD_NAME_MAX_LENGTH = 40;
 export const BOARD_SNAPSHOT_LIMIT_PER_SCOPE = 20;
 
@@ -17,6 +25,7 @@ const MAX_LIBRARY_ENTRIES = 200;
 export interface StorageLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
+  removeItem?(key: string): void;
 }
 
 export interface MutableStorageLike extends StorageLike {
@@ -39,7 +48,10 @@ export interface BoardSnapshot extends BoardScope {
 
 export interface BoardLibraryDocument {
   schemaVersion: typeof BOARD_LIBRARY_SCHEMA_VERSION;
+  revision: number;
   snapshots: BoardSnapshot[];
+  guides: GuideDocument[];
+  bookmarks: SongBookmark[];
 }
 
 export type StorageLoadStatus =
@@ -71,6 +83,7 @@ export type StoredOptionsMutationResult =
 export interface BoardLibraryLoadResult {
   document: BoardLibraryDocument;
   status: StorageLoadStatus;
+  raw: string | null;
 }
 
 export type BoardLibraryError =
@@ -91,7 +104,13 @@ export type StoredBoardLibraryMutationResult =
   | { ok: false; error: "storage" };
 
 export function createEmptyBoardLibrary(): BoardLibraryDocument {
-  return { schemaVersion: BOARD_LIBRARY_SCHEMA_VERSION, snapshots: [] };
+  return {
+    schemaVersion: BOARD_LIBRARY_SCHEMA_VERSION,
+    revision: 0,
+    snapshots: [],
+    guides: [],
+    bookmarks: [],
+  };
 }
 
 export function loadStoredBoard({
@@ -349,11 +368,15 @@ export function loadBoardLibrary(
   try {
     serialized = storage.getItem(storageKey);
   } catch {
-    return { document: createEmptyBoardLibrary(), status: "unavailable" };
+    return {
+      document: createEmptyBoardLibrary(),
+      status: "unavailable",
+      raw: null,
+    };
   }
 
   if (serialized === null) {
-    return { document: createEmptyBoardLibrary(), status: "empty" };
+    return { document: createEmptyBoardLibrary(), status: "empty", raw: null };
   }
   return parseBoardLibrary(serialized, expectedProjectId);
 }
@@ -362,25 +385,71 @@ export function parseBoardLibrary(
   serialized: string,
   expectedProjectId?: string,
 ): BoardLibraryLoadResult {
+  const invalid = (
+    status: StorageLoadStatus = "invalid",
+  ): BoardLibraryLoadResult => ({
+    document: createEmptyBoardLibrary(),
+    status,
+    raw: serialized,
+  });
+  if (serialized.length > 2 * 1024 * 1024) return invalid();
   let parsed: unknown;
   try {
     parsed = JSON.parse(serialized) as unknown;
   } catch {
-    return { document: createEmptyBoardLibrary(), status: "invalid" };
+    return invalid();
   }
 
   if (!isRecord(parsed)) {
-    return { document: createEmptyBoardLibrary(), status: "invalid" };
+    return invalid();
   }
-  if (parsed.schemaVersion !== BOARD_LIBRARY_SCHEMA_VERSION) {
-    return { document: createEmptyBoardLibrary(), status: "unsupported" };
+  if (
+    parsed.schemaVersion !== 1 &&
+    parsed.schemaVersion !== BOARD_LIBRARY_SCHEMA_VERSION
+  ) {
+    return invalid("unsupported");
   }
+  const legacy = parsed.schemaVersion === 1;
+  const expectedKeys = legacy
+    ? ["schemaVersion", "snapshots"]
+    : ["schemaVersion", "revision", "snapshots", "guides", "bookmarks"];
+  if (
+    Object.keys(parsed).length !== expectedKeys.length ||
+    !expectedKeys.every((key) => Object.hasOwn(parsed, key))
+  )
+    return invalid();
   if (!Array.isArray(parsed.snapshots)) {
-    return { document: createEmptyBoardLibrary(), status: "invalid" };
+    return invalid();
   }
 
   if (parsed.snapshots.length > MAX_LIBRARY_ENTRIES) {
-    return { document: createEmptyBoardLibrary(), status: "invalid" };
+    return invalid();
+  }
+
+  const guides: GuideDocument[] = [];
+  const bookmarks: SongBookmark[] = [];
+  if (!legacy) {
+    if (
+      !Number.isSafeInteger(parsed.revision) ||
+      (parsed.revision as number) < 0 ||
+      !Array.isArray(parsed.guides) ||
+      !Array.isArray(parsed.bookmarks) ||
+      parsed.guides.length > EXPRESSION_LIMIT ||
+      parsed.bookmarks.length > EXPRESSION_LIMIT
+    )
+      return invalid();
+    for (const value of parsed.guides) {
+      const guide = parseGuideDocument(value, expectedProjectId);
+      if (!guide || guides.some((item) => item.id === guide.id))
+        return invalid();
+      guides.push(guide);
+    }
+    for (const value of parsed.bookmarks) {
+      const bookmark = parseSongBookmark(value, expectedProjectId);
+      if (!bookmark || bookmarks.some((item) => item.id === bookmark.id))
+        return invalid();
+      bookmarks.push(bookmark);
+    }
   }
 
   const seenIds = new Set<string>();
@@ -395,7 +464,7 @@ export function parseBoardLibrary(
       (expectedProjectId !== undefined &&
         snapshot.projectId !== expectedProjectId)
     ) {
-      return { document: createEmptyBoardLibrary(), status: "invalid" };
+      return invalid();
     }
     const scopeKey = getBoardScopeKey(snapshot);
     const scopeNameKey = `${scopeKey}\u0000${snapshot.name.toLocaleLowerCase("en-US")}`;
@@ -404,7 +473,7 @@ export function parseBoardLibrary(
       scopeNameKeys.has(scopeNameKey) ||
       nextScopeCount > BOARD_SNAPSHOT_LIMIT_PER_SCOPE
     ) {
-      return { document: createEmptyBoardLibrary(), status: "invalid" };
+      return invalid();
     }
     seenIds.add(snapshot.id);
     scopeNameKeys.add(scopeNameKey);
@@ -413,9 +482,51 @@ export function parseBoardLibrary(
   }
 
   return {
-    document: { schemaVersion: BOARD_LIBRARY_SCHEMA_VERSION, snapshots },
+    document: {
+      schemaVersion: BOARD_LIBRARY_SCHEMA_VERSION,
+      revision: legacy ? 0 : (parsed.revision as number),
+      snapshots,
+      guides,
+      bookmarks,
+    },
     status: "loaded",
+    raw: serialized,
   };
+}
+
+type LibraryWriteResult =
+  | { ok: true; document: BoardLibraryDocument; raw: string }
+  | { ok: false; error: "storage" | "conflict" | "invalid" };
+
+/** One write path for snapshots and expressions. Reads and parsing never migrate storage. */
+function commitBoardLibrary(
+  storage: StorageLike,
+  key: string,
+  expectedRaw: string | null,
+  next: BoardLibraryDocument,
+  projectId?: string,
+): LibraryWriteResult {
+  const raw = JSON.stringify(next);
+  const validated = parseBoardLibrary(raw, projectId);
+  if (validated.status !== "loaded") return { ok: false, error: "invalid" };
+  try {
+    if (storage.getItem(key) !== expectedRaw)
+      return { ok: false, error: "conflict" };
+    storage.setItem(key, raw);
+    if (storage.getItem(key) === raw)
+      return { ok: true, document: validated.document, raw };
+  } catch {
+    // Restore only our own attempted value, never a concurrent writer's value.
+  }
+  try {
+    if (storage.getItem(key) === raw) {
+      if (expectedRaw === null) storage.removeItem?.(key);
+      else storage.setItem(key, expectedRaw);
+    }
+  } catch {
+    // The caller receives failure and must reload before another attempt.
+  }
+  return { ok: false, error: "storage" };
 }
 
 export function saveBoardLibrary(
@@ -423,12 +534,12 @@ export function saveBoardLibrary(
   storageKey: string,
   document: BoardLibraryDocument,
 ) {
-  try {
-    storage.setItem(storageKey, JSON.stringify(document));
-    return true;
-  } catch {
-    return false;
-  }
+  const latest = loadBoardLibrary(storage, storageKey);
+  if (latest.status !== "empty" && latest.status !== "loaded") return false;
+  return commitBoardLibrary(storage, storageKey, latest.raw, {
+    ...document,
+    revision: latest.document.revision + 1,
+  }).ok;
 }
 
 export function mutateStoredBoardLibrary(
@@ -444,11 +555,55 @@ export function mutateStoredBoardLibrary(
 
   const result = mutate(latest.document);
   if (!result.ok) return result;
-  if (!saveBoardLibrary(storage, storageKey, result.document)) {
+  const committed = commitBoardLibrary(
+    storage,
+    storageKey,
+    latest.raw,
+    {
+      ...result.document,
+      revision: latest.document.revision + 1,
+      guides: latest.document.guides,
+      bookmarks: latest.document.bookmarks,
+    },
+    expectedProjectId,
+  );
+  if (!committed.ok) {
     return { ok: false, error: "storage" };
   }
 
-  return result;
+  return { ...result, document: committed.document };
+}
+
+/** A stale expression editor must reload; it cannot overwrite another tab's work. */
+export function mutateStoredExpressions(
+  storage: StorageLike,
+  storageKey: string,
+  projectId: string,
+  expectedRaw: string | null,
+  mutate: (document: BoardLibraryDocument) => BoardLibraryDocument,
+): LibraryWriteResult {
+  const latest = loadBoardLibrary(storage, storageKey, projectId);
+  if (latest.status !== "empty" && latest.status !== "loaded")
+    return { ok: false, error: "storage" };
+  if (latest.raw !== expectedRaw) return { ok: false, error: "conflict" };
+  let edited: BoardLibraryDocument;
+  try {
+    edited = mutate(structuredClone(latest.document));
+  } catch {
+    return { ok: false, error: "invalid" };
+  }
+  return commitBoardLibrary(
+    storage,
+    storageKey,
+    expectedRaw,
+    {
+      ...latest.document,
+      revision: latest.document.revision + 1,
+      guides: edited.guides,
+      bookmarks: edited.bookmarks,
+    },
+    projectId,
+  );
 }
 
 export function getSnapshotsForScope(
@@ -513,6 +668,7 @@ export function addBoardSnapshot(
     ok: true,
     snapshot,
     document: {
+      ...document,
       schemaVersion: BOARD_LIBRARY_SCHEMA_VERSION,
       snapshots: [...document.snapshots, snapshot],
     },
@@ -555,6 +711,7 @@ export function renameBoardSnapshot(
     ok: true,
     snapshot,
     document: {
+      ...document,
       schemaVersion: BOARD_LIBRARY_SCHEMA_VERSION,
       snapshots: document.snapshots.map((candidate) =>
         candidate.id === target.id ? snapshot : candidate,
@@ -576,6 +733,7 @@ export function deleteBoardSnapshot(
     ok: true,
     snapshot,
     document: {
+      ...document,
       schemaVersion: BOARD_LIBRARY_SCHEMA_VERSION,
       snapshots: document.snapshots.filter(
         (candidate) => candidate.id !== snapshotId,
@@ -643,6 +801,21 @@ function parseStoredPicksValue(value: unknown): StoredPicks | null {
 
 function parseBoardSnapshot(value: unknown): BoardSnapshot | null {
   if (!isRecord(value)) return null;
+  const keys = [
+    "id",
+    "name",
+    "createdAt",
+    "updatedAt",
+    "projectId",
+    "experienceId",
+    "contextId",
+    "picks",
+  ];
+  if (
+    Object.keys(value).length !== keys.length ||
+    !keys.every((key) => Object.hasOwn(value, key))
+  )
+    return null;
   const { id, name, createdAt, updatedAt, projectId, experienceId, contextId } =
     value;
   if (
@@ -665,7 +838,13 @@ function parseBoardSnapshot(value: unknown): BoardSnapshot | null {
   }
 
   const picks = parseStoredPicksValue(value.picks);
-  if (!picks || Object.keys(picks).length === 0) return null;
+  if (
+    !picks ||
+    Object.keys(picks).length === 0 ||
+    !isRecord(value.picks) ||
+    Object.keys(value.picks).length !== Object.keys(picks).length
+  )
+    return null;
   return {
     id,
     name,

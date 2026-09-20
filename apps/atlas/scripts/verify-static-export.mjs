@@ -51,6 +51,9 @@ const PRODUCT_ROUTES = [
   "memory",
   "recap",
   "import-live",
+  "expectations",
+  "chapters",
+  "stage-archive",
 ];
 const STATIC_PRODUCT_ROUTES = [
   "",
@@ -60,6 +63,9 @@ const STATIC_PRODUCT_ROUTES = [
   "memory",
   "recap",
   "import-live",
+  "expectations",
+  "chapters",
+  "stage-archive",
 ];
 const PRODUCT_HTML_FILES = PRODUCT_ROUTES.map((route) =>
   route ? `${route}/index.html` : "index.html",
@@ -86,6 +92,9 @@ const REQUIRED_NEXT_ROUTE_ENTRIES = new Map([
   ["/memory/page", "/memory"],
   ["/recap/page", "/recap"],
   ["/import-live/page", "/import-live"],
+  ["/expectations/page", "/expectations"],
+  ["/chapters/page", "/chapters"],
+  ["/stage-archive/page", "/stage-archive"],
   ["/robots.txt/route", "/robots.txt"],
 ]);
 const OPTIONAL_NEXT_ROUTE_ENTRIES = new Map([
@@ -108,6 +117,9 @@ const REQUIRED_NEXT_APP_PATH_ENTRIES = new Map([
   ["/memory/page", "app/memory/page.js"],
   ["/recap/page", "app/recap/page.js"],
   ["/import-live/page", "app/import-live/page.js"],
+  ["/expectations/page", "app/expectations/page.js"],
+  ["/chapters/page", "app/chapters/page.js"],
+  ["/stage-archive/page", "app/stage-archive/page.js"],
   ["/robots.txt/route", "app/robots.txt/route.js"],
 ]);
 const OPTIONAL_NEXT_APP_PATH_ENTRIES = new Map([
@@ -132,6 +144,9 @@ const EXPECTED_PUBLIC_ROUTES = new Set([
   "/memory",
   "/recap",
   "/import-live",
+  "/expectations",
+  "/chapters",
+  "/stage-archive",
   "/robots.txt",
 ]);
 const EXPECTED_STATIC_MANIFEST_ROUTES = new Set([
@@ -144,6 +159,9 @@ const EXPECTED_STATIC_MANIFEST_ROUTES = new Set([
   "/memory",
   "/recap",
   "/import-live",
+  "/expectations",
+  "/chapters",
+  "/stage-archive",
   "/robots.txt",
 ]);
 const EXPECTED_DYNAMIC_ROUTE_PROFILES = new Map([
@@ -876,6 +894,9 @@ const PAGE_ROUTE_DIRECTORIES = new Set([
   "memory",
   "recap",
   "import-live",
+  "expectations",
+  "chapters",
+  "stage-archive",
 ]);
 
 const EVENT_APP_PAGE_PATTERN =
@@ -926,7 +947,7 @@ function isAllowedServerAppArtifact(remainder) {
       /^(?:layout|page)(?:\.js(?:\.nft\.json)?|_client-reference-manifest\.js)$/i.test(
         segments[0],
       ) ||
-      /^(?:index|events|journey|local-event|memory|recap|import-live|_global-error|_not-found)\.(?:html|meta|rsc)$/i.test(
+      /^(?:index|events|journey|local-event|memory|recap|import-live|expectations|chapters|stage-archive|_global-error|_not-found)\.(?:html|meta|rsc)$/i.test(
         segments[0],
       ) ||
       /^robots\.txt\.(?:body|meta)$/i.test(segments[0])
@@ -946,7 +967,7 @@ function isAllowedServerAppArtifact(remainder) {
   }
 
   const segmentRoute =
-    /^(index|events|journey|local-event|memory|recap|import-live|_global-error|_not-found)\.segments$/i.exec(
+    /^(index|events|journey|local-event|memory|recap|import-live|expectations|chapters|stage-archive|_global-error|_not-found)\.segments$/i.exec(
       first,
     );
   return (
@@ -1485,7 +1506,7 @@ function containsConcreteJourneyInstance(content) {
       match.index + windowSize,
     );
     if (
-      /\bschemaVersion\b["']?\s*:\s*1\b/i.test(window) &&
+      /\bschemaVersion\b["']?\s*:\s*[12]\b/i.test(window) &&
       /\bid\b["']?\s*:\s*["'][a-z0-9][a-z0-9_-]*["']/i.test(window) &&
       /\bsubject\b["']?\s*:\s*\{/i.test(window) &&
       /\b(?:intent|experienceEntries)\b["']?\s*:/i.test(window) &&
@@ -1493,6 +1514,20 @@ function containsConcreteJourneyInstance(content) {
     ) {
       return true;
     }
+  }
+  for (const match of normalized.matchAll(
+    /\b(?:expectations|setlistChapters)\b["']?\s*:\s*\[\s*\{/gi,
+  )) {
+    const window = normalized.slice(match.index, match.index + windowSize);
+    if (
+      /\bid\b["']?\s*:\s*["'][a-z0-9][a-z0-9_-]*["']/i.test(window) &&
+      /\b(?:capturedAt|createdAt)\b["']?\s*:\s*["'](?:19|20)\d{2}-/i.test(
+        window,
+      ) &&
+      /\bprivateText\b["']?\s*:\s*["']/i.test(window) &&
+      concreteIsoTimestampPattern().test(window)
+    )
+      return true;
   }
   for (const match of normalized.matchAll(
     /\bexperienceEntries\b["']?\s*:\s*\[\s*\{/gi,

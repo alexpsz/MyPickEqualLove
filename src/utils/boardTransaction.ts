@@ -260,8 +260,17 @@ export function applyBackupRestoreTransaction({
 
   const attempted: typeof changes = [];
   for (const entry of changes) {
-    attempted.push(entry);
     try {
+      // A different tab may have changed a later key since the initial preflight.
+      if (storage.getItem(entry.key) !== entry.currentValue) {
+        if (attempted.length === 0)
+          return { status: "conflict", key: entry.key };
+        return {
+          status: "write-failed",
+          rollbackComplete: rollbackBackupChanges(storage, attempted),
+        };
+      }
+      attempted.push(entry);
       if (entry.backupValue === null) {
         storage.removeItem(entry.key);
       } else {
@@ -281,6 +290,23 @@ export function applyBackupRestoreTransaction({
     }
   }
 
+  try {
+    if (
+      plan.entries.some(
+        (entry) => storage.getItem(entry.key) !== entry.backupValue,
+      )
+    ) {
+      return {
+        status: "write-failed",
+        rollbackComplete: rollbackBackupChanges(storage, attempted),
+      };
+    }
+  } catch {
+    return {
+      status: "write-failed",
+      rollbackComplete: rollbackBackupChanges(storage, attempted),
+    };
+  }
   return { status: "committed", changedEntries: changes.length };
 }
 
@@ -351,17 +377,29 @@ function rollbackBackupChanges(
   attempted: RestorePlanSuccess["entries"],
 ) {
   let rollbackComplete = true;
-  // Clear attempted values first so quota pressure from newly added entries
-  // cannot prevent a larger prior value from being restored.
+  // Release only values still owned by this attempt. A competing writer's
+  // value is never removed, including between the clear and restore passes.
+  const cleared: RestorePlanSuccess["entries"] = [];
   for (const entry of [...attempted].reverse()) {
     try {
+      const current = storage.getItem(entry.key);
+      if (current === entry.currentValue) continue;
+      if (current !== entry.backupValue) {
+        rollbackComplete = false;
+        continue;
+      }
       storage.removeItem(entry.key);
+      cleared.push(entry);
     } catch {
       rollbackComplete = false;
     }
   }
-  for (const entry of attempted) {
+  for (const entry of cleared) {
     try {
+      if (storage.getItem(entry.key) !== null) {
+        rollbackComplete = false;
+        continue;
+      }
       if (entry.currentValue !== null) {
         storage.setItem(entry.key, entry.currentValue);
       }

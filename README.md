@@ -18,6 +18,32 @@ Fan-made static web apps for creating shareable Top 10 song boards for =LOVE, �
 - Follow the system theme or choose light or dark mode, and install each site.
 - Export four PNG styles with optional QR codes for download or sharing.
 - Build three sister sites from one shared codebase.
+- Write a listening letter with 3–5 songs, your preferred order, a starting song,
+  and up to three notes. Create a reading link after choosing to share it.
+- Keep private bookmarks for moments in reviewed official videos, and follow
+  documented creator connections to discover another song.
+- Compare one candidate with a completed Top 10 in Pick Assistant, preview the
+  proposed order, and apply it with the existing undo controls.
+
+## Atlas
+
+The independent `apps/atlas` workspace contains a public event catalog and a
+private, browser-local Journey. Build it with `npm run build:atlas`; its static
+output is `apps/atlas/out/`.
+
+- Freeze expected songs and a private note before a show, then connect a real
+  experience from the same event to look back on it.
+- Organize collected setlists into 3–6 personal chapters per performance.
+  Source order and repeated appearances remain distinct.
+- Compare a small stage archive of documented song appearances. The sample
+  describes setlist positions and sources; it does not establish differences
+  in arrangements or performers.
+- Choose specific content for PNG export. Expectation and chapter notes are
+  private until explicitly selected, and creating a work does not record attendance.
+
+MyPick and Atlas keep their local records and backups separate. Neither requires
+an account or provides cloud synchronization. `npm run verify:q0` validates both
+apps and their independent static outputs.
 
 ## Privacy and previews
 

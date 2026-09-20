@@ -16,6 +16,9 @@ export const CORE_ROUTES = [
   "memory",
   "recap",
   "import-live",
+  "expectations",
+  "chapters",
+  "stage-archive",
 ];
 export const ICON =
   '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#182e35"/><path d="M112 392 224 120h64l112 272h-72l-22-60H206l-22 60zm114-120h60l-30-88z" fill="#b8e5da"/></svg>';

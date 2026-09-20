@@ -774,6 +774,22 @@ test("restore cancellation and every failed input produce no apply plan", () => 
   assert.equal(ready.status, "ready");
   assert.equal(ready.applyPlan.kind, "replace-journey-document");
   assert.deepEqual(ready.applyPlan.summary, {
+    expectations: {
+      before: 0,
+      after: 0,
+      added: 0,
+      updated: 0,
+      deleted: 0,
+      unchanged: 0,
+    },
+    setlistChapters: {
+      before: 0,
+      after: 0,
+      added: 0,
+      updated: 0,
+      deleted: 0,
+      unchanged: 0,
+    },
     journeys: {
       before: 1,
       after: 1,

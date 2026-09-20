@@ -12,6 +12,7 @@ import {
 
 import { usePathname } from "next/navigation";
 import { AtlasInstall } from "./atlas-install";
+import { CreativeNavigation } from "../creative/TaskEntrypoints";
 
 import type { ProductFamilyDestination } from "@/config/product-family-navigation";
 import { SHELL_LOCALES, SHELL_MESSAGES } from "@/i18n/shell/messages";
@@ -117,6 +118,9 @@ function ShellFrame({ children, familyNavigation }: AtlasShellProps) {
         </div>
       </header>
       <main className="atlas-shell__main" id="atlas-main" tabIndex={-1}>
+        <div style={{ maxWidth: 1040, margin: "0 auto", padding: "0 20px" }}>
+          <CreativeNavigation />
+        </div>
         {children}
       </main>
       <footer className="atlas-shell__footer">

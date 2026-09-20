@@ -9,7 +9,7 @@ import {
 import type {
   ExperienceMode,
   JourneyDocumentReadResult,
-  JourneyDocumentV1,
+  JourneyDocument,
 } from "../contracts/journey-document.js";
 import type { PublicEntityReference } from "../contracts/public-reference.js";
 
@@ -153,7 +153,7 @@ function resolvePublicCandidateEvent(
 }
 
 function candidatesFromDocument(
-  document: JourneyDocumentV1,
+  document: JourneyDocument,
   resolvePublicContext: MemoryPublicContextResolver | undefined,
   songGroupNames: Readonly<Record<string, string>> | undefined,
 ): readonly MemorySourceCandidate[] {

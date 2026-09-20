@@ -27,6 +27,9 @@ import OfficialMediaLinks, {
   OfficialMediaCoverLink,
 } from "./OfficialMediaLinks";
 import { SongMembersSection, SongSourcesSection } from "./SongDetailSections";
+import SongMoments from "./SongMoments";
+import CreatorNextSteps from "./CreatorNextSteps";
+import ExpressionTaskLinks from "./ExpressionTaskLinks";
 
 const SONG_CATALOG_BAR_BACKGROUND = `linear-gradient(90deg, ${PROJECT_THEME_COLOR}, var(--project-accent))`;
 
@@ -51,6 +54,9 @@ export function SongCatalogIndex({
       />
       <main className="app-content-shell flex flex-1 flex-col px-4 pb-8 pt-6 sm:px-6 sm:pb-12 sm:pt-9 md:px-8">
         <SongNavigation showCatalogLink={false} />
+        <div className="mb-5">
+          <ExpressionTaskLinks />
+        </div>
         <header className="max-w-3xl">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--project-primary)]">
             {t("songCatalog.eyebrow")}
@@ -250,6 +256,8 @@ export function SongCatalogDetail({
               <SongSourcesSection song={song} surface="page" />
 
               <OfficialMediaLinks songId={song.id} className="mt-6" />
+              <SongMoments key={song.id} songId={song.id} />
+              <CreatorNextSteps song={song} />
             </div>
           </div>
         </article>

@@ -1,7 +1,8 @@
 import {
+  currentJourneyDocument,
   parseJourneyDocument,
   type JourneyDocumentReadResult,
-  type JourneyDocumentV1,
+  type JourneyDocument,
 } from "../contracts/journey-document.js";
 import {
   ATLAS_BACKUP_MAX_BYTES,
@@ -189,9 +190,16 @@ function isRestoreEntitySummary(value: unknown): value is RestoreEntitySummary {
 function isRestoreSummary(value: unknown): value is RestoreSummary {
   return (
     isRecord(value) &&
-    hasExactKeys(value, ["journeys", "experienceEntries"]) &&
+    hasExactKeys(value, [
+      "journeys",
+      "experienceEntries",
+      "expectations",
+      "setlistChapters",
+    ]) &&
     isRestoreEntitySummary(value.journeys) &&
-    isRestoreEntitySummary(value.experienceEntries)
+    isRestoreEntitySummary(value.experienceEntries) &&
+    isRestoreEntitySummary(value.expectations) &&
+    isRestoreEntitySummary(value.setlistChapters)
   );
 }
 
@@ -204,7 +212,12 @@ function isOpaqueRecoverySummary(
     !isRecord(value.current) ||
     !isRecord(value.replacement) ||
     !hasExactKeys(value.current, ["status", "countsAvailable"]) ||
-    !hasExactKeys(value.replacement, ["journeys", "experienceEntries"])
+    !hasExactKeys(value.replacement, [
+      "journeys",
+      "experienceEntries",
+      "expectations",
+      "setlistChapters",
+    ])
   ) {
     return false;
   }
@@ -213,7 +226,12 @@ function isOpaqueRecoverySummary(
       value.current.status as string,
     ) &&
     value.current.countsAvailable === false &&
-    [value.replacement.journeys, value.replacement.experienceEntries].every(
+    [
+      value.replacement.journeys,
+      value.replacement.experienceEntries,
+      value.replacement.expectations,
+      value.replacement.setlistChapters,
+    ].every(
       (count) =>
         typeof count === "number" && Number.isInteger(count) && count >= 0,
     )
@@ -386,11 +404,11 @@ function snapshotJourneyStorageExpectation(
   }
 }
 
-function canonicalDocumentJson(value: JourneyDocumentV1) {
-  return JSON.stringify(value);
+function canonicalDocumentJson(value: JourneyDocument) {
+  return JSON.stringify(currentJourneyDocument(value));
 }
 
-function prepareDocument(value: JourneyDocumentV1) {
+function prepareDocument(value: JourneyDocument) {
   let raw: string;
   try {
     raw = JSON.stringify(value);
@@ -403,7 +421,8 @@ function prepareDocument(value: JourneyDocumentV1) {
       `Validated Journey input failed strict parsing: ${parsed.status}`,
     );
   }
-  return { raw, value: parsed.value };
+  const current = currentJourneyDocument(parsed.value);
+  return { raw: JSON.stringify(current), value: current };
 }
 
 type RuntimeReplaceValidationFailureReason =
@@ -419,7 +438,7 @@ type RuntimeReplaceValidationResult =
   | {
       readonly ok: true;
       readonly expectedRevision: JourneyStorageExpectation;
-      readonly replacement: JourneyDocumentV1;
+      readonly replacement: JourneyDocument;
       readonly measurement: Extract<
         CanonicalReplacementMeasurement,
         { readonly fits: true }
@@ -459,12 +478,12 @@ function validateRuntimeReplaceInput(
     ? validateRecoverJourneyInput({
         expectedRaw:
           value.expectedRaw as JourneyRecoveryApplyPlan["expectation"],
-        replacement: value.replacement as unknown as JourneyDocumentV1,
+        replacement: value.replacement as unknown as JourneyDocument,
       })
     : validateReplaceJourneyInput({
         expectedRevision:
           value.expectedRevision as JourneyReplaceApplyPlan["expectedRevision"],
-        replacement: value.replacement as unknown as JourneyDocumentV1,
+        replacement: value.replacement as unknown as JourneyDocument,
       });
   if (!revision.ok) {
     return {
@@ -478,9 +497,7 @@ function validateRuntimeReplaceInput(
 
   let prepared: ReturnType<typeof prepareDocument>;
   try {
-    prepared = prepareDocument(
-      value.replacement as unknown as JourneyDocumentV1,
-    );
+    prepared = prepareDocument(value.replacement as unknown as JourneyDocument);
   } catch (error) {
     const message = describeError(error);
     const measurementFailed = message.startsWith(
@@ -528,12 +545,14 @@ function copyRestoreSummary(
     : {
         journeys: { ...summary.journeys },
         experienceEntries: { ...summary.experienceEntries },
+        expectations: { ...summary.expectations },
+        setlistChapters: { ...summary.setlistChapters },
       };
 }
 
 function opaqueRecoverySummaryMatches(
   plan: JourneyRestoreApplyPlan,
-  replacement: JourneyDocumentV1,
+  replacement: JourneyDocument,
 ) {
   if (plan.kind !== "recover-journey-document-from-raw") return true;
   const canonical = createOpaqueRecoverySummary(
@@ -545,7 +564,7 @@ function opaqueRecoverySummaryMatches(
 
 function readbackMatches(
   readback: JourneyDocumentReadResult,
-  expected: JourneyDocumentV1,
+  expected: JourneyDocument,
 ): readback is Extract<
   JourneyDocumentReadResult,
   { readonly status: "valid" }
@@ -812,7 +831,7 @@ export class LocalStorageJourneyRepository implements JourneyRepository {
 
   async #writeDocument(
     expectedRevision: JourneyStorageExpectation,
-    document: JourneyDocumentV1,
+    document: JourneyDocument,
     options: {
       readonly enforceAuthoritativeReplacementLimit?: boolean;
       readonly expectedRestoreSummary?: RestoreSummary | OpaqueRecoverySummary;

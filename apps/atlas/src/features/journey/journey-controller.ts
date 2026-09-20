@@ -1,9 +1,10 @@
 import { EXPERIENCE_SONG_LIMIT } from "../../contracts/experience-limits";
 import {
   parseJourneyDocumentValue,
+  currentJourneyDocument,
   type ExperienceMode,
   type JourneyDocumentReadResult,
-  type JourneyDocumentV1,
+  type JourneyDocument,
   type JourneyIntent,
   type JourneyRecord,
 } from "../../contracts/journey-document";
@@ -42,12 +43,12 @@ export interface PublicJourneyDraft {
 export type RecordPublicJourneyResult =
   | {
       readonly status: "created";
-      readonly document: JourneyDocumentV1;
+      readonly document: JourneyDocument;
       readonly journeyId: string;
     }
   | {
       readonly status: "existing" | "stale-reference";
-      readonly document: JourneyDocumentV1;
+      readonly document: JourneyDocument;
       readonly journeyId: string;
     };
 
@@ -207,20 +208,24 @@ function normalizeSongReferences(
 }
 
 function nextDocument(
-  current: JourneyDocumentV1 | null,
+  current: JourneyDocument | null,
   journeys: readonly JourneyRecord[],
   now: string,
 ) {
   return parseJourneyDocumentValue({
-    schemaVersion: 1,
+    schemaVersion: 2,
     revision: current === null ? 0 : current.revision + 1,
     updatedAt: now,
     journeys,
+    expectations: current ? currentJourneyDocument(current).expectations : [],
+    setlistChapters: current
+      ? currentJourneyDocument(current).setlistChapters
+      : [],
   });
 }
 
 function replaceJourney(
-  current: JourneyDocumentV1,
+  current: JourneyDocument,
   journeyId: string,
   update: (journey: JourneyRecord) => JourneyRecord,
   now: string,
@@ -241,7 +246,7 @@ function replaceJourney(
 }
 
 export function expectedJourneyRevision(
-  current: JourneyDocumentV1 | null,
+  current: JourneyDocument | null,
 ): JourneyRevisionExpectation {
   return current === null
     ? { state: "absent" }
@@ -266,7 +271,7 @@ export function expectedJourneyStorage(
 }
 
 export function createLocalCustomJourney(
-  current: JourneyDocumentV1 | null,
+  current: JourneyDocument | null,
   draft: LocalCustomJourneyDraft,
 ) {
   const journey: JourneyRecord = {
@@ -293,7 +298,7 @@ export function createLocalCustomJourney(
 }
 
 export function recordPublicJourney(
-  current: JourneyDocumentV1 | null,
+  current: JourneyDocument | null,
   draft: PublicJourneyDraft,
 ): RecordPublicJourneyResult {
   const reference = parsePublicReferenceValue(draft.reference, "$.reference", [
@@ -337,7 +342,7 @@ export function recordPublicJourney(
 }
 
 export function updateLocalCustomSubject(
-  current: JourneyDocumentV1,
+  current: JourneyDocument,
   journeyId: string,
   draft: LocalCustomSubjectDraft,
 ) {
@@ -366,7 +371,7 @@ export function updateLocalCustomSubject(
 }
 
 export function updateJourneyIntent(
-  current: JourneyDocumentV1,
+  current: JourneyDocument,
   journeyId: string,
   intent: JourneyIntent,
   now: string,
@@ -380,7 +385,7 @@ export function updateJourneyIntent(
 }
 
 export function addJourneyExperienceEntry(
-  current: JourneyDocumentV1,
+  current: JourneyDocument,
   journeyId: string,
   draft: ExperienceEntryDraft,
 ) {
@@ -409,7 +414,7 @@ export function addJourneyExperienceEntry(
 }
 
 export function updateJourneyExperienceEntry(
-  current: JourneyDocumentV1,
+  current: JourneyDocument,
   journeyId: string,
   entryId: string,
   draft: ExperienceEntryUpdate,
@@ -450,7 +455,7 @@ export function updateJourneyExperienceEntry(
 }
 
 export function deleteJourneyExperienceEntry(
-  current: JourneyDocumentV1,
+  current: JourneyDocument,
   journeyId: string,
   entryId: string,
   now: string,
@@ -475,7 +480,7 @@ export function deleteJourneyExperienceEntry(
 }
 
 export function deleteJourneyRecord(
-  current: JourneyDocumentV1,
+  current: JourneyDocument,
   journeyId: string,
   now: string,
 ) {

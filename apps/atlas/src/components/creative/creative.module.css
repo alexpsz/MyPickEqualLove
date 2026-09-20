@@ -1,0 +1,138 @@
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+  color: var(--atlas-text, inherit);
+}
+.page h1 {
+  font-size: clamp(1.7rem, 4vw, 2.6rem);
+  line-height: 1.15;
+  margin: 12px 0;
+}
+.page h2 {
+  font-size: 1.25rem;
+  margin: 12px 0;
+}
+.page p {
+  line-height: 1.65;
+}
+.panel {
+  border: 1px solid var(--atlas-border, #8885);
+  border-radius: 16px;
+  padding: 20px;
+  margin: 20px 0;
+  background: var(--atlas-surface, transparent);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.panel summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 650;
+  cursor: pointer;
+}
+.field {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+  font-weight: 600;
+}
+.field input,
+.field textarea {
+  min-height: 44px;
+  border: 1px solid var(--atlas-border, #8886);
+  border-radius: 10px;
+  color: inherit;
+  background: transparent;
+  padding: 10px 12px;
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+.field textarea {
+  min-height: 110px;
+  resize: vertical;
+  font-weight: 400;
+}
+.choice {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 9px 6px;
+  line-height: 1.5;
+  font-weight: 400;
+  cursor: pointer;
+}
+.choice input {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  accent-color: var(--atlas-accent, #a95779);
+}
+.choice small {
+  display: block;
+  opacity: 0.76;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--atlas-border, #8886);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.button:focus-visible,
+.choice:focus-within,
+.panel summary:focus-visible {
+  outline: 3px solid #bd7897;
+  outline-offset: 3px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+}
+.pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.preview {
+  display: block;
+  max-width: 100%;
+  max-height: 850px;
+  height: auto;
+  margin: 20px auto;
+  border-radius: 12px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 16px;
+}
+.order {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #8883;
+}
+.muted {
+  opacity: 0.73;
+  font-size: 0.9rem;
+}

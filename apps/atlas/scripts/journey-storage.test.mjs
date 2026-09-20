@@ -331,7 +331,7 @@ test("present revision 0 advances normally to revision 1", async () => {
   );
 
   assert.equal(result.status, "committed");
-  assert.deepEqual(result.readback.value, next);
+  assert.deepEqual(result.readback.value, journey.currentJourneyDocument(next));
   assert.equal(storage.setCalls.length, 1);
 });
 
@@ -617,7 +617,10 @@ test("replace uses the same strict CAS and readback transaction", async () => {
   );
 
   assert.equal(result.status, "committed");
-  assert.deepEqual(result.readback.value, replacement);
+  assert.deepEqual(
+    result.readback.value,
+    journey.currentJourneyDocument(replacement),
+  );
 });
 
 test("delete-all reports deleted only after an absent readback", async () => {
@@ -703,7 +706,10 @@ test("P2 replace apply plan is executed through the repository transaction", asy
   const repository = new LocalStorageJourneyRepository(storage);
   const result = await repository.applyReplacePlan(plan.applyPlan);
   assert.equal(result.status, "committed");
-  assert.deepEqual(result.readback.value, replacement);
+  assert.deepEqual(
+    result.readback.value,
+    journey.currentJourneyDocument(replacement),
+  );
 });
 
 test("opaque recovery applies only against the exact classified raw value", async () => {
@@ -718,13 +724,21 @@ test("opaque recovery applies only against the exact classified raw value", asyn
     const plan = readyRecoveryPlan(raw, status, replacement);
     assert.deepEqual(plan.summary, {
       current: { status, countsAvailable: false },
-      replacement: { journeys: 1, experienceEntries: 0 },
+      replacement: {
+        journeys: 1,
+        experienceEntries: 0,
+        expectations: 0,
+        setlistChapters: 0,
+      },
     });
     const storage = new TestStorage(raw);
     const repository = new LocalStorageJourneyRepository(storage);
     const result = await repository.applyReplacePlan(plan);
     assert.equal(result.status, "committed", status);
-    assert.deepEqual(result.readback.value, replacement);
+    assert.deepEqual(
+      result.readback.value,
+      journey.currentJourneyDocument(replacement),
+    );
     assert.equal(result.readback.value.revision, 0);
     assert.equal(storage.setCalls.length, 1);
   }
@@ -929,6 +943,22 @@ test("invalid replace apply plan is rejected before storage access", async () =>
     expectedRevision: { state: "present", revision: 0 },
     replacement: validDocument(3),
     summary: {
+      expectations: {
+        before: 0,
+        after: 0,
+        added: 0,
+        updated: 0,
+        deleted: 0,
+        unchanged: 0,
+      },
+      setlistChapters: {
+        before: 0,
+        after: 0,
+        added: 0,
+        updated: 0,
+        deleted: 0,
+        unchanged: 0,
+      },
       journeys: {
         before: 1,
         after: 1,
@@ -958,7 +988,7 @@ test("replacement eligibility reports exact normal, CJK, and astral lengths with
   for (const title of ["ASCII replacement", "東京界界界", "推し😀🚀✨"]) {
     const current = validDocument(0);
     const replacement = validDocument(1, title);
-    const raw = JSON.stringify(replacement);
+    const raw = JSON.stringify(journey.currentJourneyDocument(replacement));
     const storage = new TestStorage(JSON.stringify(current));
     let providerCalls = 0;
     const repository = new LocalStorageJourneyRepository(() => {

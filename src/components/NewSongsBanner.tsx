@@ -1,19 +1,22 @@
 "use client";
 
 import { useLocale } from "../i18n/LocaleProvider";
+import { expressionText } from "../i18n/expression";
 
 interface NewSongsBannerProps {
   count: number;
   onViewNewSongs: () => void;
   onMarkSeen: () => void;
+  onTryInsertion?: () => void;
 }
 
 export default function NewSongsBanner({
   count,
   onViewNewSongs,
   onMarkSeen,
+  onTryInsertion,
 }: NewSongsBannerProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
 
   return (
     <div
@@ -42,6 +45,15 @@ export default function NewSongsBanner({
           </p>
         </div>
         <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+          {onTryInsertion ? (
+            <button
+              type="button"
+              className="official-button min-h-11"
+              onClick={onTryInsertion}
+            >
+              {expressionText(locale, "insertion")}
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={onViewNewSongs}

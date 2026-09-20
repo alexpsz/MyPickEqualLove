@@ -16,6 +16,8 @@ import {
   importStoredBoard,
   loadStoredBoard,
   loadStoredOptions,
+  loadBoardLibrary,
+  mutateStoredExpressions,
   mutateStoredBoardLibrary,
   mutateStoredOptions,
   normalizeBoardName,
@@ -1097,7 +1099,7 @@ test("snapshot validation covers empty, long, duplicate id, capacity, rename, an
 test("library parser rejects corrupt, unsupported, duplicate, and over-capacity documents", () => {
   assert.equal(parseBoardLibrary("{").status, "invalid");
   assert.equal(
-    parseBoardLibrary(JSON.stringify({ schemaVersion: 2, snapshots: [] }))
+    parseBoardLibrary(JSON.stringify({ schemaVersion: 3, snapshots: [] }))
       .status,
     "unsupported",
   );
@@ -1146,6 +1148,195 @@ test("library parser rejects corrupt, unsupported, duplicate, and over-capacity 
     ).status,
     "invalid",
   );
+});
+
+test("v1 library reads are passive and expression edits preserve every legacy board", () => {
+  const storage = new MemoryStorage();
+  const added = addBoardSnapshot(createEmptyBoardLibrary(), {
+    id: "saved",
+    name: "Saved",
+    now: "2026-09-09T00:00:00.000Z",
+    scope: standardScope,
+    picks: { "slot-1": "song-1" },
+  });
+  assert.ok(added.ok);
+  if (!added.ok) return;
+  const original = JSON.stringify({
+    schemaVersion: 1,
+    snapshots: added.document.snapshots,
+  });
+  storage.values.set("library", original);
+  const loaded = loadBoardLibrary(storage, "library", "equal-love");
+  assert.equal(loaded.raw, original);
+  assert.equal(loaded.document.schemaVersion, 2);
+  assert.deepEqual(loaded.document.guides, []);
+  assert.equal(storage.writes.length, 0);
+  const saved = mutateStoredExpressions(
+    storage,
+    "library",
+    "equal-love",
+    loaded.raw,
+    (document) => ({
+      ...document,
+      bookmarks: [
+        {
+          id: "moment",
+          projectId: "equal-love",
+          songId: "song-1",
+          videoId: "abcdefghijk",
+          seconds: 90,
+          privateNote: "Private memory",
+          createdAt: "2026-09-09T00:00:00.000Z",
+          updatedAt: "2026-09-09T00:00:00.000Z",
+        },
+      ],
+    }),
+  );
+  assert.ok(saved.ok);
+  if (!saved.ok) return;
+  assert.equal(saved.document.revision, 1);
+  assert.deepEqual(saved.document.snapshots, added.document.snapshots);
+  const renamed = mutateStoredBoardLibrary(
+    storage,
+    "library",
+    "equal-love",
+    (document) =>
+      renameBoardSnapshot(document, {
+        snapshotId: "saved",
+        name: "Renamed",
+        now: "2026-09-09T01:00:00.000Z",
+      }),
+  );
+  assert.ok(renamed.ok);
+  if (!renamed.ok) return;
+  assert.equal(renamed.document.bookmarks[0].privateNote, "Private memory");
+  assert.equal(renamed.document.revision, 2);
+  assert.deepEqual(
+    mutateStoredExpressions(
+      storage,
+      "library",
+      "equal-love",
+      saved.raw,
+      (document) => document,
+    ),
+    { ok: false, error: "conflict" },
+  );
+  const removed = mutateStoredBoardLibrary(
+    storage,
+    "library",
+    "equal-love",
+    (document) => deleteBoardSnapshot(document, "saved"),
+  );
+  assert.ok(removed.ok);
+  if (removed.ok) assert.equal(removed.document.bookmarks.length, 1);
+});
+
+test("expression storage rejects unknown fields and never rolls back over a competing writer", () => {
+  const storage = new MemoryStorage();
+  const initial = JSON.stringify(createEmptyBoardLibrary());
+  storage.values.set("library", initial);
+  const invalid = mutateStoredExpressions(
+    storage,
+    "library",
+    "equal-love",
+    initial,
+    (document) => ({
+      ...document,
+      bookmarks: [{ id: "bad" } as never],
+    }),
+  );
+  assert.equal(invalid.ok, false);
+  assert.equal(storage.getItem("library"), initial);
+  const competing = JSON.stringify({
+    ...createEmptyBoardLibrary(),
+    revision: 20,
+  });
+  const racing = {
+    getItem: (key: string) => storage.getItem(key),
+    setItem: (key: string, value: string) => {
+      storage.setItem(key, value);
+      storage.values.set(key, competing);
+    },
+    removeItem: (key: string) => storage.removeItem(key),
+  };
+  assert.equal(
+    mutateStoredExpressions(
+      racing,
+      "library",
+      "equal-love",
+      initial,
+      (document) => document,
+    ).ok,
+    false,
+  );
+  assert.equal(storage.getItem("library"), competing);
+});
+
+test("expression editing preserves unrecognized legacy snapshot raw without rewriting", () => {
+  const added = addBoardSnapshot(createEmptyBoardLibrary(), {
+    id: "saved",
+    name: "Saved",
+    now: "2026-09-09T00:00:00.000Z",
+    scope: standardScope,
+    picks: { "slot-1": "song-1" },
+  });
+  if (!added.ok) throw new Error("snapshot setup failed");
+  for (const snapshot of [
+    { ...added.snapshot, futurePrivateField: { text: "preserve original" } },
+    { ...added.snapshot, picks: { ...added.snapshot.picks, invalid: 123 } },
+  ]) {
+    const raw = JSON.stringify({ schemaVersion: 1, snapshots: [snapshot] });
+    const storage = new MemoryStorage();
+    storage.values.set("library", raw);
+    assert.equal(
+      loadBoardLibrary(storage, "library", "equal-love").status,
+      "invalid",
+    );
+    assert.equal(
+      mutateStoredExpressions(
+        storage,
+        "library",
+        "equal-love",
+        raw,
+        (document) => document,
+      ).ok,
+      false,
+    );
+    assert.equal(storage.getItem("library"), raw);
+    assert.equal(storage.writes.length, 0);
+  }
+});
+
+test("a failed verification restores only the attempted expression value", () => {
+  const storage = new MemoryStorage();
+  const initial = JSON.stringify({ schemaVersion: 1, snapshots: [] });
+  storage.values.set("library", initial);
+  let failRead = false;
+  const failing = {
+    getItem(key: string) {
+      if (failRead) {
+        failRead = false;
+        throw new Error("transient read failure");
+      }
+      return storage.getItem(key);
+    },
+    setItem(key: string, value: string) {
+      storage.setItem(key, value);
+      if (value !== initial) failRead = true;
+    },
+    removeItem: (key: string) => storage.removeItem(key),
+  };
+  assert.equal(
+    mutateStoredExpressions(
+      failing,
+      "library",
+      "equal-love",
+      initial,
+      (document) => document,
+    ).ok,
+    false,
+  );
+  assert.equal(storage.getItem("library"), initial);
 });
 
 test("stored library mutations re-read current storage before writing", () => {
