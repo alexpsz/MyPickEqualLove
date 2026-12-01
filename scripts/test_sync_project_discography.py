@@ -1283,6 +1283,35 @@ class DiscographyMergeTests(unittest.TestCase):
         )
         redirect.close.assert_called_once()
 
+    def test_ototoy_allowlist_requires_exact_https_hosts(self) -> None:
+        SYNC.validate_commercial_release_source("https://ototoy.jp/_/default/p/1928071")
+        self.assertTrue(SYNC.is_trusted_cover_url(
+            self.config, "https://imgs.ototoy.jp/imgs/jacket/1928/cover.jpg",
+        ))
+        for url in (
+            "http://ototoy.jp/_/default/p/1928071",
+            "https://ototoy.jp.attacker.example/release",
+            "https://user@ototoy.jp/release",
+            "https://ototoy.jp:443/release",
+        ):
+            with self.subTest(url=url), self.assertRaisesRegex(RuntimeError, "untrusted"):
+                SYNC.validate_commercial_release_source(url)
+        for url in (
+            "http://imgs.ototoy.jp/cover.jpg",
+            "https://imgs.ototoy.jp.attacker.example/cover.jpg",
+            "https://other.ototoy.jp/cover.jpg",
+            "https://user@imgs.ototoy.jp/cover.jpg",
+            "https://imgs.ototoy.jp:443/cover.jpg",
+        ):
+            with self.subTest(url=url):
+                self.assertFalse(SYNC.is_trusted_cover_url(self.config, url))
+        redirect = Mock(status_code=302, headers={"Location": "https://other.ototoy.jp/cover.jpg"})
+        with patch.object(SYNC.SESSION, "get", return_value=redirect) as request:
+            with self.assertRaisesRegex(RuntimeError, "untrusted cover URL"):
+                SYNC.get_trusted_cover_response(self.config, "https://imgs.ototoy.jp/cover.jpg")
+        request.assert_called_once()
+        redirect.close.assert_called_once()
+
     def test_materialized_release_uses_its_validated_local_cover_path(self) -> None:
         config = SYNC.build_equal_love_config()
         bundle = config.release_campaign_transitions["恋、はじめました。"]["advanceRelease"]

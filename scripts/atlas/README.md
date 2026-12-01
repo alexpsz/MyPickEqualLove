@@ -25,6 +25,61 @@ node scripts/atlas/generate-public-event-projection.mjs
 node scripts/atlas/check-public-event-projection.mjs
 ```
 
+## Official Live discovery
+
+The discovery crawler uses Node 22 built-ins on Windows and Linux. It needs no
+PowerShell, Python, npm installation, credentials, or browser session:
+
+```text
+node scripts/atlas/official-live-crawler.mjs schedule --site equal-love --from-year 2026 --to-year 2026 --month 10
+node scripts/atlas/official-live-crawler.mjs news --site equal-love
+node scripts/atlas/official-live-crawler.mjs details --site equal-love
+node --test scripts/atlas/official-live-crawler.test.mjs
+```
+
+Omitting `--site` selects all three groups. Schedule defaults to each group's
+first year through the current UTC year and all twelve months; specify a bounded
+date range for a smoke check. NEWS follows links until a recognized terminal
+page. `--max-pages` (default 300) is a safety limit: reaching it with another page
+remaining is an incomplete run with a nonzero exit, not a complete partial list.
+An empty initial page, changed list structure, or repeated page also fails.
+NEWS terminal reasons distinguish a last populated page, an explicit empty state,
+and an empty known list reached after populated pages.
+
+Output defaults to ignored `memory/live-census`. `--output-dir` can select a
+subdirectory there or an explicit temporary directory outside this repository.
+Other repository destinations and symlink/junction paths are refused. Details
+read `--input-dir` (default `memory/live-census`) and default their output there.
+Keep bounded smoke output separate from the full census. The existing
+`<site>-schedule.json`, `<site>-news.json`, and `details/<URL-key>.json` shapes
+remain compatible with the review tools; collection files are always arrays.
+The JSON files remain internal discovery evidence and never update source
+catalogs, approval receipts, or the trusted runtime projection.
+
+Each run writes `official-live-crawler-<mode>.manifest.json` with its exact scope,
+request status, completion/termination reason, published files and failures.
+Network or parsing failure prevents all fetched data from that run replacing
+previous collections. Files are individually written through an atomic rename;
+the manifest records any filesystem publication error. One output directory
+permits only one writer. A leftover lock after a killed process requires checking
+that no crawler is running before removing that lock.
+
+Detail records retain `sourceUrl` and `text` and add `fetchedAt` and
+`contentSha256`. A matching hash and timestamp within `--max-age-hours` (default 168) permit reuse; legacy, future-dated, modified, or expired records are fetched
+again. `--refresh` forces a request, and `--max-age-hours 0` disables reuse. A
+refresh failure is reported even when old text remains available. Use
+`--schedule-only` or `--pending-linked-news` for the corresponding legacy inputs;
+`--url https://equal-love.jp/news/detail/123` selects a single official detail URL
+for a bounded check. Input URLs and redirects must preserve the official source.
+
+Requests have a 30-second timeout and at most three attempts by default, adjusted
+with `--timeout-ms` and `--attempts`. Only transient network errors, HTTP 429 and
+selected 5xx responses retry; HTTP 403 fails immediately. No alternative user
+agents, proxies or challenge bypass are used. A successful local request does not
+establish cloud-host network access or completeness beyond the manifest's scope.
+The three existing `.ps1` commands remain thin wrappers, preserve their original
+parameters and propagate the Node process's exit status.
+
 `generate` writes the final artifact atomically only after the receipt, pinned
 source bytes, pinned C0 contract bytes, strict source shape, counts, dates,
 timezone/lifecycle metadata, and song references all pass in memory. The

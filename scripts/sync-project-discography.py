@@ -109,12 +109,14 @@ TRUSTED_COVER_HOSTS = {
     "img.youtube.com",
     "m.media-amazon.com",
     "is1-ssl.mzstatic.com",
+    "imgs.ototoy.jp",
 }
 TRUSTED_COMMERCIAL_RELEASE_HOSTS = {
     "equal-love.jp",
     "music.apple.com",
     "nearly-equal-joy.jp",
     "not-equal-me.jp",
+    "ototoy.jp",
 }
 MAX_UTANET_FALLBACK_TITLES = 10
 RELEASE_PROVENANCE_OVERRIDE_FIELDS = {
@@ -1114,7 +1116,7 @@ def should_prefer_release(candidate: dict, current: dict | None) -> bool:
 
 
 def validate_commercial_release_source(source_url: str) -> None:
-    """Accept only the three label sites and the curated digital distributor."""
+    """Accept only the three label sites and curated digital distributors."""
     parsed = urlparse(source_url)
     if (
         parsed.scheme != "https"

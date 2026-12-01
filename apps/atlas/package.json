@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit --incremental false",
     "test:round2": "node --test scripts/round2-journey.test.mjs scripts/stage-archive.test.mjs",
     "test": "node --test scripts/foundation.test.mjs scripts/contracts.test.mjs scripts/journey-storage.test.mjs scripts/backup-codec.test.mjs scripts/shell.test.mjs scripts/journey-ui.test.mjs scripts/events-ui.test.mjs scripts/event-status.test.mjs scripts/memory-share.test.mjs scripts/verify-static-export.test.mjs scripts/live-import.test.mjs scripts/pwa.test.mjs && npm run test:round2",
-    "test:projection": "node --test ../../scripts/atlas/public-event-projection.test.mjs ../../scripts/atlas/historical-events.test.mjs",
+    "test:projection": "node --test ../../scripts/atlas/public-event-projection.test.mjs ../../scripts/atlas/historical-events.test.mjs ../../scripts/atlas/extract-schedule-candidates.test.mjs ../../scripts/atlas/official-live-crawler.test.mjs",
     "build": "next build --webpack && node ../../scripts/normalize-static-segments.mjs out && node scripts/generate-pwa.mjs",
     "verify:static-export": "node scripts/verify-static-export.mjs",
     "verify:publication-state": "node ../../scripts/atlas/verify-current-public-event-go.mjs",

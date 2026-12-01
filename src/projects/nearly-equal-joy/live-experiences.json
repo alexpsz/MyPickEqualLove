@@ -23,8 +23,8 @@
       "sourceNote": "Official event pages verify the event name, date, venue, and day/night performances. Sony Music Labels published the ordered setlist separately; performance provenance binds each context to that source."
     },
     "publicAtlasEvidence": {
-      "asOf": "2026-08-14",
-      "lastVerifiedAt": "2026-08-14",
+      "asOf": "2026-12-01",
+      "lastVerifiedAt": "2026-12-01",
       "timezone": "Asia/Tokyo",
       "lifecycle": "completed",
       "refreshPolicy": {

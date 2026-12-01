@@ -3,13 +3,13 @@
   "siteId": "equal-love",
   "scope": "atlas-public-seed-v1",
   "sourcePath": "src/projects/equal-love/live-experiences.json",
-  "sourceSha256": "141c7ec0a53ff7f770b4f97ab977080c545e483502a3f10bfb739a7c8e462ccf",
+  "sourceSha256": "2f4f609fd7bf06d02d1ea643fe8ac86e383a4d7a99ec001ecff32359cd1335ea",
   "songsPath": "src/projects/equal-love/songs.json",
   "referencedSongProjectionSha256": "bc1d79be6a3f74afab6ab1766f3d5ebf0b015227201c72317e7b5911f08e2a06",
   "atlasPublicSeedApproval": "approved",
   "approvalAuthorityId": "authority:atlas-public-seed-review",
   "approverId": "principal:atlas-product-owner",
-  "approvedAt": "2026-08-31T16:13:42.873Z",
+  "approvedAt": "2026-12-01T10:49:50.000Z",
   "maintenanceOwnerId": "principal:mypick-data-maintainer",
   "withdrawalState": "active"
 }

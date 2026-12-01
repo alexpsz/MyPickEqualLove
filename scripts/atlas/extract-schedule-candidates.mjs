@@ -122,8 +122,9 @@ for (const site of sites) {
       if (next >= 0)
         segment = lines.slice(dateLine, dateLine + next + 1).join("\n");
     }
+    // A venue label needs a boundary: prose such as "会場での..." is not a field.
     const venuePattern =
-      /(?:^|\n)[【\[■●\s]*(?:公演)?会\s*場(?:場所|名)?\s*[】\]：:]?[ \t]*\n?([^\n]+)/;
+      /(?:^|\n)[【\[■● \t]*(?:公演)?会[ \t]*場(?:場所|名)?(?:[ \t]*[】\]：:][ \t]*\n?[ \t]*|[ \t]*\n\s*|[ \t]+)([^\n]+)/;
     let venue =
       segment.match(venuePattern)?.[1] ?? text.match(venuePattern)?.[1];
     if (!venue && dateLine >= 0)
@@ -143,13 +144,20 @@ for (const site of sites) {
       )
         venue = afterDate;
     }
+    const nextDateLine =
+      dateLine >= 0
+        ? segment
+            .split("\n")
+            .slice(1)
+            .find((line) => line.trim())
+        : undefined;
     if (
       !venue &&
-      dateLine >= 0 &&
-      !/\d+月\d+日/.test(lines[dateLine + 1] ?? "") &&
-      /モール|ステージ|ホール|アリーナ|Zepp/.test(lines[dateLine + 1] ?? "")
+      nextDateLine &&
+      !/\d+月\d+日/.test(nextDateLine) &&
+      /モール|ステージ|ホール|アリーナ|Zepp|\bHALL\b/i.test(nextDateLine)
     )
-      venue = lines[dateLine + 1];
+      venue = nextDateLine;
     if (!venue) venue = title.match(/.+[@＠]([^\n]+)/)?.[1];
     if (venue)
       venue = venue
@@ -161,7 +169,9 @@ for (const site of sites) {
       !venue ||
       venue.length < 3 ||
       venue.length > 150 ||
-      /こちら|コチラ|詳細|調整|各会場|●|■|<DAY|^\d+\/\d+|^会\s*場/.test(venue)
+      /こちら|コチラ|詳細|調整|各会場|●|■|<DAY|^\d+\/\d+|^会\s*場|。|ファンレター|お手洗い|お客様|ご入場|ください|下さい/.test(
+        venue,
+      )
     ) {
       reject("venue-review");
       continue;

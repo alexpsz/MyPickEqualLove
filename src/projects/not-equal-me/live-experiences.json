@@ -23,8 +23,8 @@
       "sourceNote": "Official event pages verify the event name, date, venue, and day/night performances. King Records published the ordered day and night setlists separately; performance provenance binds each context to those sources."
     },
     "publicAtlasEvidence": {
-      "asOf": "2026-08-14",
-      "lastVerifiedAt": "2026-08-14",
+      "asOf": "2026-12-01",
+      "lastVerifiedAt": "2026-12-01",
       "timezone": "Asia/Tokyo",
       "lifecycle": "completed",
       "refreshPolicy": {

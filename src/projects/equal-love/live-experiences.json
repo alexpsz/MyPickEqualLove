@@ -22,8 +22,8 @@
       "sourceNote": "Official event pages verify the event name, both dates, and MUFG Stadium (National Stadium). Setlist verification remains separate in performances."
     },
     "publicAtlasEvidence": {
-      "asOf": "2026-08-12",
-      "lastVerifiedAt": "2026-08-12",
+      "asOf": "2026-12-01",
+      "lastVerifiedAt": "2026-12-01",
       "timezone": "Asia/Tokyo",
       "lifecycle": "completed",
       "refreshPolicy": {
@@ -221,8 +221,8 @@
       "sourceNote": "The official announcement verifies the event name, both dates, and Tokyo Dome. This wishlist does not represent a setlist."
     },
     "publicAtlasEvidence": {
-      "asOf": "2026-08-12",
-      "lastVerifiedAt": "2026-08-12",
+      "asOf": "2026-12-01",
+      "lastVerifiedAt": "2026-12-01",
       "timezone": "Asia/Tokyo",
       "lifecycle": "scheduled",
       "refreshPolicy": {
