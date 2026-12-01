@@ -39,7 +39,7 @@ const PROJECTS = [
   },
   {
     projectId: "not-equal-me",
-    expectedSongCount: 63,
+    expectedSongCount: 71,
     catalogPath: new URL(
       "../../src/projects/not-equal-me/songs.json",
       import.meta.url,

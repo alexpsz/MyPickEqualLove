@@ -1307,6 +1307,36 @@
       "sourceAuthority": "official",
       "sourceNotes": "Official full promotional video published by the Government of Japan's public-relations channel in collaboration with =LOVE and マイナちゃん.",
       "qaFlags": []
+    },
+    {
+      "songId": "tokyo-gals",
+      "title": "Tokyo Gals",
+      "sourceMode": "official-art-track",
+      "sourceUrl": "https://www.youtube.com/watch?v=wtSP4X2dkVI",
+      "videoId": "wtSP4X2dkVI",
+      "videoTitle": "Tokyo Gals",
+      "channelId": "UCFQQnp5AUG5oPscUdhC5q1A",
+      "channelTitle": "GROTESQQQUE - Topic",
+      "durationSeconds": 174,
+      "clipScope": "single-song",
+      "sourceAuthority": "official",
+      "sourceNotes": "Exact single-song release delivered to YouTube by Sony Music Labels Inc..",
+      "qaFlags": []
+    },
+    {
+      "songId": "tsure-te-iku-yo-tsure-te-itte",
+      "title": "連れて行くよ 連れて行って",
+      "sourceMode": "official-art-track",
+      "sourceUrl": "https://www.youtube.com/watch?v=-9lCumJUlBs",
+      "videoId": "-9lCumJUlBs",
+      "videoTitle": "連れて行くよ 連れて行って",
+      "channelId": "UCmFs_yTGhyqA4MKYmjvHi6Q",
+      "channelTitle": "Aurora5 - Topic",
+      "durationSeconds": 87,
+      "clipScope": "single-song",
+      "sourceAuthority": "official",
+      "sourceNotes": "Exact single-song release delivered to YouTube by King Records.",
+      "qaFlags": []
     }
   ]
 }

@@ -1159,7 +1159,12 @@ test("three-or-more ties render every winner as a compact squad", () => {
 });
 
 test("localized dossier fields render from all four reviewed catalogs", () => {
-  const songIds = SONGS.slice(0, 10).map(({ id }) => id);
+  const approvedIds = new Set(
+    equalLoveArchetypeAffinitiesData.songAffinities.map(({ songId }) => songId),
+  );
+  const songIds = SONGS.filter(({ id }) => approvedIds.has(id))
+    .slice(0, 10)
+    .map(({ id }) => id);
   for (const locale of ["en", "zh-CN", "ja", "ko"] as const) {
     const result = resolveEqualLoveArchetype(
       songIds,

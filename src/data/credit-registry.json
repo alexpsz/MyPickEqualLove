@@ -5,6 +5,10 @@
     "romaji": " ・ "
   },
   "creators": {
+    "abe-daiki-amazuti": {
+      "ja": "安部大希-amazuti-",
+      "romaji": "Abe Daiki -amazuti-"
+    },
     "akiya-amazuti": {
       "ja": "敬也-amazuti-",
       "romaji": "akiya -amazuti-"
@@ -69,6 +73,10 @@
       "ja": "賀佐泰洋",
       "romaji": "ga sa yasuhiro"
     },
+    "gak-amazuti": {
+      "ja": "GAK-amazuti-",
+      "romaji": "GAK-amazuti-"
+    },
     "giz-mo-from-jam9": {
       "ja": "Giz'Mo (from Jam9)",
       "romaji": "Giz'Mo (from Jam9)",
@@ -105,6 +113,10 @@
     "hayakawa-hirotaka": {
       "ja": "早川博隆",
       "romaji": "hayakawa hirotaka"
+    },
+    "higashiyama-tomoare-amazuti": {
+      "ja": "東山智有-amazuti-",
+      "romaji": "Higashiyama Tomoare -amazuti-"
     },
     "hironaka-tokiwa": {
       "ja": "廣中トキワ",
@@ -365,6 +377,10 @@
       "romaji": "nonaka “masa” yuuichi",
       "aliasesRomaji": ["nonaka “ masa ” yuuichi"]
     },
+    "okura": {
+      "ja": "オークラ",
+      "romaji": "OKURA"
+    },
     "one17": {
       "ja": "ONE17",
       "romaji": "ONE17"
@@ -451,6 +467,10 @@
     "shin-q": {
       "ja": "新Q",
       "romaji": "shin Q"
+    },
+    "shinozaki-ayato": {
+      "ja": "篠崎あやと",
+      "romaji": "Shinozaki Ayato"
     },
     "shirato-yuusuke": {
       "ja": "白戸佑輔",

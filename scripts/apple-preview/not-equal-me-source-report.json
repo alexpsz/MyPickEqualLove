@@ -4,15 +4,15 @@
   "storefront": "JP",
   "artistId": 1477023494,
   "snapshotRunId": "itunes-jp-2026-08-24",
-  "coverageNote": "The frozen artist lookup produced 59/62 exact-title matches, equal to the historical 59/62 observation. Human review added the shared トリプルデート candidate, so matchedSongCount is 60; Apple catalog coverage is informational and not an acceptance constant. The 2026-12-01 additions were verified by exact JP release lookups.",
-  "catalogSongCount": 63,
-  "matchedSongCount": 61,
-  "approvedSongCount": 61,
+  "coverageNote": "The frozen artist lookup produced 59/62 exact-title matches, equal to the historical 59/62 observation. Human review added the shared トリプルデート candidate, so matchedSongCount is 60; Apple catalog coverage is informational and not an acceptance constant. The 2026-12-01 additions were verified by exact JP release lookups. The remaining soundtrack and single additions were checked by exact Japanese store release and track lookups.",
+  "catalogSongCount": 71,
+  "matchedSongCount": 69,
+  "approvedSongCount": 69,
   "needsReviewCount": 2,
   "candidateCountDistribution": {
     "0": 2,
-    "1": 46,
-    "2": 13,
+    "1": 49,
+    "2": 18,
     "3": 2
   },
   "unmatchedSongIds": [
@@ -1538,6 +1538,227 @@
       "selectedTrackId": 6825165589,
       "needsReview": false,
       "reviewNote": "Verified against the official Japan-storefront release, including artist, title, track number and preview."
+    },
+    {
+      "songId": "kassai-pareedo",
+      "title": "喝采パレード",
+      "normalizedTitle": "喝采パレード",
+      "candidateCount": 1,
+      "candidates": [
+        {
+          "trackId": 6791465072,
+          "trackName": "喝采パレード",
+          "collectionId": 6791465071,
+          "collectionName": "喝采パレード - Single",
+          "releaseDate": "2026-07-29T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/73/ef/48/73ef4837-f215-b526-0ae6-8fce800fe8d1/mzaf_8067471414886677049.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E5%96%9D%E9%87%87%E3%83%91%E3%83%AC%E3%83%BC%E3%83%89/6791465071?i=6791465072&uo=4"
+        }
+      ],
+      "rankedTrackIds": [6791465072],
+      "suggestedTrackId": 6791465072,
+      "selectedTrackId": 6791465072,
+      "needsReview": false,
+      "reviewNote": "Verified exact track and recording in the Japanese storefront, matched to the catalog release and its official performer credits."
+    },
+    {
+      "songId": "ai-kudasaimase-from-the-first-take",
+      "title": "愛くださいませ - From THE FIRST TAKE",
+      "normalizedTitle": "愛くださいませfromthefirsttake",
+      "candidateCount": 1,
+      "candidates": [
+        {
+          "trackId": 6803354903,
+          "trackName": "愛くださいませ - From THE FIRST TAKE",
+          "collectionId": 6803354902,
+          "collectionName": "愛くださいませ - From THE FIRST TAKE - Single",
+          "releaseDate": "2026-09-02T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a6/22/e7/a622e7be-a62d-db63-cc2a-8c732f836e1a/mzaf_11899179147531352942.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E6%84%9B%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%81%BE%E3%81%9B-from-the-first-take/6803354902?i=6803354903&uo=4"
+        }
+      ],
+      "rankedTrackIds": [6803354903],
+      "suggestedTrackId": 6803354903,
+      "selectedTrackId": 6803354903,
+      "needsReview": false,
+      "reviewNote": "Verified exact track and recording in the Japanese storefront, matched to the catalog release and its official performer credits."
+    },
+    {
+      "songId": "koishi-te",
+      "title": "恋して",
+      "normalizedTitle": "恋して",
+      "candidateCount": 2,
+      "candidates": [
+        {
+          "trackId": 6774022153,
+          "trackName": "恋して",
+          "collectionId": 6774022149,
+          "collectionName": "ヤンキー激戦区の四天王がアイドルグループに転生したら? vol.1",
+          "releaseDate": "2026-06-12T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bf/04/16/bf041655-5ada-d4db-66ed-cb77555f1a2a/mzaf_4755455814553757040.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E6%81%8B%E3%81%97%E3%81%A6/6774022149?i=6774022153&uo=4"
+        },
+        {
+          "trackId": 6796150737,
+          "trackName": "恋して",
+          "collectionId": 6796150734,
+          "collectionName": "ヤンキー激戦区の四天王がアイドルグループに転生したら?",
+          "releaseDate": "2026-06-12T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/da/ad/88/daad8871-946c-cd77-f642-94ae8c20455c/mzaf_16140044524086497884.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E6%81%8B%E3%81%97%E3%81%A6/6796150734?i=6796150737&uo=4"
+        }
+      ],
+      "rankedTrackIds": [6774022153, 6796150737],
+      "suggestedTrackId": 6774022153,
+      "selectedTrackId": 6774022153,
+      "needsReview": false,
+      "reviewNote": "Verified exact track and recording in the Japanese storefront, matched to the catalog release and its official performer credits."
+    },
+    {
+      "songId": "aimai-appudeeto",
+      "title": "曖昧♡アップデート",
+      "normalizedTitle": "曖昧アップデート",
+      "candidateCount": 2,
+      "candidates": [
+        {
+          "trackId": 6774022154,
+          "trackName": "曖昧♡アップデート",
+          "collectionId": 6774022149,
+          "collectionName": "ヤンキー激戦区の四天王がアイドルグループに転生したら? vol.1",
+          "releaseDate": "2026-06-12T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ed/fe/3c/edfe3cb7-dd52-cf22-37b1-85c0507e8045/mzaf_354247354489236419.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E6%9B%96%E6%98%A7-%E3%82%A2%E3%83%83%E3%83%97%E3%83%87%E3%83%BC%E3%83%88/6774022149?i=6774022154&uo=4"
+        },
+        {
+          "trackId": 6796150738,
+          "trackName": "曖昧♡アップデート",
+          "collectionId": 6796150734,
+          "collectionName": "ヤンキー激戦区の四天王がアイドルグループに転生したら?",
+          "releaseDate": "2026-06-12T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/06/41/e6/0641e660-b71f-b541-3fb6-8702441edf94/mzaf_11319463009909111350.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E6%9B%96%E6%98%A7-%E3%82%A2%E3%83%83%E3%83%97%E3%83%87%E3%83%BC%E3%83%88/6796150734?i=6796150738&uo=4"
+        }
+      ],
+      "rankedTrackIds": [6774022154, 6796150738],
+      "suggestedTrackId": 6774022154,
+      "selectedTrackId": 6774022154,
+      "needsReview": false,
+      "reviewNote": "Verified exact track and recording in the Japanese storefront, matched to the catalog release and its official performer credits."
+    },
+    {
+      "songId": "d-o-a-dead-or-alive",
+      "title": "D-O-A(Dead or Alive)",
+      "normalizedTitle": "doadeadoralive",
+      "candidateCount": 2,
+      "candidates": [
+        {
+          "trackId": 6774022155,
+          "trackName": "D-O-A(Dead or Alive)",
+          "collectionId": 6774022149,
+          "collectionName": "ヤンキー激戦区の四天王がアイドルグループに転生したら? vol.1",
+          "releaseDate": "2026-06-12T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ae/00/3c/ae003cb7-6677-8a5a-228b-0b26191d0a25/mzaf_18298792668277338087.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/d-o-a-dead-or-alive/6774022149?i=6774022155&uo=4"
+        },
+        {
+          "trackId": 6796150739,
+          "trackName": "D-O-A(Dead or Alive)",
+          "collectionId": 6796150734,
+          "collectionName": "ヤンキー激戦区の四天王がアイドルグループに転生したら?",
+          "releaseDate": "2026-06-12T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/99/f4/d5/99f4d5c5-e97d-7b49-2bfa-4fbd345f9025/mzaf_8751322963247523328.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/d-o-a-dead-or-alive/6796150734?i=6796150739&uo=4"
+        }
+      ],
+      "rankedTrackIds": [6774022155, 6796150739],
+      "suggestedTrackId": 6774022155,
+      "selectedTrackId": 6774022155,
+      "needsReview": false,
+      "reviewNote": "Verified exact track and recording in the Japanese storefront, matched to the catalog release and its official performer credits."
+    },
+    {
+      "songId": "sukebanjanken",
+      "title": "スケバンジャンケン",
+      "normalizedTitle": "スケバンジャンケン",
+      "candidateCount": 2,
+      "candidates": [
+        {
+          "trackId": 6774022157,
+          "trackName": "スケバンジャンケン",
+          "collectionId": 6774022149,
+          "collectionName": "ヤンキー激戦区の四天王がアイドルグループに転生したら? vol.1",
+          "releaseDate": "2026-06-12T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/be/1a/6c/be1a6c3a-ce9f-6247-db38-60c96f318039/mzaf_2594231307923705154.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E3%82%B9%E3%82%B1%E3%83%90%E3%83%B3%E3%82%B8%E3%83%A3%E3%83%B3%E3%82%B1%E3%83%B3/6774022149?i=6774022157&uo=4"
+        },
+        {
+          "trackId": 6796150741,
+          "trackName": "スケバンジャンケン",
+          "collectionId": 6796150734,
+          "collectionName": "ヤンキー激戦区の四天王がアイドルグループに転生したら?",
+          "releaseDate": "2026-06-12T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5d/3b/a9/5d3ba99f-3abd-ae0c-7566-586271b05d15/mzaf_2016762179972331331.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E3%82%B9%E3%82%B1%E3%83%90%E3%83%B3%E3%82%B8%E3%83%A3%E3%83%B3%E3%82%B1%E3%83%B3/6796150734?i=6796150741&uo=4"
+        }
+      ],
+      "rankedTrackIds": [6774022157, 6796150741],
+      "suggestedTrackId": 6774022157,
+      "selectedTrackId": 6774022157,
+      "needsReview": false,
+      "reviewNote": "Verified exact track and recording in the Japanese storefront, matched to the catalog release and its official performer credits."
+    },
+    {
+      "songId": "kaze-wo-utau",
+      "title": "風を唄う",
+      "normalizedTitle": "風を唄う",
+      "candidateCount": 2,
+      "candidates": [
+        {
+          "trackId": 6796150915,
+          "trackName": "風を唄う",
+          "collectionId": 6796150914,
+          "collectionName": "ヤンキー激戦区の四天王がアイドルグループに転生したら? vol.3 - EP",
+          "releaseDate": "2026-08-14T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e6/01/47/e60147df-06dd-14c8-89a4-15e44b800ead/mzaf_16550990716146199826.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E9%A2%A8%E3%82%92%E5%94%84%E3%81%86/6796150914?i=6796150915&uo=4"
+        },
+        {
+          "trackId": 6796150743,
+          "trackName": "風を唄う",
+          "collectionId": 6796150734,
+          "collectionName": "ヤンキー激戦区の四天王がアイドルグループに転生したら?",
+          "releaseDate": "2026-08-14T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f0/32/81/f03281aa-e737-6914-4678-065d34a61e18/mzaf_530578927174918962.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E9%A2%A8%E3%82%92%E5%94%84%E3%81%86/6796150734?i=6796150743&uo=4"
+        }
+      ],
+      "rankedTrackIds": [6796150915, 6796150743],
+      "suggestedTrackId": 6796150915,
+      "selectedTrackId": 6796150915,
+      "needsReview": false,
+      "reviewNote": "Verified exact track and recording in the Japanese storefront, matched to the catalog release and its official performer credits."
+    },
+    {
+      "songId": "koroshi-tee-koi-baku-shi-hime-ver",
+      "title": "殺してぇ 恋爆四姫ver.",
+      "normalizedTitle": "殺してぇ恋爆四姫ver",
+      "candidateCount": 1,
+      "candidates": [
+        {
+          "trackId": 6796150745,
+          "trackName": "殺してぇ 恋爆四姫ver.",
+          "collectionId": 6796150734,
+          "collectionName": "ヤンキー激戦区の四天王がアイドルグループに転生したら?",
+          "releaseDate": "2026-08-19T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/90/66/cf/9066cf09-21ee-353d-83d0-8ee2c61afc6b/mzaf_12014900061048415795.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E6%AE%BA%E3%81%97%E3%81%A6%E3%81%87-%E6%81%8B%E7%88%86%E5%9B%9B%E5%A7%ABver/6796150734?i=6796150745&uo=4"
+        }
+      ],
+      "rankedTrackIds": [6796150745],
+      "suggestedTrackId": 6796150745,
+      "selectedTrackId": 6796150745,
+      "needsReview": false,
+      "reviewNote": "Verified exact track and recording in the Japanese storefront, matched to the catalog release and its official performer credits."
     }
   ]
 }

@@ -4285,5 +4285,93 @@
     },
     "officialUrl": "https://www.gov-online.go.jp/tokusyu/mynumber/",
     "creditSourceUrl": "https://www.gov-online.go.jp/tokusyu/mynumber/"
+  },
+  {
+    "id": "tokyo-gals",
+    "title": {
+      "ja": "Tokyo Gals",
+      "romaji": "Tokyo Gals"
+    },
+    "artist": {
+      "ja": "GROTESQQQUE・野口衣織・MIRI",
+      "romaji": "GROTESQQQUE ・ Noguchi Iori ・ MIRI"
+    },
+    "releaseId": "2026-09-02-tokyo-gals-single",
+    "releaseTitle": {
+      "ja": "Tokyo Gals - Single",
+      "romaji": "Tokyo Gals - Single"
+    },
+    "releaseType": "digital",
+    "releaseDate": "2026-09-02",
+    "trackNo": 1,
+    "trackType": "other",
+    "coverUrl": "/covers/equal-love/tokyo-gals.jpg",
+    "coverSourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/70/3a/6b/703a6bb7-1fa9-a7c0-a5a0-825b14e52d11/4547366847789.jpg/1200x1200bb.jpg",
+    "memberIds": ["noguchi-iori"],
+    "visibility": "special",
+    "sourceStatus": "digital",
+    "sourceNote": "Official =LOVE and Aniplex announcements identify vocals by Noguchi Iori and MIRI and all three songwriting roles by Shinozaki Ayato; the digital release is 2026-09-02. External collaboration, not a full-group recording.",
+    "ownershipEvidence": "verified-artist",
+    "tags": ["2026", "digital", "other", "special"],
+    "credits": {
+      "lyricist": {
+        "ja": "篠崎あやと",
+        "romaji": "Shinozaki Ayato"
+      },
+      "composer": {
+        "ja": "篠崎あやと",
+        "romaji": "Shinozaki Ayato"
+      },
+      "arranger": {
+        "ja": "篠崎あやと",
+        "romaji": "Shinozaki Ayato"
+      }
+    },
+    "officialUrl": "https://music.apple.com/jp/album/tokyo-gals-single/6804476653",
+    "creditSourceUrl": "https://equal-love.jp/news/detail/11910"
+  },
+  {
+    "id": "tsure-te-iku-yo-tsure-te-itte",
+    "title": {
+      "ja": "連れて行くよ 連れて行って",
+      "romaji": "tsure te iku yo tsure te itte"
+    },
+    "artist": {
+      "ja": "Aurora5/野口衣織(=LOVE)/大場花菜(=LOVE)",
+      "romaji": "Aurora5/Noguchi Iori (=LOVE)/Oba Hana (=LOVE)"
+    },
+    "releaseId": "2026-07-17-yankii-gekisenku-no-shitennou-ga-aidoruguruupu-ni-tenshou-shitara-vol-2",
+    "releaseTitle": {
+      "ja": "ヤンキー激戦区の四天王がアイドルグループに転生したら？ vol.2",
+      "romaji": "yankii gekisenku no shitennou ga aidoruguruupu ni tensei shitara ? vol . 2"
+    },
+    "releaseType": "digital",
+    "releaseDate": "2026-07-17",
+    "trackNo": 1,
+    "trackType": "unit",
+    "coverUrl": "/covers/equal-love/tsure-te-iku-yo-tsure-te-itte-first-release.jpg",
+    "coverSourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/20/9d/7b/209d7b1c-079e-7c0d-1d9d-7ad42409a0b9/NOPA-8836.jpg/1200x1200bb.jpg",
+    "memberIds": ["noguchi-iori", "oba-hana"],
+    "visibility": "special",
+    "sourceStatus": "digital",
+    "sourceNote": "Aurora5名義の劇中歌。商業配信の曲別アーティスト表記で野口衣織・大場花菜の参加を確認。",
+    "ownershipEvidence": "verified-artist",
+    "tags": ["2026", "digital", "special", "unit"],
+    "credits": {
+      "lyricist": {
+        "ja": "指原莉乃",
+        "romaji": "Sashihara Rino"
+      },
+      "composer": {
+        "ja": "宮崎諒-amazuti-",
+        "romaji": "miyazaki ryou -amazuti-"
+      },
+      "arranger": {
+        "ja": "宮崎諒-amazuti-",
+        "romaji": "miyazaki ryou -amazuti-"
+      }
+    },
+    "officialUrl": "https://not-equal-me.jp/news/detail/7602",
+    "creditSourceUrl": "https://www.qobuz.com/jp-ja/album/yankee-gekisen-ku-no-shitennou-ga-idol-group-ni-tenseishitara-not-equal-me/ibmv5lt9o9nf2"
   }
 ]

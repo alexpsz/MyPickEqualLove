@@ -4,7 +4,7 @@
   "experienceId": "standard-top10",
   "catalog": {
     "sourcePath": "src/projects/not-equal-me/songs.json",
-    "songCount": 63
+    "songCount": 71
   },
   "channelAllowlist": [
     {
@@ -20,6 +20,41 @@
       "sourceAuthority": "official",
       "evidenceUrl": "https://www.youtube.com/channel/UCv7VutirxDn3RWIJXI68n_A",
       "evidenceNotes": "The official =LOVE site links this channel as YouTube OFFICIAL CHANNEL; it publishes the two shared-project catalog MVs."
+    },
+    {
+      "channelId": "UCoMmiGJkmp_nhEDMKRSlP2w",
+      "channelTitle": "Not Equal Me - Topic",
+      "sourceAuthority": "official",
+      "evidenceUrl": "https://www.youtube.com/channel/UCoMmiGJkmp_nhEDMKRSlP2w",
+      "evidenceNotes": "The exact art track https://www.youtube.com/watch?v=vHGoKzu4Qfo credits delivery by King Records."
+    },
+    {
+      "channelId": "UCZ8WD1_SGGe1sxItuxsPMPw",
+      "channelTitle": "Kyun-Baku FOUR PRINCESS - Topic",
+      "sourceAuthority": "official",
+      "evidenceUrl": "https://www.youtube.com/channel/UCZ8WD1_SGGe1sxItuxsPMPw",
+      "evidenceNotes": "The exact art track https://www.youtube.com/watch?v=pMzh0ItT6vk credits delivery by King Records."
+    },
+    {
+      "channelId": "UCGwrFjmXcpHq9c_TxZDK8Cg",
+      "channelTitle": "Gleam Story - Topic",
+      "sourceAuthority": "official",
+      "evidenceUrl": "https://www.youtube.com/channel/UCGwrFjmXcpHq9c_TxZDK8Cg",
+      "evidenceNotes": "The exact art track https://www.youtube.com/watch?v=nXJTDQ0KM6s credits delivery by King Records."
+    },
+    {
+      "channelId": "UCLghGwaveJGuiWr0K0ARozA",
+      "channelTitle": "Cry×Pan - Topic",
+      "sourceAuthority": "official",
+      "evidenceUrl": "https://www.youtube.com/channel/UCLghGwaveJGuiWr0K0ARozA",
+      "evidenceNotes": "The exact art track https://www.youtube.com/watch?v=ZId_7P1kfvE credits delivery by King Records."
+    },
+    {
+      "channelId": "UCUnbL0EmGVfYExTZYg5TrZg",
+      "channelTitle": "Renbaku-Shiki - Topic",
+      "sourceAuthority": "official",
+      "evidenceUrl": "https://www.youtube.com/channel/UCUnbL0EmGVfYExTZYg5TrZg",
+      "evidenceNotes": "The exact art track https://www.youtube.com/watch?v=f53oDHRhL58 credits delivery by King Records."
     }
   ],
   "songAudit": [
@@ -1030,6 +1065,134 @@
       "sourceAuthority": "official",
       "sourceNotes": "The official artist channel identifies this as the full single-song live performance from the 2026 special concert.",
       "qaFlags": []
+    },
+    {
+      "songId": "kassai-pareedo",
+      "title": "喝采パレード",
+      "status": "VERIFIED",
+      "sourceMode": "official-art-track",
+      "sourceUrl": "https://www.youtube.com/watch?v=vHGoKzu4Qfo",
+      "videoId": "vHGoKzu4Qfo",
+      "videoTitle": "喝采パレード",
+      "channelId": "UCoMmiGJkmp_nhEDMKRSlP2w",
+      "channelTitle": "Not Equal Me - Topic",
+      "durationSeconds": 168,
+      "clipScope": "single-song",
+      "sourceAuthority": "official",
+      "sourceNotes": "Exact single-song release delivered to YouTube by King Records.",
+      "qaFlags": []
+    },
+    {
+      "songId": "ai-kudasaimase-from-the-first-take",
+      "title": "愛くださいませ - From THE FIRST TAKE",
+      "status": "VERIFIED",
+      "sourceMode": "official-art-track",
+      "sourceUrl": "https://www.youtube.com/watch?v=HV7M7wuBbXI",
+      "videoId": "HV7M7wuBbXI",
+      "videoTitle": "愛くださいませ - From THE FIRST TAKE",
+      "channelId": "UCoMmiGJkmp_nhEDMKRSlP2w",
+      "channelTitle": "Not Equal Me - Topic",
+      "durationSeconds": 250,
+      "clipScope": "single-song",
+      "sourceAuthority": "official",
+      "sourceNotes": "Exact single-song release delivered to YouTube by King Record.",
+      "qaFlags": []
+    },
+    {
+      "songId": "koishi-te",
+      "title": "恋して",
+      "status": "VERIFIED",
+      "sourceMode": "official-art-track",
+      "sourceUrl": "https://www.youtube.com/watch?v=pMzh0ItT6vk",
+      "videoId": "pMzh0ItT6vk",
+      "videoTitle": "恋して",
+      "channelId": "UCZ8WD1_SGGe1sxItuxsPMPw",
+      "channelTitle": "Kyun-Baku FOUR PRINCESS - Topic",
+      "durationSeconds": 101,
+      "clipScope": "single-song",
+      "sourceAuthority": "official",
+      "sourceNotes": "Exact single-song release delivered to YouTube by King Records.",
+      "qaFlags": []
+    },
+    {
+      "songId": "aimai-appudeeto",
+      "title": "曖昧♡アップデート",
+      "status": "VERIFIED",
+      "sourceMode": "official-art-track",
+      "sourceUrl": "https://www.youtube.com/watch?v=nXJTDQ0KM6s",
+      "videoId": "nXJTDQ0KM6s",
+      "videoTitle": "曖昧♡アップデート",
+      "channelId": "UCGwrFjmXcpHq9c_TxZDK8Cg",
+      "channelTitle": "Gleam Story - Topic",
+      "durationSeconds": 95,
+      "clipScope": "single-song",
+      "sourceAuthority": "official",
+      "sourceNotes": "Exact single-song release delivered to YouTube by King Records.",
+      "qaFlags": []
+    },
+    {
+      "songId": "d-o-a-dead-or-alive",
+      "title": "D-O-A(Dead or Alive)",
+      "status": "VERIFIED",
+      "sourceMode": "official-art-track",
+      "sourceUrl": "https://www.youtube.com/watch?v=ZId_7P1kfvE",
+      "videoId": "ZId_7P1kfvE",
+      "videoTitle": "D-O-A(Dead or Alive)",
+      "channelId": "UCLghGwaveJGuiWr0K0ARozA",
+      "channelTitle": "Cry×Pan - Topic",
+      "durationSeconds": 83,
+      "clipScope": "single-song",
+      "sourceAuthority": "official",
+      "sourceNotes": "Exact single-song release delivered to YouTube by King Records.",
+      "qaFlags": []
+    },
+    {
+      "songId": "sukebanjanken",
+      "title": "スケバンジャンケン",
+      "status": "VERIFIED",
+      "sourceMode": "official-art-track",
+      "sourceUrl": "https://www.youtube.com/watch?v=xwkO_V7saXQ",
+      "videoId": "xwkO_V7saXQ",
+      "videoTitle": "スケバンジャンケン",
+      "channelId": "UCZ8WD1_SGGe1sxItuxsPMPw",
+      "channelTitle": "Kyun-Baku FOUR PRINCESS - Topic",
+      "durationSeconds": 13,
+      "clipScope": "single-song",
+      "sourceAuthority": "official",
+      "sourceNotes": "Exact single-song release delivered to YouTube by King Records.",
+      "qaFlags": []
+    },
+    {
+      "songId": "kaze-wo-utau",
+      "title": "風を唄う",
+      "status": "VERIFIED",
+      "sourceMode": "official-art-track",
+      "sourceUrl": "https://www.youtube.com/watch?v=aquLdZrUans",
+      "videoId": "aquLdZrUans",
+      "videoTitle": "風を唄う",
+      "channelId": "UCZ8WD1_SGGe1sxItuxsPMPw",
+      "channelTitle": "Kyun-Baku FOUR PRINCESS - Topic",
+      "durationSeconds": 97,
+      "clipScope": "single-song",
+      "sourceAuthority": "official",
+      "sourceNotes": "Exact single-song release delivered to YouTube by King Records.",
+      "qaFlags": []
+    },
+    {
+      "songId": "koroshi-tee-koi-baku-shi-hime-ver",
+      "title": "殺してぇ 恋爆四姫ver.",
+      "status": "VERIFIED",
+      "sourceMode": "official-art-track",
+      "sourceUrl": "https://www.youtube.com/watch?v=f53oDHRhL58",
+      "videoId": "f53oDHRhL58",
+      "videoTitle": "殺してぇ 恋爆四姫ver.",
+      "channelId": "UCUnbL0EmGVfYExTZYg5TrZg",
+      "channelTitle": "Renbaku-Shiki - Topic",
+      "durationSeconds": 99,
+      "clipScope": "single-song",
+      "sourceAuthority": "official",
+      "sourceNotes": "Exact single-song release delivered to YouTube by King Records.",
+      "qaFlags": []
     }
   ],
   "unresolved": [],
@@ -1053,12 +1216,12 @@
     }
   ],
   "summary": {
-    "catalogSongCount": 63,
-    "verifiedCount": 63,
+    "catalogSongCount": 71,
+    "verifiedCount": 71,
     "unresolvedCount": 0,
     "sourceModes": {
       "official-mv": 61,
-      "official-art-track": 0,
+      "official-art-track": 8,
       "official-dance": 0,
       "official-live": 2
     }

@@ -303,5 +303,45 @@
     "songId": "nanashi-no-cinderella",
     "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d2/fe/60/d2fe6074-d8e4-e813-65cf-2040f2fe5d34/mzaf_5419599329316193700.plus.aac.p.m4a",
     "trackViewUrl": "https://music.apple.com/jp/album/%E5%90%8D%E7%84%A1%E3%81%97%E3%81%AE%E3%82%B7%E3%83%B3%E3%83%87%E3%83%AC%E3%83%A9/6825165588?i=6825165589&uo=4"
+  },
+  {
+    "songId": "kassai-pareedo",
+    "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/73/ef/48/73ef4837-f215-b526-0ae6-8fce800fe8d1/mzaf_8067471414886677049.plus.aac.p.m4a",
+    "trackViewUrl": "https://music.apple.com/jp/album/%E5%96%9D%E9%87%87%E3%83%91%E3%83%AC%E3%83%BC%E3%83%89/6791465071?i=6791465072&uo=4"
+  },
+  {
+    "songId": "ai-kudasaimase-from-the-first-take",
+    "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a6/22/e7/a622e7be-a62d-db63-cc2a-8c732f836e1a/mzaf_11899179147531352942.plus.aac.p.m4a",
+    "trackViewUrl": "https://music.apple.com/jp/album/%E6%84%9B%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%81%BE%E3%81%9B-from-the-first-take/6803354902?i=6803354903&uo=4"
+  },
+  {
+    "songId": "koishi-te",
+    "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bf/04/16/bf041655-5ada-d4db-66ed-cb77555f1a2a/mzaf_4755455814553757040.plus.aac.p.m4a",
+    "trackViewUrl": "https://music.apple.com/jp/album/%E6%81%8B%E3%81%97%E3%81%A6/6774022149?i=6774022153&uo=4"
+  },
+  {
+    "songId": "aimai-appudeeto",
+    "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ed/fe/3c/edfe3cb7-dd52-cf22-37b1-85c0507e8045/mzaf_354247354489236419.plus.aac.p.m4a",
+    "trackViewUrl": "https://music.apple.com/jp/album/%E6%9B%96%E6%98%A7-%E3%82%A2%E3%83%83%E3%83%97%E3%83%87%E3%83%BC%E3%83%88/6774022149?i=6774022154&uo=4"
+  },
+  {
+    "songId": "d-o-a-dead-or-alive",
+    "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ae/00/3c/ae003cb7-6677-8a5a-228b-0b26191d0a25/mzaf_18298792668277338087.plus.aac.p.m4a",
+    "trackViewUrl": "https://music.apple.com/jp/album/d-o-a-dead-or-alive/6774022149?i=6774022155&uo=4"
+  },
+  {
+    "songId": "sukebanjanken",
+    "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/be/1a/6c/be1a6c3a-ce9f-6247-db38-60c96f318039/mzaf_2594231307923705154.plus.aac.p.m4a",
+    "trackViewUrl": "https://music.apple.com/jp/album/%E3%82%B9%E3%82%B1%E3%83%90%E3%83%B3%E3%82%B8%E3%83%A3%E3%83%B3%E3%82%B1%E3%83%B3/6774022149?i=6774022157&uo=4"
+  },
+  {
+    "songId": "kaze-wo-utau",
+    "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e6/01/47/e60147df-06dd-14c8-89a4-15e44b800ead/mzaf_16550990716146199826.plus.aac.p.m4a",
+    "trackViewUrl": "https://music.apple.com/jp/album/%E9%A2%A8%E3%82%92%E5%94%84%E3%81%86/6796150914?i=6796150915&uo=4"
+  },
+  {
+    "songId": "koroshi-tee-koi-baku-shi-hime-ver",
+    "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/90/66/cf/9066cf09-21ee-353d-83d0-8ee2c61afc6b/mzaf_12014900061048415795.plus.aac.p.m4a",
+    "trackViewUrl": "https://music.apple.com/jp/album/%E6%AE%BA%E3%81%97%E3%81%A6%E3%81%87-%E6%81%8B%E7%88%86%E5%9B%9B%E5%A7%ABver/6796150734?i=6796150745&uo=4"
   }
 ]

@@ -4,15 +4,15 @@
   "storefront": "JP",
   "artistId": 1273762750,
   "snapshotRunId": "itunes-jp-2026-08-24-plus-2026-09-04",
-  "coverageNote": "The frozen artist lookup produced 80/85 exact-title matches versus the historical 79/85 observation. Human review added two manual candidates, and a 2026-09-04 exact collection lookup added both new 21st-single coupling tracks, so matchedSongCount is 84; Apple catalog coverage is informational and not an acceptance constant.",
-  "catalogSongCount": 87,
-  "matchedSongCount": 84,
-  "approvedSongCount": 84,
+  "coverageNote": "The frozen artist lookup produced 80/85 exact-title matches versus the historical 79/85 observation. Human review added two manual candidates, and a 2026-09-04 exact collection lookup added both new 21st-single coupling tracks, so matchedSongCount is 84; Apple catalog coverage is informational and not an acceptance constant. The remaining ten catalog additions for this release were checked by exact Japanese store release and track lookups.",
+  "catalogSongCount": 89,
+  "matchedSongCount": 86,
+  "approvedSongCount": 86,
   "needsReviewCount": 3,
   "candidateCountDistribution": {
     "0": 3,
-    "1": 68,
-    "2": 16
+    "1": 69,
+    "2": 17
   },
   "unmatchedSongIds": [
     "tsugini-ae-ta-toki-naniwo-hanaso-ukana",
@@ -2047,6 +2047,59 @@
       "selectedTrackId": null,
       "needsReview": true,
       "reviewNote": "Human-reviewed: this PR song has no matching Apple catalog track, so preview publication remains blocked."
+    },
+    {
+      "songId": "tokyo-gals",
+      "title": "Tokyo Gals",
+      "normalizedTitle": "tokyogals",
+      "candidateCount": 1,
+      "candidates": [
+        {
+          "trackId": 6804476666,
+          "trackName": "Tokyo Gals",
+          "collectionId": 6804476653,
+          "collectionName": "Tokyo Gals - Single",
+          "releaseDate": "2026-09-02T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b8/05/f8/b805f87a-e1ec-64c3-0736-a35c23749bb9/mzaf_11004887167998510395.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/tokyo-gals/6804476653?i=6804476666&uo=4"
+        }
+      ],
+      "rankedTrackIds": [6804476666],
+      "suggestedTrackId": 6804476666,
+      "selectedTrackId": 6804476666,
+      "needsReview": false,
+      "reviewNote": "Verified exact track and recording in the Japanese storefront, matched to the catalog release and its official performer credits."
+    },
+    {
+      "songId": "tsure-te-iku-yo-tsure-te-itte",
+      "title": "連れて行くよ 連れて行って",
+      "normalizedTitle": "連れて行くよ連れて行って",
+      "candidateCount": 2,
+      "candidates": [
+        {
+          "trackId": 6786590011,
+          "trackName": "連れて行くよ 連れて行って",
+          "collectionId": 6786590008,
+          "collectionName": "ヤンキー激戦区の四天王がアイドルグループに転生したら? vol.2 - EP",
+          "releaseDate": "2026-07-17T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f3/55/e1/f355e1f9-e5e7-abdb-242c-5982302086a5/mzaf_13516203354184935679.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E9%80%A3%E3%82%8C%E3%81%A6%E8%A1%8C%E3%81%8F%E3%82%88-%E9%80%A3%E3%82%8C%E3%81%A6%E8%A1%8C%E3%81%A3%E3%81%A6/6786590008?i=6786590011&uo=4"
+        },
+        {
+          "trackId": 6796150742,
+          "trackName": "連れて行くよ 連れて行って",
+          "collectionId": 6796150734,
+          "collectionName": "ヤンキー激戦区の四天王がアイドルグループに転生したら?",
+          "releaseDate": "2026-07-17T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ac/0f/5a/ac0f5acc-c69f-1d8c-1abf-0abfd3cd796a/mzaf_7993292137231606131.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E9%80%A3%E3%82%8C%E3%81%A6%E8%A1%8C%E3%81%8F%E3%82%88-%E9%80%A3%E3%82%8C%E3%81%A6%E8%A1%8C%E3%81%A3%E3%81%A6/6796150734?i=6796150742&uo=4"
+        }
+      ],
+      "rankedTrackIds": [6786590011, 6796150742],
+      "suggestedTrackId": 6786590011,
+      "selectedTrackId": 6786590011,
+      "needsReview": false,
+      "reviewNote": "Verified exact track and recording in the Japanese storefront, matched to the catalog release and its official performer credits."
     }
   ]
 }

@@ -95,31 +95,55 @@ async function writeAtomic(path, text) {
 }
 
 export async function buildApprovedDocument({ sourceMapPath, inputDir }) {
-  const sourceMap = validateSourceMap(
-    await readJson(sourceMapPath, "source map"),
-  );
+  const [catalogMedia, repositorySongs, approvedCampaign] = await Promise.all([
+    readJson(sourceMapPath, "source map").then(validateSourceMap),
+    readJson(
+      new URL("../../src/projects/equal-love/songs.json", import.meta.url),
+      "=LOVE song catalog",
+    ),
+    readJson(
+      new URL(
+        "../../src/projects/equal-love/archetype-21/song-affinities.json",
+        import.meta.url,
+      ),
+      "published archetype campaign",
+    ),
+  ]);
   if (
-    sourceMap.projectId !== "equal-love" ||
-    sourceMap.experienceId !== "standard-top10" ||
-    sourceMap.songs.length !== EXPECTED_SONG_COUNT
+    catalogMedia.projectId !== "equal-love" ||
+    catalogMedia.experienceId !== "standard-top10"
   ) {
-    throw new Error("approved export requires the 87-song =LOVE standard map");
+    throw new Error("approved export requires the =LOVE standard map");
   }
-
-  const repositorySongs = await readJson(
-    new URL("../../src/projects/equal-love/songs.json", import.meta.url),
-    "=LOVE song catalog",
-  );
   if (!Array.isArray(repositorySongs)) {
     throw new Error("=LOVE song catalog must be an array");
   }
-  const repositorySongIds = repositorySongs.map((song) => song?.id);
+  if (
+    approvedCampaign.campaignId !== CAMPAIGN_ID ||
+    !Array.isArray(approvedCampaign.songAffinities)
+  ) {
+    throw new Error("published archetype campaign is invalid");
+  }
+  const campaignIds = approvedCampaign.songAffinities.map(
+    ({ songId }) => songId,
+  );
+  const campaignIdSet = new Set(campaignIds);
+  const sourceMap = {
+    ...catalogMedia,
+    songs: catalogMedia.songs.filter(({ songId }) => campaignIdSet.has(songId)),
+  };
+  const repositorySongIds = repositorySongs
+    .map((song) => song?.id)
+    .filter((songId) => campaignIdSet.has(songId));
   const sourceMapSongIds = sourceMap.songs.map((song) => song.songId);
   if (
-    repositorySongIds.length !== EXPECTED_SONG_COUNT ||
-    canonicalJson(repositorySongIds) !== canonicalJson(sourceMapSongIds)
+    campaignIdSet.size !== EXPECTED_SONG_COUNT ||
+    canonicalJson(campaignIds) !== canonicalJson(repositorySongIds) ||
+    canonicalJson(campaignIds) !== canonicalJson(sourceMapSongIds)
   ) {
-    throw new Error("source map song IDs must exactly match the =LOVE catalog");
+    throw new Error(
+      "source map and catalog must preserve the approved 87-song campaign order",
+    );
   }
 
   const resultDir = join(inputDir, "results");

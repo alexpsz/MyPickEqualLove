@@ -313,5 +313,45 @@
     "songId": "nanashi-no-cinderella",
     "sourceMode": "official-live",
     "sourceUrl": "https://www.youtube.com/watch?v=rrGQZLnJTfk"
+  },
+  {
+    "songId": "kassai-pareedo",
+    "sourceMode": "official-art-track",
+    "sourceUrl": "https://www.youtube.com/watch?v=vHGoKzu4Qfo"
+  },
+  {
+    "songId": "ai-kudasaimase-from-the-first-take",
+    "sourceMode": "official-art-track",
+    "sourceUrl": "https://www.youtube.com/watch?v=HV7M7wuBbXI"
+  },
+  {
+    "songId": "koishi-te",
+    "sourceMode": "official-art-track",
+    "sourceUrl": "https://www.youtube.com/watch?v=pMzh0ItT6vk"
+  },
+  {
+    "songId": "aimai-appudeeto",
+    "sourceMode": "official-art-track",
+    "sourceUrl": "https://www.youtube.com/watch?v=nXJTDQ0KM6s"
+  },
+  {
+    "songId": "d-o-a-dead-or-alive",
+    "sourceMode": "official-art-track",
+    "sourceUrl": "https://www.youtube.com/watch?v=ZId_7P1kfvE"
+  },
+  {
+    "songId": "sukebanjanken",
+    "sourceMode": "official-art-track",
+    "sourceUrl": "https://www.youtube.com/watch?v=xwkO_V7saXQ"
+  },
+  {
+    "songId": "kaze-wo-utau",
+    "sourceMode": "official-art-track",
+    "sourceUrl": "https://www.youtube.com/watch?v=aquLdZrUans"
+  },
+  {
+    "songId": "koroshi-tee-koi-baku-shi-hime-ver",
+    "sourceMode": "official-art-track",
+    "sourceUrl": "https://www.youtube.com/watch?v=f53oDHRhL58"
   }
 ]

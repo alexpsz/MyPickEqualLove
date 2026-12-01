@@ -3266,5 +3266,388 @@
     "sourceStatus": "digital",
     "sourceNote": "King Records confirms the group artist, first track and artwork of the November 4 digital single. The center is unconfirmed. Individual studio vocal credits are unconfirmed.",
     "ownershipEvidence": "verified-credits"
+  },
+  {
+    "id": "kassai-pareedo",
+    "title": {
+      "ja": "喝采パレード",
+      "romaji": "kassai pareedo"
+    },
+    "artist": {
+      "ja": "≠ME",
+      "romaji": "≠ME"
+    },
+    "releaseId": "2026-07-29-kassai-pareedo-single",
+    "releaseTitle": {
+      "ja": "喝采パレード - Single",
+      "romaji": "kassai pareedo - Single"
+    },
+    "releaseType": "digital",
+    "releaseDate": "2026-07-29",
+    "trackNo": 1,
+    "trackType": "title",
+    "coverUrl": "/covers/not-equal-me/kassai-pareedo.jpg",
+    "coverSourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/01/68/250168b4-dfee-05b1-01c8-8a6ab460ad34/NOPA-8935.jpg/1200x1200bb.jpg",
+    "visibility": "default",
+    "sourceStatus": "digital",
+    "sourceNote": "Official NEWS 7633 confirms the 2026-07-29 digital release. King Records-provided track metadata and HOVERBOARD work 5290 confirm the credits. The credited artist is the group; individual recording participants have not been verified.",
+    "ownershipEvidence": "verified-artist",
+    "tags": ["2026", "digital", "title"],
+    "credits": {
+      "lyricist": {
+        "ja": "指原莉乃",
+        "romaji": "Sashihara Rino"
+      },
+      "composer": {
+        "ja": "小池竜暉・野口大志",
+        "romaji": "Koike Ryuki ・ noguchi taishi"
+      },
+      "arranger": {
+        "ja": "野口大志",
+        "romaji": "noguchi taishi"
+      }
+    },
+    "officialUrl": "https://music.apple.com/jp/album/kassai-parade-single/6791465071",
+    "creditSourceUrl": "https://www.youtube.com/watch?v=vHGoKzu4Qfo"
+  },
+  {
+    "id": "ai-kudasaimase-from-the-first-take",
+    "title": {
+      "ja": "愛くださいませ - From THE FIRST TAKE",
+      "romaji": "ai kudasaimase - From THE FIRST TAKE"
+    },
+    "artist": {
+      "ja": "≠ME",
+      "romaji": "≠ME"
+    },
+    "releaseId": "2026-09-02-ai-kudasaimase-from-the-first-take-single",
+    "releaseTitle": {
+      "ja": "愛くださいませ - From THE FIRST TAKE - Single",
+      "romaji": "ai kudasaimase - From THE FIRST TAKE - Single"
+    },
+    "releaseType": "digital",
+    "releaseDate": "2026-09-02",
+    "trackNo": 1,
+    "trackType": "live",
+    "coverUrl": "/covers/not-equal-me/ai-kudasaimase-from-the-first-take.jpg",
+    "coverSourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/06/3a/a6/063aa6fc-a09a-f5af-73a6-f1f2d169bfb0/NOPA-9157.jpg/1200x1200bb.jpg",
+    "memberIds": [
+      "ogi-hana",
+      "ochiai-kirari",
+      "kanisawa-moeko",
+      "kawaguchi-natsune",
+      "kawanago-natsumi",
+      "sakurai-momo",
+      "suzuki-hitomi",
+      "tanizaki-saya",
+      "tomita-nanaka",
+      "nagata-shiori",
+      "honda-miyuki"
+    ],
+    "visibility": "special",
+    "sourceStatus": "digital",
+    "sourceNote": "THE FIRST TAKE recording, released digitally on 2026-09-02 (official NEWS 7711). The official performance description credits this arrangement to APAZZI; Qobuz confirms the same credits for this commercial version, and THE FIRST TIMES identifies the eleven-member performance.",
+    "ownershipEvidence": "verified-artist",
+    "tags": ["2026", "digital", "live", "special"],
+    "credits": {
+      "lyricist": {
+        "ja": "指原莉乃",
+        "romaji": "Sashihara Rino"
+      },
+      "composer": {
+        "ja": "齋藤奏太",
+        "romaji": "Saito Kanata"
+      },
+      "arranger": {
+        "ja": "APAZZI",
+        "romaji": "APAZZI"
+      }
+    },
+    "officialUrl": "https://music.apple.com/jp/album/ai-kudasai-mase-from-the-first-take-single/6803354902",
+    "creditSourceUrl": "https://www.youtube.com/watch?v=TKwquEKR6zU"
+  },
+  {
+    "id": "koishi-te",
+    "title": {
+      "ja": "恋して",
+      "romaji": "koishite"
+    },
+    "artist": {
+      "ja": "きゅん爆♡FOUR PRINCESS・≠ME",
+      "romaji": "Kyun-Baku FOUR PRINCESS ・ ≠ME"
+    },
+    "releaseId": "2026-06-12-yankii-gekisenku-no-shitennou-ga-aidoruguruupu-ni-tenshou-shitara-vol-1",
+    "releaseTitle": {
+      "ja": "ヤンキー激戦区の四天王がアイドルグループに転生したら? vol.1",
+      "romaji": "yankii gekisenku no shitennou ga aidoruguruupu ni tensei shitara ? vol . 1"
+    },
+    "releaseType": "digital",
+    "releaseDate": "2026-06-12",
+    "trackNo": 1,
+    "trackType": "unit",
+    "coverUrl": "/covers/not-equal-me/yanten-vol1.jpg",
+    "coverSourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/bf/0b/dc/bf0bdc29-e152-7a61-d009-02473b72ffb8/NOPA-8835.jpg/1200x1200bb.jpg",
+    "memberIds": [
+      "tomita-nanaka",
+      "sakurai-momo",
+      "suzuki-hitomi",
+      "kanisawa-moeko"
+    ],
+    "visibility": "special",
+    "sourceStatus": "digital",
+    "sourceNote": "Official NEWS 7455 and Apple Music identify the 2026-06-12 vol.1 digital recording. King Records-provided track metadata names the performing unit and all three credit roles. The official King Records report explicitly names these unit members as singers of this song; NTV confirms the unit mapping.",
+    "ownershipEvidence": "verified-credits",
+    "tags": ["2026", "digital", "unit", "special"],
+    "credits": {
+      "lyricist": {
+        "ja": "オークラ",
+        "romaji": "OKURA"
+      },
+      "composer": {
+        "ja": "敬也-amazuti-・宮崎諒-amazuti-",
+        "romaji": "akiya -amazuti- ・ miyazaki ryou -amazuti-"
+      },
+      "arranger": {
+        "ja": "宮崎諒-amazuti-",
+        "romaji": "miyazaki ryou -amazuti-"
+      }
+    },
+    "officialUrl": "https://music.apple.com/jp/album/6774022149",
+    "creditSourceUrl": "https://www.youtube.com/watch?v=pMzh0ItT6vk"
+  },
+  {
+    "id": "aimai-appudeeto",
+    "title": {
+      "ja": "曖昧♡アップデート",
+      "romaji": "aimai ♡ appudeeto"
+    },
+    "artist": {
+      "ja": "Gleam Story・≠ME",
+      "romaji": "Gleam Story ・ ≠ME"
+    },
+    "releaseId": "2026-06-12-yankii-gekisenku-no-shitennou-ga-aidoruguruupu-ni-tenshou-shitara-vol-1",
+    "releaseTitle": {
+      "ja": "ヤンキー激戦区の四天王がアイドルグループに転生したら? vol.1",
+      "romaji": "yankii gekisenku no shitennou ga aidoruguruupu ni tensei shitara ? vol . 1"
+    },
+    "releaseType": "digital",
+    "releaseDate": "2026-06-12",
+    "trackNo": 2,
+    "trackType": "unit",
+    "coverUrl": "/covers/not-equal-me/yanten-vol1.jpg",
+    "coverSourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/bf/0b/dc/bf0bdc29-e152-7a61-d009-02473b72ffb8/NOPA-8835.jpg/1200x1200bb.jpg",
+    "memberIds": ["tanizaki-saya", "honda-miyuki", "ochiai-kirari", "ogi-hana"],
+    "visibility": "special",
+    "sourceStatus": "digital",
+    "sourceNote": "Official NEWS 7455 and Apple Music identify the 2026-06-12 vol.1 digital recording. King Records-provided track metadata names the performing unit and all three credit roles. The official King Records report explicitly names these unit members as singers of this song; NTV confirms the unit mapping.",
+    "ownershipEvidence": "verified-credits",
+    "tags": ["2026", "digital", "unit", "special"],
+    "credits": {
+      "lyricist": {
+        "ja": "指原莉乃",
+        "romaji": "Sashihara Rino"
+      },
+      "composer": {
+        "ja": "安部大希-amazuti-・宮崎諒-amazuti-",
+        "romaji": "Abe Daiki -amazuti- ・ miyazaki ryou -amazuti-"
+      },
+      "arranger": {
+        "ja": "宮崎諒-amazuti-",
+        "romaji": "miyazaki ryou -amazuti-"
+      }
+    },
+    "officialUrl": "https://music.apple.com/jp/album/6774022149",
+    "creditSourceUrl": "https://www.youtube.com/watch?v=nXJTDQ0KM6s"
+  },
+  {
+    "id": "d-o-a-dead-or-alive",
+    "title": {
+      "ja": "D-O-A(Dead or Alive)",
+      "romaji": "D-O-A(Dead or Alive )"
+    },
+    "artist": {
+      "ja": "Cry×Pan・≠ME",
+      "romaji": "Cry×Pan ・ ≠ME"
+    },
+    "releaseId": "2026-06-12-yankii-gekisenku-no-shitennou-ga-aidoruguruupu-ni-tenshou-shitara-vol-1",
+    "releaseTitle": {
+      "ja": "ヤンキー激戦区の四天王がアイドルグループに転生したら? vol.1",
+      "romaji": "yankii gekisenku no shitennou ga aidoruguruupu ni tensei shitara ? vol . 1"
+    },
+    "releaseType": "digital",
+    "releaseDate": "2026-06-12",
+    "trackNo": 3,
+    "trackType": "unit",
+    "coverUrl": "/covers/not-equal-me/yanten-vol1.jpg",
+    "coverSourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/bf/0b/dc/bf0bdc29-e152-7a61-d009-02473b72ffb8/NOPA-8835.jpg/1200x1200bb.jpg",
+    "memberIds": ["nagata-shiori", "kawaguchi-natsune", "kawanago-natsumi"],
+    "visibility": "special",
+    "sourceStatus": "digital",
+    "sourceNote": "Official NEWS 7455 and Apple Music identify the 2026-06-12 vol.1 digital recording. King Records-provided track metadata names the performing unit and all three credit roles. The official King Records report explicitly names these unit members as singers of this song; NTV confirms the unit mapping.",
+    "ownershipEvidence": "verified-credits",
+    "tags": ["2026", "digital", "unit", "special"],
+    "credits": {
+      "lyricist": {
+        "ja": "Yu-ki Kokubo",
+        "romaji": "Yu-ki Kokubo"
+      },
+      "composer": {
+        "ja": "東山智有-amazuti-",
+        "romaji": "Higashiyama Tomoare -amazuti-"
+      },
+      "arranger": {
+        "ja": "東山智有-amazuti-",
+        "romaji": "Higashiyama Tomoare -amazuti-"
+      }
+    },
+    "officialUrl": "https://music.apple.com/jp/album/6774022149",
+    "creditSourceUrl": "https://www.youtube.com/watch?v=ZId_7P1kfvE"
+  },
+  {
+    "id": "sukebanjanken",
+    "title": {
+      "ja": "スケバンジャンケン",
+      "romaji": "sukebanjanken"
+    },
+    "artist": {
+      "ja": "きゅん爆♡FOUR PRINCESS・≠ME",
+      "romaji": "Kyun-Baku FOUR PRINCESS ・ ≠ME"
+    },
+    "releaseId": "2026-06-12-yankii-gekisenku-no-shitennou-ga-aidoruguruupu-ni-tenshou-shitara-vol-1",
+    "releaseTitle": {
+      "ja": "ヤンキー激戦区の四天王がアイドルグループに転生したら? vol.1",
+      "romaji": "yankii gekisenku no shitennou ga aidoruguruupu ni tensei shitara ? vol . 1"
+    },
+    "releaseType": "digital",
+    "releaseDate": "2026-06-12",
+    "trackNo": 4,
+    "trackType": "unit",
+    "coverUrl": "/covers/not-equal-me/yanten-vol1.jpg",
+    "coverSourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/bf/0b/dc/bf0bdc29-e152-7a61-d009-02473b72ffb8/NOPA-8835.jpg/1200x1200bb.jpg",
+    "memberIds": [
+      "tomita-nanaka",
+      "sakurai-momo",
+      "suzuki-hitomi",
+      "kanisawa-moeko"
+    ],
+    "visibility": "special",
+    "sourceStatus": "digital",
+    "sourceNote": "Official NEWS 7455 and Apple Music identify the 2026-06-12 vol.1 digital recording. King Records-provided track metadata names the performing unit and all three credit roles. Member IDs follow the officially credited unit: NTV maps this song to 恋爆四姫 and explicitly identifies 恋爆四姫 / きゅん爆♡FOUR PRINCESS as these four members. This is a cross-source unit-membership mapping, not separately listed individual recording credits.",
+    "ownershipEvidence": "verified-credits",
+    "tags": ["2026", "digital", "unit", "special"],
+    "credits": {
+      "lyricist": {
+        "ja": "オークラ",
+        "romaji": "OKURA"
+      },
+      "composer": {
+        "ja": "敬也-amazuti-・GAK-amazuti-",
+        "romaji": "akiya -amazuti- ・ GAK-amazuti-"
+      },
+      "arranger": {
+        "ja": "敬也-amazuti-・GAK-amazuti-",
+        "romaji": "akiya -amazuti- ・ GAK-amazuti-"
+      }
+    },
+    "officialUrl": "https://music.apple.com/jp/album/6774022149",
+    "creditSourceUrl": "https://www.youtube.com/watch?v=xwkO_V7saXQ"
+  },
+  {
+    "id": "kaze-wo-utau",
+    "title": {
+      "ja": "風を唄う",
+      "romaji": "kaze wo utau"
+    },
+    "artist": {
+      "ja": "きゅん爆♡FOUR PRINCESS/≠ME",
+      "romaji": "Kyun-Baku FOUR PRINCESS / ≠ME"
+    },
+    "releaseId": "2026-08-14-yankii-gekisenku-no-shitennou-ga-aidoruguruupu-ni-tenshou-shitara-vol-3",
+    "releaseTitle": {
+      "ja": "ヤンキー激戦区の四天王がアイドルグループに転生したら？ vol.3",
+      "romaji": "yankii gekisenku no shitennou ga aidoruguruupu ni tensei shitara ? vol . 3"
+    },
+    "releaseType": "digital",
+    "releaseDate": "2026-08-14",
+    "trackNo": 1,
+    "trackType": "unit",
+    "coverUrl": "/covers/not-equal-me/kaze-wo-utau-first-release.jpg",
+    "coverSourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ee/1a/c1/ee1ac1c5-8dcd-cc0d-4121-536f26517e8b/NOPA-8838.jpg/1200x1200bb.jpg",
+    "memberIds": [
+      "tomita-nanaka",
+      "sakurai-momo",
+      "suzuki-hitomi",
+      "kanisawa-moeko"
+    ],
+    "visibility": "special",
+    "sourceStatus": "digital",
+    "sourceNote": "きゅん爆♡FOUR PRINCESS名義の劇中歌。血美怒薔薇ver.とは別の配信音源。",
+    "ownershipEvidence": "verified-artist",
+    "tags": ["2026", "digital", "special", "unit"],
+    "credits": {
+      "lyricist": {
+        "ja": "指原莉乃",
+        "romaji": "Sashihara Rino"
+      },
+      "composer": {
+        "ja": "敬也-amazuti-・宮崎諒-amazuti-",
+        "romaji": "akiya -amazuti- ・ miyazaki ryou -amazuti-"
+      },
+      "arranger": {
+        "ja": "宮崎諒-amazuti-",
+        "romaji": "miyazaki ryou -amazuti-"
+      }
+    },
+    "officialUrl": "https://not-equal-me.jp/news/detail/7664",
+    "creditSourceUrl": "https://www.qobuz.com/jp-ja/album/yankee-gekisen-ku-no-shitennou-ga-idol-group-ni-tensei-shitara-vol3-kyun-baku-four-princess-chimido-rose-not-equall-me/lmvztqloy0xn3"
+  },
+  {
+    "id": "koroshi-tee-koi-baku-shi-hime-ver",
+    "title": {
+      "ja": "殺してぇ 恋爆四姫ver.",
+      "romaji": "koroshitee Renbaku Shiki ver."
+    },
+    "artist": {
+      "ja": "恋爆四姫/≠ME",
+      "romaji": "Renbaku-Shiki / ≠ME"
+    },
+    "releaseId": "2026-08-19-yankii-gekisenku-no-shitennou-ga-aidoruguruupu-ni-tenshou-shitara",
+    "releaseTitle": {
+      "ja": "ヤンキー激戦区の四天王がアイドルグループに転生したら？",
+      "romaji": "yankii gekisenku no shitennou ga aidoruguruupu ni tensei shitara ?"
+    },
+    "releaseType": "album",
+    "releaseDate": "2026-08-19",
+    "trackNo": 10,
+    "trackType": "unit",
+    "coverUrl": "/covers/not-equal-me/koroshi-tee-koi-baku-shi-hime-ver-first-release.jpg",
+    "coverSourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/91/47/f3/9147f3b0-7b30-bc84-2313-929d88bb92af/NOPA-8593.jpg/1200x1200bb.jpg",
+    "memberIds": [
+      "tomita-nanaka",
+      "sakurai-momo",
+      "suzuki-hitomi",
+      "kanisawa-moeko"
+    ],
+    "visibility": "special",
+    "sourceStatus": "digital",
+    "sourceNote": "恋爆四姫名義のボーナストラック。公式告知が横浜アリーナ披露版と明記。血美怒薔薇名義の原曲とは別バージョン。",
+    "ownershipEvidence": "verified-artist",
+    "tags": ["2026", "digital", "special", "unit"],
+    "credits": {
+      "lyricist": {
+        "ja": "オークラ",
+        "romaji": "OKURA"
+      },
+      "composer": {
+        "ja": "敬也-amazuti-・宮崎諒-amazuti-",
+        "romaji": "akiya -amazuti- ・ miyazaki ryou -amazuti-"
+      },
+      "arranger": {
+        "ja": "宮崎諒-amazuti-",
+        "romaji": "miyazaki ryou -amazuti-"
+      }
+    },
+    "officialUrl": "https://not-equal-me.jp/news/detail/7665",
+    "creditSourceUrl": "https://www.qobuz.com/jp-ja/album/yankee-gekisen-ku-no-shitennou-ga-idol-group-ni-tenseishitara-not-equal-me/ibmv5lt9o9nf2"
   }
 ]

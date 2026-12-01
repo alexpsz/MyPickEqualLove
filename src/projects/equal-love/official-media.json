@@ -433,5 +433,15 @@
     "songId": "madamada-minor-mainacard",
     "sourceMode": "official-mv",
     "sourceUrl": "https://www.youtube.com/watch?v=93iIH0_e1QM"
+  },
+  {
+    "songId": "tokyo-gals",
+    "sourceMode": "official-art-track",
+    "sourceUrl": "https://www.youtube.com/watch?v=wtSP4X2dkVI"
+  },
+  {
+    "songId": "tsure-te-iku-yo-tsure-te-itte",
+    "sourceMode": "official-art-track",
+    "sourceUrl": "https://www.youtube.com/watch?v=-9lCumJUlBs"
   }
 ]
