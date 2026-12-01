@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "receiptId": "atlas-public-event-source-go-hold-v1",
-  "sourceCommit": "5fd511623fd452485eadc0424a029d421be64aee",
+  "sourceCommit": "07631dce8b28f48e7d3c3fa8f57ca2fcb9891077",
   "sourceRevisionAlgorithm": "sha256 of canonical UTF-8 atlas-public-source-revision-v1 input",
   "historicalBaseline": {
     "contractPath": "apps/atlas/src/contracts/baseline-receipt.ts",
@@ -41,22 +41,22 @@
   "evidenceFiles": [
     {
       "path": "scripts/atlas/evidence/equal-love-public-seed-approval.v1.json",
-      "sha256": "7359ebe49a9f055377305193b607a544dc1a9e1081f2b6fde9475d2a8787c308"
+      "sha256": "0dfa8bd57e027df2f0c89a6237a2266efe8b3a68ba7157f5478c2a5b12f82723"
     },
     {
       "path": "scripts/atlas/evidence/nearly-equal-joy-public-seed-approval.v1.json",
-      "sha256": "1316496a20508edfb0d9274ea29a51ff7084f4f524dbf6d152faa60566c71015"
+      "sha256": "ca87a63a108ec6d84396d3fb45662804f2a3408d9ca62413a918c97f922abb60"
     },
     {
       "path": "scripts/atlas/evidence/not-equal-me-public-seed-approval.v1.json",
-      "sha256": "69139f9943aac9f73fc5c53145822caa8e7c8d256c6c70bb09d87020aec0c3b0"
+      "sha256": "4060085d8988b4edc248baf41e12e3b7dfad2b761623d6f9fd29e8bf8fd617ac"
     }
   ],
   "seeds": [
     {
       "siteId": "equal-love",
       "sourcePath": "src/projects/equal-love/live-experiences.json",
-      "sourceSha256": "141c7ec0a53ff7f770b4f97ab977080c545e483502a3f10bfb739a7c8e462ccf",
+      "sourceSha256": "2f4f609fd7bf06d02d1ea643fe8ac86e383a4d7a99ec001ecff32359cd1335ea",
       "songsPath": "src/projects/equal-love/songs.json",
       "referencedSongProjectionSha256": "bc1d79be6a3f74afab6ab1766f3d5ebf0b015227201c72317e7b5911f08e2a06",
       "baselineCounts": {
@@ -128,7 +128,7 @@
     {
       "siteId": "nearly-equal-joy",
       "sourcePath": "src/projects/nearly-equal-joy/live-experiences.json",
-      "sourceSha256": "fe38418c78d3da0b07e3fd053f9b8c44efddc98657bf4029f09e43a7926ea464",
+      "sourceSha256": "6df191e9d5deab39395da5982ac6a39c71331313cf9742865d03ab20dc54b41b",
       "songsPath": "src/projects/nearly-equal-joy/songs.json",
       "referencedSongProjectionSha256": "67c8c04ec0b145a34767e4501e35461c01514cc24532590054d97d40cdb47464",
       "baselineCounts": {
@@ -193,7 +193,7 @@
     {
       "siteId": "not-equal-me",
       "sourcePath": "src/projects/not-equal-me/live-experiences.json",
-      "sourceSha256": "b99f7764e2429cbeb3e8c2d57d7248b41df9884c2c4e3a35d3cb05846589f7f6",
+      "sourceSha256": "24dfb4761fff9d6bf32108358ee76e671300afc6d5e023af43e91599f9f69689",
       "songsPath": "src/projects/not-equal-me/songs.json",
       "referencedSongProjectionSha256": "067b3e2c32f03f61d47453861837c675d2215f75e309d77f870b935aae3eecf8",
       "baselineCounts": {
@@ -258,6 +258,6 @@
   ],
   "historicalCatalog": {
     "path": "src/projects/live-events.json",
-    "sha256": "c15345bb214feacbf71e794d9f6037440395d502f4ca6e739ede1a7dcd67fe4f"
+    "sha256": "d86f05eff8ed5b3eee58d59a2bd7ee2a85278d90efb8cd1b8076d6291a01d637"
   }
 }
