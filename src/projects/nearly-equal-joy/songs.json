@@ -438,17 +438,17 @@
       "ja": "≒JOY",
       "romaji": "≒ JOY"
     },
-    "releaseId": "2024-01-17-kitto-zettai-zettai-cd-only-type-c-debyuu-kinen-tokubetsu-puraisu-ban",
+    "releaseId": "2023-09-06-sou-waseburikko-type-c",
     "releaseTitle": {
-      "ja": "きっと、絶対、絶対 [CD Only/Type C] (デビュー記念特別プライス盤)",
-      "romaji": "kitto , zettai , zettai [CD Only/Type C ] ( debyuu kinen tokubetsu puraisu ban )"
+      "ja": "「想わせぶりっこ」Type C",
+      "romaji": "( sou waseburikko ) Type C"
     },
-    "releaseType": "album",
-    "releaseDate": "2024-01-17",
-    "trackNo": 9,
-    "trackType": "album",
-    "coverUrl": "/covers/nearly-equal-joy/sono-saki-ha-iguzaruto.jpg",
-    "coverSourceUrl": "https://s3-aop.plusmember.jp/prod/public/yoani3rd/contents/discography/41aaebeb68f798917c53531c099a12e2.jpeg",
+    "releaseType": "single",
+    "releaseDate": "2023-09-06",
+    "trackNo": 2,
+    "trackType": "coupling",
+    "coverUrl": "/covers/nearly-equal-joy/sono-saki-ha-iguzaruto-first-release.jpg",
+    "coverSourceUrl": "https://aop-emtg-jp.s3.amazonaws.com/prod/public/notequalme/contents/information/c3e47419ae0ef28f75fe94038d361dfe.jpg",
     "memberIds": [
       "aida-jurii",
       "amano-konoa",
@@ -463,7 +463,7 @@
       "yamada-momoka",
       "yamano-arisu"
     ],
-    "tags": ["2024", "album"],
+    "tags": ["2023", "coupling", "single"],
     "credits": {
       "lyricist": {
         "ja": "指原莉乃",
@@ -478,7 +478,7 @@
         "romaji": "APAZZI"
       }
     },
-    "officialUrl": "https://nearly-equal-joy.jp/discography/detail/15/",
+    "officialUrl": "https://not-equal-me.jp/schedule/detail/3388",
     "creditSourceUrl": "https://www.uta-net.com/song/343119/"
   },
   {
@@ -1489,7 +1489,7 @@
     },
     "releaseId": "2026-08-05-samaatsuinteeru-cd-dvd-type-a",
     "releaseTitle": {
-      "ja": "サマーツインテール[CD+DVD/Type A]",
+      "ja": "サマーツインテール [CD+DVD/Type A]",
       "romaji": "samaatsuinteeru [CD+DVD/Type A ]"
     },
     "releaseType": "single",
@@ -1655,19 +1655,19 @@
       "ja": "≒JOY",
       "romaji": "≒ JOY"
     },
-    "releaseId": "2026-10-13-rockstar-sama-single",
+    "releaseId": "2026-11-25-rockstar-sama-cd-blu-ray-type-a",
     "releaseTitle": {
-      "ja": "ロックスター様 - Single",
-      "romaji": "rokku sutaa sama - Single"
+      "ja": "ロックスター様 [CD+Blu-ray/Type A]",
+      "romaji": "rokku sutaa sama [CD+Blu-ray/Type A]"
     },
-    "releaseType": "digital",
-    "releaseDate": "2026-10-13",
+    "releaseType": "single",
+    "releaseDate": "2026-11-25",
     "trackNo": 1,
     "trackType": "title",
-    "coverUrl": "/covers/nearly-equal-joy/rockstar-sama-first-release.jpg",
-    "coverSourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/1e/93/a4/1e93a40b-31cb-8b17-d55e-070a45c8d8b1/4547366858693.jpg/1200x1200bb.jpg",
+    "coverUrl": "/covers/nearly-equal-joy/rockstar-sama.jpg",
+    "coverSourceUrl": "https://s3-aop.plusmember.jp/prod/public/yoani3rd/contents/discography/322a436a4ff264cdf505bdc0feae3ddf.jpeg",
     "centerMemberIds": ["esumi-renon"],
-    "tags": ["2026", "digital", "title"],
+    "tags": ["2026", "single", "title"],
     "credits": {
       "lyricist": {
         "ja": "指原莉乃",
@@ -1682,10 +1682,10 @@
         "romaji": "Nakamura Ayumu ・ Saito Kanata"
       }
     },
-    "officialUrl": "https://music.apple.com/jp/album/6818482179",
+    "officialUrl": "https://nearly-equal-joy.jp/discography/detail/60/",
     "creditSourceUrl": "https://www.uta-net.com/song/401230/",
-    "sourceStatus": "digital",
-    "sourceNote": "The official advance release notice and linked single confirm October 13. Sony Music Labels identifies Esumi Renon as center. Individual studio vocal credits are unconfirmed.",
+    "sourceStatus": "released",
+    "sourceNote": "The official advance release was October 13. The November 25 Type A CD is the main release. Sony Music Labels identifies Esumi Renon as center. Individual studio vocal credits are unconfirmed.",
     "ownershipEvidence": "verified-credits"
   },
   {

@@ -67,6 +67,17 @@
         "coverUrl": "/covers/nearly-equal-joy/oozora-byun-to.jpg",
         "coverSourceUrl": "https://s3-aop.plusmember.jp/prod/public/equallove/contents/discography/f2bbdb530d11a3ffc88a21d2e4479d38.jpeg",
         "officialUrl": "https://equal-love.jp/discography/detail/81/"
+      },
+      "その先はイグザルト": {
+        "releaseId": "2023-09-06-sou-waseburikko-type-c",
+        "releaseTitle": "「想わせぶりっこ」Type C",
+        "releaseType": "single",
+        "releaseDate": "2023-09-06",
+        "trackNo": 2,
+        "trackType": "coupling",
+        "coverUrl": "/covers/nearly-equal-joy/sono-saki-ha-iguzaruto-first-release.jpg",
+        "coverSourceUrl": "https://aop-emtg-jp.s3.amazonaws.com/prod/public/notequalme/contents/information/c3e47419ae0ef28f75fe94038d361dfe.jpg",
+        "officialUrl": "https://not-equal-me.jp/schedule/detail/3388"
       }
     },
     "not-equal-me": {
@@ -137,20 +148,20 @@
           "releaseDate": "2026-08-04",
           "trackNo": 1,
           "trackType": "title",
-          "coverUrl": "/covers/equal-love/koi-hajimemashita.jpg",
+          "coverUrl": "/covers/equal-love/koi-hajimemashita-first-release.jpg",
           "coverSourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4c/e8/31/4ce831bc-d6ef-bd1d-ecb4-1768b26bffe3/4547366839838.jpg/1200x1200bb.jpg",
           "officialUrl": "https://music.apple.com/jp/album/%E6%81%8B-%E3%81%AF%E3%81%98%E3%82%81%E3%81%BE%E3%81%97%E3%81%9F-single/6792630528"
         },
         "primaryRelease": {
           "releaseId": "2026-08-26-koi-hajimemashita-cd-blu-ray-type-a",
-          "releaseTitle": "恋、はじめました。[CD+Blu-ray/Type A]",
+          "releaseTitle": "恋、はじめました。[CD+Blu-ray/Type-A]",
           "releaseType": "single",
           "releaseDate": "2026-08-26",
           "trackNo": 1,
           "trackType": "title",
-          "coverUrl": "/covers/equal-love/koi-hajimemashita.jpg",
-          "coverSourceUrl": "https://aop-emtg-jp.s3.amazonaws.com/prod/public/equallove/contents/information/1d404703e7f88ff29a22d8a24666caed.jpg",
-          "officialUrl": "https://equal-love.jp/news/detail/11815"
+          "coverUrl": "/covers/equal-love/koi-hajimemashita-primary.jpg",
+          "coverSourceUrl": "https://s3-aop.plusmember.jp/prod/public/equallove/contents/discography/0e4d531ed164f827a417b47103fb9f4d.jpeg",
+          "officialUrl": "https://equal-love.jp/discography/detail/144/"
         }
       }
     },
@@ -163,13 +174,13 @@
           "releaseDate": "2026-07-09",
           "trackNo": 1,
           "trackType": "title",
-          "coverUrl": "/covers/nearly-equal-joy/samaatsuinteeru.jpg",
+          "coverUrl": "/covers/nearly-equal-joy/samaatsuinteeru-first-release.jpg",
           "coverSourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/91/4e/fc/914efc95-ee99-9142-adb1-c44a6b537d46/4547366835076.jpg/1200x1200bb.jpg",
           "officialUrl": "https://music.apple.com/jp/album/%E3%82%B5%E3%83%9E%E3%83%BC%E3%83%84%E3%82%A4%E3%83%B3%E3%83%86%E3%83%BC%E3%83%AB-single/6784647186"
         },
         "primaryRelease": {
           "releaseId": "2026-08-05-samaatsuinteeru-cd-dvd-type-a",
-          "releaseTitle": "サマーツインテール[CD+DVD/Type A]",
+          "releaseTitle": "サマーツインテール [CD+DVD/Type A]",
           "releaseType": "single",
           "releaseDate": "2026-08-05",
           "trackNo": 1,
@@ -177,6 +188,30 @@
           "coverUrl": "/covers/nearly-equal-joy/samaatsuinteeru.jpg",
           "coverSourceUrl": "https://s3-aop.plusmember.jp/prod/public/yoani3rd/contents/discography/42ead484466f0b0f3c50b82fc564b345.jpeg",
           "officialUrl": "https://nearly-equal-joy.jp/discography/detail/52/"
+        }
+      },
+      "ロックスター様": {
+        "advanceRelease": {
+          "releaseId": "2026-10-13-rokkusutaa-sama-single",
+          "releaseTitle": "ロックスター様 - Single",
+          "releaseType": "digital",
+          "releaseDate": "2026-10-13",
+          "trackNo": 1,
+          "trackType": "title",
+          "coverUrl": "/covers/nearly-equal-joy/rockstar-sama-first-release.jpg",
+          "coverSourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/1e/93/a4/1e93a40b-31cb-8b17-d55e-070a45c8d8b1/4547366858693.jpg/1200x1200bb.jpg",
+          "officialUrl": "https://music.apple.com/jp/album/6818482179"
+        },
+        "primaryRelease": {
+          "releaseId": "2026-11-25-rockstar-sama-cd-blu-ray-type-a",
+          "releaseTitle": "ロックスター様 [CD+Blu-ray/Type A]",
+          "releaseType": "single",
+          "releaseDate": "2026-11-25",
+          "trackNo": 1,
+          "trackType": "title",
+          "coverUrl": "/covers/nearly-equal-joy/rockstar-sama.jpg",
+          "coverSourceUrl": "https://s3-aop.plusmember.jp/prod/public/yoani3rd/contents/discography/322a436a4ff264cdf505bdc0feae3ddf.jpeg",
+          "officialUrl": "https://nearly-equal-joy.jp/discography/detail/60/"
         }
       }
     }

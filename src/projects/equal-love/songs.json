@@ -3881,15 +3881,15 @@
     },
     "releaseId": "2026-08-26-koi-hajimemashita-cd-blu-ray-type-a",
     "releaseTitle": {
-      "ja": "恋、はじめました。[CD+Blu-ray/Type A]",
-      "romaji": "koi , hajimemashita . [CD+Blu-ray/Type A ]"
+      "ja": "恋、はじめました。[CD+Blu-ray/Type-A]",
+      "romaji": "koi , hajimemashita . [CD+Blu-ray/Type-A ]"
     },
     "releaseType": "single",
     "releaseDate": "2026-08-26",
     "trackNo": 1,
     "trackType": "title",
-    "coverUrl": "/covers/equal-love/koi-hajimemashita.jpg",
-    "coverSourceUrl": "https://aop-emtg-jp.s3.amazonaws.com/prod/public/equallove/contents/information/1d404703e7f88ff29a22d8a24666caed.jpg",
+    "coverUrl": "/covers/equal-love/koi-hajimemashita-primary.jpg",
+    "coverSourceUrl": "https://s3-aop.plusmember.jp/prod/public/equallove/contents/discography/0e4d531ed164f827a417b47103fb9f4d.jpeg",
     "memberIds": [
       "otani-emiri",
       "oba-hana",
@@ -3903,7 +3903,7 @@
       "yamamoto-anna"
     ],
     "tags": ["2026", "single", "title"],
-    "officialUrl": "https://equal-love.jp/news/detail/11815",
+    "officialUrl": "https://equal-love.jp/discography/detail/144/",
     "credits": {
       "lyricist": {
         "ja": "指原莉乃",

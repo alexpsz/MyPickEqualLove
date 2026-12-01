@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 import sys
 import unittest
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -577,7 +579,7 @@ class DiscographyMergeTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Same-day commercial release conflict"):
             SYNC.apply_release_provenance_overrides(config, conflicting)
 
-    def test_release_campaign_uses_advance_until_primary_release_date(self) -> None:
+    def test_release_campaign_uses_primary_bundle_from_release_day(self) -> None:
         config = SYNC.build_equal_love_config()
         transition = config.release_campaign_transitions["恋、はじめました。"]
         existing_song = {
@@ -633,23 +635,68 @@ class DiscographyMergeTests(unittest.TestCase):
             existing_song,
             official_songs[key],
         )
-        future_official_songs: dict[str, dict] = {}
+        for today, stage in (
+            (date(2026, 8, 25), "advanceRelease"),
+            (date(2026, 8, 26), "primaryRelease"),
+            (date(2027, 1, 1), "primaryRelease"),
+        ):
+            with self.subTest(today=today):
+                future_official_songs: dict[str, dict] = {}
+                SYNC.apply_release_campaign_transitions(
+                    config, future_official_songs, {key: advance_song},
+                    today=today,
+                )
+                merged_song = SYNC.merge_existing_song_update(
+                    advance_song, future_official_songs[key],
+                )
+                self.assertEqual(
+                    SYNC.release_provenance_bundle(merged_song), transition[stage],
+                )
+                self.assertEqual(merged_song["credits"], advance_song["credits"])
+                self.assertEqual(
+                    merged_song["tags"],
+                    ["2026", transition[stage]["releaseType"], "title"],
+                )
+
+        earlier_song = {**existing_song, "releaseDate": "2026-08-01"}
+        with self.assertRaisesRegex(RuntimeError, "replace earlier commercial release"):
+            SYNC.apply_release_campaign_transitions(
+                config, {key: existing_song}, {key: earlier_song},
+                today=date(2026, 8, 26),
+            )
+
+    def test_primary_campaign_reuses_an_existing_release_id(self) -> None:
+        config = SYNC.build_nearly_equal_joy_config()
+        title = "ロックスター様"
+        transition = config.release_campaign_transitions[title]
+        config = replace(config, release_campaign_transitions={title: transition})
+        existing = {
+            SYNC.title_key(song["title"]["ja"], config): song
+            for song in json.loads(config.songs_path.read_text(encoding="utf-8"))
+        }
+        key = SYNC.title_key(title, config)
+        advance = transition["advanceRelease"]
+        existing[key] = {
+            **existing[key],
+            **advance,
+            "releaseTitle": SYNC.localized(advance["releaseTitle"]),
+        }
+        with self.assertRaisesRegex(RuntimeError, "releaseId mismatch"):
+            SYNC.apply_release_campaign_transitions(
+                config, {}, {key: existing[key]}, today=date(2026, 11, 25),
+            )
+
+        official: dict[str, dict] = {}
         SYNC.apply_release_campaign_transitions(
-            config,
-            future_official_songs,
-            {key: advance_song},
-            today=date(2026, 8, 26),
+            config, official, existing, today=date(2026, 11, 25),
         )
-        primary_song = SYNC.merge_existing_song_update(
-            advance_song,
-            future_official_songs[key],
-        )
-        self.assertEqual(primary_song["releaseDate"], "2026-08-26")
-        self.assertEqual(primary_song["releaseType"], "single")
-        self.assertEqual(
-            primary_song["officialUrl"],
-            transition["primaryRelease"]["officialUrl"],
-        )
+        primary = transition["primaryRelease"]
+        with patch.object(SYNC, "download_cover", return_value=primary["coverUrl"]):
+            materialized = SYNC.materialize_release_provenance(
+                config, existing[key], official[key], existing[key]["id"],
+            )
+        merged = SYNC.merge_existing_song_update(existing[key], materialized)
+        self.assertEqual(SYNC.release_provenance_bundle(merged), primary)
 
     def test_earlier_commercial_provenance_replaces_the_whole_bundle(self) -> None:
         existing = {
@@ -1235,6 +1282,55 @@ class DiscographyMergeTests(unittest.TestCase):
             allow_redirects=False,
         )
         redirect.close.assert_called_once()
+
+    def test_materialized_release_uses_its_validated_local_cover_path(self) -> None:
+        config = SYNC.build_equal_love_config()
+        bundle = config.release_campaign_transitions["恋、はじめました。"]["advanceRelease"]
+        candidate = {
+            **bundle, "title": {"ja": "恋、はじめました。"},
+            "releaseTitle": SYNC.localized(bundle["releaseTitle"]),
+            "_releaseCampaignTransition": True,
+        }
+        existing = {
+            **candidate,
+            "id": "koi-hajimemashita",
+            "coverSourceUrl": "https://equal-love.jp/old-cover.jpg",
+        }
+        with patch.object(SYNC, "download_cover", return_value=bundle["coverUrl"]) as download:
+            result = SYNC.materialize_release_provenance(config, existing, candidate, existing["id"])
+        self.assertEqual(result["coverUrl"], bundle["coverUrl"])
+        download.assert_called_once_with(
+            config, bundle["coverSourceUrl"], "koi-hajimemashita-first-release", refresh=True,
+        )
+        for path in (
+            "/covers/equal-love/../wrong.jpg", "/covers/not-equal-me/wrong.jpg",
+            "C:/wrong.jpg", "/covers/equal-love/nested/wrong.jpg",
+        ):
+            with self.subTest(path=path), patch.object(SYNC, "download_cover") as download:
+                with self.assertRaisesRegex(RuntimeError, "local cover path"):
+                    SYNC.materialize_release_provenance(config, existing, {**candidate, "coverUrl": path}, existing["id"])
+                download.assert_not_called()
+
+    def test_refresh_pins_separate_cover_without_changing_shared_artwork(self) -> None:
+        encoded = io.BytesIO()
+        SYNC.Image.new("RGB", (4, 4), "red").save(encoded, "PNG")
+        response = Mock(content=encoded.getvalue())
+        with TemporaryDirectory() as directory, patch.object(SYNC, "ROOT", Path(directory)), patch.object(
+            SYNC, "get_trusted_cover_response", return_value=response,
+        ):
+            old_url = SYNC.download_cover(self.config, "https://equal-love.jp/cover.jpg", "shared-cd")
+            old_path = Path(directory) / "public" / old_url.lstrip("/")
+            before = old_path.read_bytes()
+            new_url = SYNC.download_cover(self.config, "https://equal-love.jp/cover.jpg", "first-release", refresh=True)
+            self.assertEqual(new_url, "/covers/equal-love/first-release.jpg")
+            new_path = Path(directory) / "public" / new_url.lstrip("/")
+            self.assertEqual(new_path.read_bytes(), before)
+            changed = io.BytesIO()
+            SYNC.Image.new("RGB", (4, 4), "blue").save(changed, "PNG")
+            response.content = changed.getvalue()
+            SYNC.download_cover(self.config, "https://equal-love.jp/new-cover.jpg", "first-release", refresh=True)
+            self.assertNotEqual(new_path.read_bytes(), before)
+            self.assertEqual(old_path.read_bytes(), before)
 
 
 class CreditRegistryTests(unittest.TestCase):

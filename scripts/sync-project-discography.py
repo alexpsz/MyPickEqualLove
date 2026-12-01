@@ -275,13 +275,6 @@ def load_release_campaign_transitions(
             raise RuntimeError(
                 f"Advance release must precede primary release for {project_id}: {title}",
             )
-        if (
-            transition["advanceRelease"]["coverUrl"]
-            != transition["primaryRelease"]["coverUrl"]
-        ):
-            raise RuntimeError(
-                f"Release campaign coverUrl must stay stable for {project_id}: {title}",
-            )
     return transitions
 
 
@@ -1166,6 +1159,12 @@ def validate_release_provenance_candidate(
             f"Invalid commercial release date {candidate.get('releaseDate')!r}",
         ) from exc
     validate_commercial_release_source(candidate["officialUrl"])
+    cover_url = candidate.get("coverUrl")
+    if cover_url is not None and not re.fullmatch(
+        rf"/covers/{re.escape(config.project_id)}/[a-z0-9-]+\.jpg",
+        str(cover_url),
+    ):
+        raise RuntimeError(f"Invalid commercial-release local cover path: {cover_url}")
     if not is_trusted_cover_url(config, candidate["coverSourceUrl"]):
         raise RuntimeError(
             "Refusing untrusted commercial-release cover URL: "
@@ -1262,7 +1261,7 @@ def download_cover(
     except Exception as exc:
         raise RuntimeError(f"Invalid cover image from {source_url}") from exc
 
-    if refresh_existing_destination:
+    if refresh:
         destination.write_bytes(cover_bytes)
         return f"/covers/{config.project_id}/{destination.name}"
 
@@ -1482,13 +1481,10 @@ def select_release_campaign_bundle(
     transition: dict[str, dict[str, object]],
     today: date,
 ) -> dict[str, object]:
-    primary_release = transition["primaryRelease"]
-    primary_date = date.fromisoformat(str(primary_release["releaseDate"]))
-    return (
-        transition["advanceRelease"]
-        if today < primary_date
-        else primary_release
-    )
+    """Switch a verified same-campaign bundle on the Japanese primary release date."""
+    primary = transition["primaryRelease"]
+    primary_date = date.fromisoformat(str(primary["releaseDate"]))
+    return transition["advanceRelease"] if today < primary_date else primary
 
 
 def apply_release_campaign_transitions(
@@ -1501,11 +1497,10 @@ def apply_release_campaign_transitions(
     effective_date = today or current_catalog_date()
     for title, transition in config.release_campaign_transitions.items():
         key = title_key(title, config)
+        existing_song = existing_by_key.get(key)
         song = official_songs.get(key)
-        if song is None:
-            existing_song = existing_by_key.get(key)
-            if existing_song is not None:
-                song = catalog_anchor_release_candidate(existing_song)
+        if song is None and existing_song is not None:
+            song = catalog_anchor_release_candidate(existing_song)
         if song is None:
             raise RuntimeError(
                 f"Release campaign title was neither rediscovered nor anchored "
@@ -1531,16 +1526,24 @@ def apply_release_campaign_transitions(
                 f"{stage_candidate['releaseDate']}-"
                 f"{stage_candidate['releaseTitle']['ja']}",
             )
-            if stage_candidate["releaseId"] != derived_release_id:
+            if stage_candidate["releaseId"] != derived_release_id and not any(
+                existing.get("releaseId") == stage_candidate["releaseId"]
+                and normalize(existing.get("releaseTitle", {}).get("ja"))
+                == normalize(stage_candidate["releaseTitle"]["ja"])
+                and all(
+                    existing.get(field) == stage_candidate[field]
+                    for field in (
+                        "releaseDate", "releaseType", "officialUrl", "coverSourceUrl",
+                    )
+                )
+                for existing in existing_by_key.values()
+            ):
                 raise RuntimeError(
                     f"Release campaign releaseId mismatch for {config.project_id}: "
                     f"{title} {stage}",
                 )
 
-        selected_bundle = select_release_campaign_bundle(
-            transition,
-            effective_date,
-        )
+        selected_bundle = select_release_campaign_bundle(transition, effective_date)
         candidate = {
             **song,
             "releaseId": selected_bundle["releaseId"],
@@ -1554,6 +1557,14 @@ def apply_release_campaign_transitions(
             "officialUrl": selected_bundle["officialUrl"],
             "_releaseCampaignTransition": True,
         }
+        advance_date = str(transition["advanceRelease"]["releaseDate"])
+        for known_song in (song, existing_song or {}):
+            known_date = normalize(known_song.get("releaseDate"))
+            if known_date and known_date < advance_date:
+                raise RuntimeError(
+                    f"Release campaign for {config.project_id}: {title} must not "
+                    f"replace earlier commercial release {known_date}",
+                )
         if (
             candidate["releaseDate"] == song.get("releaseDate")
             and rediscovered_release_provenance_bundle(candidate)
@@ -2163,28 +2174,33 @@ def materialize_release_provenance(
     ):
         return scraped_song
     validate_release_provenance_candidate(config, scraped_song)
+    expected_cover_url = scraped_song.get("coverUrl")
+    cover_id = Path(expected_cover_url).stem if expected_cover_url else song_id
     cover_url = download_cover(
         config,
         scraped_song["coverSourceUrl"],
-        song_id,
+        cover_id,
         refresh=True,
     )
     derived_release_id = slugify(
         f"{scraped_song['releaseDate']}-{scraped_song['releaseTitle']['ja']}",
     )
     expected_release_id = scraped_song.get("releaseId")
-    if expected_release_id and expected_release_id != derived_release_id:
+    if (
+        not is_campaign_transition
+        and expected_release_id
+        and expected_release_id != derived_release_id
+    ):
         raise RuntimeError(
             f"Commercial releaseId mismatch for {existing_song.get('id')}",
         )
-    expected_cover_url = scraped_song.get("coverUrl")
     if expected_cover_url and expected_cover_url != cover_url:
         raise RuntimeError(
             f"Commercial coverUrl mismatch for {existing_song.get('id')}",
         )
     return {
         **scraped_song,
-        "releaseId": derived_release_id,
+        "releaseId": expected_release_id if is_campaign_transition else derived_release_id,
         "coverUrl": cover_url,
     }
 
