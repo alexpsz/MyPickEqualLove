@@ -4,14 +4,14 @@
   "storefront": "JP",
   "artistId": 1477023494,
   "snapshotRunId": "itunes-jp-2026-08-24",
-  "coverageNote": "The frozen artist lookup produced 59/62 exact-title matches, equal to the historical 59/62 observation. Human review added the shared トリプルデート candidate, so matchedSongCount is 60; Apple catalog coverage is informational and not an acceptance constant.",
-  "catalogSongCount": 62,
-  "matchedSongCount": 60,
-  "approvedSongCount": 60,
+  "coverageNote": "The frozen artist lookup produced 59/62 exact-title matches, equal to the historical 59/62 observation. Human review added the shared トリプルデート candidate, so matchedSongCount is 60; Apple catalog coverage is informational and not an acceptance constant. The 2026-12-01 additions were verified by exact JP release lookups.",
+  "catalogSongCount": 63,
+  "matchedSongCount": 61,
+  "approvedSongCount": 61,
   "needsReviewCount": 2,
   "candidateCountDistribution": {
     "0": 2,
-    "1": 45,
+    "1": 46,
     "2": 13,
     "3": 2
   },
@@ -1516,6 +1516,28 @@
       "selectedTrackId": 6779158418,
       "needsReview": false,
       "reviewNote": "Human-reviewed: the exact-title Apple candidate and local release metadata agree."
+    },
+    {
+      "songId": "nanashi-no-cinderella",
+      "title": "名無しのシンデレラ",
+      "normalizedTitle": "名無しのシンデレラ",
+      "candidateCount": 1,
+      "candidates": [
+        {
+          "trackId": 6825165589,
+          "trackName": "名無しのシンデレラ",
+          "collectionId": 6825165588,
+          "collectionName": "名無しのシンデレラ - Single",
+          "releaseDate": "2026-11-04T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d2/fe/60/d2fe6074-d8e4-e813-65cf-2040f2fe5d34/mzaf_5419599329316193700.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E5%90%8D%E7%84%A1%E3%81%97%E3%81%AE%E3%82%B7%E3%83%B3%E3%83%87%E3%83%AC%E3%83%A9/6825165588?i=6825165589&uo=4"
+        }
+      ],
+      "rankedTrackIds": [6825165589],
+      "suggestedTrackId": 6825165589,
+      "selectedTrackId": 6825165589,
+      "needsReview": false,
+      "reviewNote": "Verified against the official Japan-storefront release, including artist, title, track number and preview."
     }
   ]
 }

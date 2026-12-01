@@ -467,6 +467,51 @@
       "sourceAuthority": "official",
       "sourceNotes": "Official full-length MV on the ≒JOY official channel.",
       "qaFlags": []
+    },
+    {
+      "songId": "rockstar-sama",
+      "title": "ロックスター様",
+      "sourceMode": "official-mv",
+      "sourceUrl": "https://www.youtube.com/watch?v=oRNQ5SLAnjA",
+      "videoId": "oRNQ5SLAnjA",
+      "videoTitle": "≒JOY（ニアリーイコールジョイ）/ 6th Single 表題曲 『ロックスター様』 【MV full】",
+      "channelId": "UC_qmQbqvW6UES3NT780l2Pg",
+      "channelTitle": "NEARLY EQUAL JOY ニアリーイコールジョイ 公式チャンネル",
+      "durationSeconds": 263,
+      "clipScope": "single-song",
+      "sourceAuthority": "official",
+      "sourceNotes": "The official artist channel identifies this as the full single-song music video.",
+      "qaFlags": []
+    },
+    {
+      "songId": "donna-kimi-mo-donna-yoru-mo",
+      "title": "どんな君も どんな夜も",
+      "sourceMode": "official-mv",
+      "sourceUrl": "https://www.youtube.com/watch?v=kdwmYsFF1tc",
+      "videoId": "kdwmYsFF1tc",
+      "videoTitle": "≒JOY（ニアリーイコールジョイ）/ 6th Single c/w『どんな君も どんな夜も』【MV full】",
+      "channelId": "UC_qmQbqvW6UES3NT780l2Pg",
+      "channelTitle": "NEARLY EQUAL JOY ニアリーイコールジョイ 公式チャンネル",
+      "durationSeconds": 219,
+      "clipScope": "single-song",
+      "sourceAuthority": "official",
+      "sourceNotes": "The official artist channel identifies this as the full single-song music video.",
+      "qaFlags": []
+    },
+    {
+      "songId": "hissatsu-winku-gaaru",
+      "title": "必殺ウインクガール",
+      "sourceMode": "official-mv",
+      "sourceUrl": "https://www.youtube.com/watch?v=wrl8FpW6xMA",
+      "videoId": "wrl8FpW6xMA",
+      "videoTitle": "≒JOY（ニアリーイコールジョイ）/ 6th Single c/w『必殺ウインクガール』【MV full】",
+      "channelId": "UC_qmQbqvW6UES3NT780l2Pg",
+      "channelTitle": "NEARLY EQUAL JOY ニアリーイコールジョイ 公式チャンネル",
+      "durationSeconds": 218,
+      "clipScope": "single-song",
+      "sourceAuthority": "official",
+      "sourceNotes": "The official artist channel identifies this as the full single-song music video.",
+      "qaFlags": []
     }
   ]
 }

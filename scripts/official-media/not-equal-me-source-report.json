@@ -4,7 +4,7 @@
   "experienceId": "standard-top10",
   "catalog": {
     "sourcePath": "src/projects/not-equal-me/songs.json",
-    "songCount": 62
+    "songCount": 63
   },
   "channelAllowlist": [
     {
@@ -1014,6 +1014,22 @@
       "sourceAuthority": "official",
       "sourceNotes": "Official channel page identifies this as a single-song music video.",
       "qaFlags": []
+    },
+    {
+      "songId": "nanashi-no-cinderella",
+      "title": "名無しのシンデレラ",
+      "status": "VERIFIED",
+      "sourceMode": "official-live",
+      "sourceUrl": "https://www.youtube.com/watch?v=rrGQZLnJTfk",
+      "videoId": "rrGQZLnJTfk",
+      "videoTitle": "≠ME（ノットイコールミー）/ 名無しのシンデレラ -from ≠ME 特別公演 2026 at 京王アリーナTOKYO-【LIVE full】",
+      "channelId": "UCBmvHfXdGCvi_b6lFeU-E1Q",
+      "channelTitle": "NOT EQUAL ME ノットイコールミー 公式チャンネル",
+      "durationSeconds": 219,
+      "clipScope": "single-song",
+      "sourceAuthority": "official",
+      "sourceNotes": "The official artist channel identifies this as the full single-song live performance from the 2026 special concert.",
+      "qaFlags": []
     }
   ],
   "unresolved": [],
@@ -1037,14 +1053,14 @@
     }
   ],
   "summary": {
-    "catalogSongCount": 62,
-    "verifiedCount": 62,
+    "catalogSongCount": 63,
+    "verifiedCount": 63,
     "unresolvedCount": 0,
     "sourceModes": {
       "official-mv": 61,
       "official-art-track": 0,
       "official-dance": 0,
-      "official-live": 1
+      "official-live": 2
     }
   }
 }

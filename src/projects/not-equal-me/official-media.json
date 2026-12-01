@@ -308,5 +308,10 @@
     "songId": "summer-haze",
     "sourceMode": "official-mv",
     "sourceUrl": "https://www.youtube.com/watch?v=iIcpiUg_7NQ"
+  },
+  {
+    "songId": "nanashi-no-cinderella",
+    "sourceMode": "official-live",
+    "sourceUrl": "https://www.youtube.com/watch?v=rrGQZLnJTfk"
   }
 ]

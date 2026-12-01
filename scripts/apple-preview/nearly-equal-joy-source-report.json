@@ -4,14 +4,14 @@
   "storefront": "JP",
   "artistId": 1631260593,
   "snapshotRunId": "itunes-jp-2026-08-24",
-  "coverageNote": "The frozen artist lookup produced 30/31 exact-title matches, equal to the historical 30/31 observation. Human review added the shared トリプルデート candidate, so matchedSongCount is 31; Apple catalog coverage is informational and not an acceptance constant.",
-  "catalogSongCount": 31,
-  "matchedSongCount": 31,
-  "approvedSongCount": 31,
+  "coverageNote": "The frozen artist lookup produced 30/31 exact-title matches, equal to the historical 30/31 observation. Human review added the shared トリプルデート candidate, so matchedSongCount is 31; Apple catalog coverage is informational and not an acceptance constant. The 2026-12-01 additions were verified by exact JP release lookups.",
+  "catalogSongCount": 34,
+  "matchedSongCount": 34,
+  "approvedSongCount": 34,
   "needsReviewCount": 0,
   "candidateCountDistribution": {
-    "1": 21,
-    "2": 10
+    "1": 23,
+    "2": 11
   },
   "unmatchedSongIds": [],
   "songs": [
@@ -786,6 +786,81 @@
       "selectedTrackId": 6794313668,
       "needsReview": false,
       "reviewNote": "Human-reviewed: the exact-title Apple candidate and local release metadata agree."
+    },
+    {
+      "songId": "rockstar-sama",
+      "title": "ロックスター様",
+      "normalizedTitle": "ロックスター様",
+      "candidateCount": 2,
+      "candidates": [
+        {
+          "trackId": 6818482182,
+          "trackName": "ロックスター様",
+          "collectionId": 6818482179,
+          "collectionName": "ロックスター様 - Single",
+          "releaseDate": "2026-10-13T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/de/98/59/de9859fd-272a-2fee-8df7-566b4d4fd412/mzaf_13413933975716740668.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E3%83%AD%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%BC%E6%A7%98/6818482179?i=6818482182&uo=4"
+        },
+        {
+          "trackId": 6833827074,
+          "trackName": "ロックスター様",
+          "collectionId": 6833826792,
+          "collectionName": "ロックスター様 - EP",
+          "releaseDate": "2026-10-13T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/80/30/f2/8030f21d-b367-d213-ee0a-53c33dd603c7/mzaf_2623641875559675124.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E3%83%AD%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%BC%E6%A7%98/6833826792?i=6833827074&uo=4"
+        }
+      ],
+      "rankedTrackIds": [6818482182, 6833827074],
+      "suggestedTrackId": 6818482182,
+      "selectedTrackId": 6818482182,
+      "needsReview": false,
+      "reviewNote": "Verified the advance digital single as the first release; the later EP also contains the same title."
+    },
+    {
+      "songId": "donna-kimi-mo-donna-yoru-mo",
+      "title": "どんな君も どんな夜も",
+      "normalizedTitle": "どんな君もどんな夜も",
+      "candidateCount": 1,
+      "candidates": [
+        {
+          "trackId": 6833827082,
+          "trackName": "どんな君も どんな夜も",
+          "collectionId": 6833826792,
+          "collectionName": "ロックスター様 - EP",
+          "releaseDate": "2026-11-25T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/73/a0/1f/73a01f1f-ea5a-1c96-51d9-5e758d55a072/mzaf_3314840917979890755.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E3%81%A9%E3%82%93%E3%81%AA%E5%90%9B%E3%82%82-%E3%81%A9%E3%82%93%E3%81%AA%E5%A4%9C%E3%82%82/6833826792?i=6833827082&uo=4"
+        }
+      ],
+      "rankedTrackIds": [6833827082],
+      "suggestedTrackId": 6833827082,
+      "selectedTrackId": 6833827082,
+      "needsReview": false,
+      "reviewNote": "Verified against the official Japan-storefront release, including artist, title, track number and preview."
+    },
+    {
+      "songId": "hissatsu-winku-gaaru",
+      "title": "必殺ウインクガール",
+      "normalizedTitle": "必殺ウインクガール",
+      "candidateCount": 1,
+      "candidates": [
+        {
+          "trackId": 6833827084,
+          "trackName": "必殺ウインクガール",
+          "collectionId": 6833826792,
+          "collectionName": "ロックスター様 - EP",
+          "releaseDate": "2026-11-25T12:00:00Z",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/cf/28/3f/cf283fef-d06f-24c2-47d9-ef5d53be470b/mzaf_10699418101309231289.plus.aac.p.m4a",
+          "trackViewUrl": "https://music.apple.com/jp/album/%E5%BF%85%E6%AE%BA%E3%82%A6%E3%82%A4%E3%83%B3%E3%82%AF%E3%82%AC%E3%83%BC%E3%83%AB/6833826792?i=6833827084&uo=4"
+        }
+      ],
+      "rankedTrackIds": [6833827084],
+      "suggestedTrackId": 6833827084,
+      "selectedTrackId": 6833827084,
+      "needsReview": false,
+      "reviewNote": "Verified against the official Japan-storefront release, including artist, title, track number and preview."
     }
   ]
 }

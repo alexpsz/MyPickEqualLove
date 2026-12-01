@@ -201,14 +201,32 @@
       "title": "夏はジュエリー",
       "status": "VERIFIED",
       "sourceMode": "official-mv"
+    },
+    {
+      "songId": "rockstar-sama",
+      "title": "ロックスター様",
+      "status": "VERIFIED",
+      "sourceMode": "official-mv"
+    },
+    {
+      "songId": "donna-kimi-mo-donna-yoru-mo",
+      "title": "どんな君も どんな夜も",
+      "status": "VERIFIED",
+      "sourceMode": "official-mv"
+    },
+    {
+      "songId": "hissatsu-winku-gaaru",
+      "title": "必殺ウインクガール",
+      "status": "VERIFIED",
+      "sourceMode": "official-mv"
     }
   ],
   "statusCounts": {
-    "VERIFIED": 31,
+    "VERIFIED": 34,
     "UNRESOLVED": 0
   },
   "modeCounts": {
-    "official-mv": 30,
+    "official-mv": 33,
     "official-live": 1
   },
   "duplicateChecks": {

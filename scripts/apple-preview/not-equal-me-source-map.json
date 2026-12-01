@@ -871,6 +871,20 @@
       "candidateCount": 1,
       "needsReview": false,
       "reviewNote": "Human-reviewed: the exact-title Apple candidate and local release metadata agree."
+    },
+    {
+      "songId": "nanashi-no-cinderella",
+      "title": "名無しのシンデレラ",
+      "trackId": 6825165589,
+      "trackName": "名無しのシンデレラ",
+      "collectionId": 6825165588,
+      "collectionName": "名無しのシンデレラ - Single",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d2/fe/60/d2fe6074-d8e4-e813-65cf-2040f2fe5d34/mzaf_5419599329316193700.plus.aac.p.m4a",
+      "trackViewUrl": "https://music.apple.com/jp/album/%E5%90%8D%E7%84%A1%E3%81%97%E3%81%AE%E3%82%B7%E3%83%B3%E3%83%87%E3%83%AC%E3%83%A9/6825165588?i=6825165589&uo=4",
+      "matchMethod": "exact-normalized-title",
+      "candidateCount": 1,
+      "needsReview": false,
+      "reviewNote": "Verified against the official Japan-storefront release, including artist, title, track number and preview."
     }
   ]
 }

@@ -153,5 +153,20 @@
     "songId": "natsu-ha-juerii",
     "sourceMode": "official-mv",
     "sourceUrl": "https://www.youtube.com/watch?v=kIm4dcF6XDY"
+  },
+  {
+    "songId": "rockstar-sama",
+    "sourceMode": "official-mv",
+    "sourceUrl": "https://www.youtube.com/watch?v=oRNQ5SLAnjA"
+  },
+  {
+    "songId": "donna-kimi-mo-donna-yoru-mo",
+    "sourceMode": "official-mv",
+    "sourceUrl": "https://www.youtube.com/watch?v=kdwmYsFF1tc"
+  },
+  {
+    "songId": "hissatsu-winku-gaaru",
+    "sourceMode": "official-mv",
+    "sourceUrl": "https://www.youtube.com/watch?v=wrl8FpW6xMA"
   }
 ]

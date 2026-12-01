@@ -932,6 +932,21 @@
       "sourceAuthority": "official",
       "sourceNotes": "Official channel page identifies this as a single-song music video.",
       "qaFlags": []
+    },
+    {
+      "songId": "nanashi-no-cinderella",
+      "title": "名無しのシンデレラ",
+      "sourceMode": "official-live",
+      "sourceUrl": "https://www.youtube.com/watch?v=rrGQZLnJTfk",
+      "videoId": "rrGQZLnJTfk",
+      "videoTitle": "≠ME（ノットイコールミー）/ 名無しのシンデレラ -from ≠ME 特別公演 2026 at 京王アリーナTOKYO-【LIVE full】",
+      "channelId": "UCBmvHfXdGCvi_b6lFeU-E1Q",
+      "channelTitle": "NOT EQUAL ME ノットイコールミー 公式チャンネル",
+      "durationSeconds": 219,
+      "clipScope": "single-song",
+      "sourceAuthority": "official",
+      "sourceNotes": "The official artist channel identifies this as the full single-song live performance from the 2026 special concert.",
+      "qaFlags": []
     }
   ]
 }

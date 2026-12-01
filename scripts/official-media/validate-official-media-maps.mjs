@@ -26,7 +26,7 @@ const MAP_ENTRY_KEYS = [
 const PROJECTS = [
   {
     projectId: "nearly-equal-joy",
-    expectedSongCount: 31,
+    expectedSongCount: 34,
     catalogPath: new URL(
       "../../src/projects/nearly-equal-joy/songs.json",
       import.meta.url,
@@ -39,7 +39,7 @@ const PROJECTS = [
   },
   {
     projectId: "not-equal-me",
-    expectedSongCount: 62,
+    expectedSongCount: 63,
     catalogPath: new URL(
       "../../src/projects/not-equal-me/songs.json",
       import.meta.url,
