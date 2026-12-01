@@ -1644,5 +1644,134 @@
     "creditSourceUrl": "https://www.uta-net.com/song/397246/",
     "sourceStatus": "released",
     "ownershipEvidence": "verified-credits"
+  },
+  {
+    "id": "rockstar-sama",
+    "title": {
+      "ja": "ロックスター様",
+      "romaji": "rokku sutaa sama"
+    },
+    "artist": {
+      "ja": "≒JOY",
+      "romaji": "≒ JOY"
+    },
+    "releaseId": "2026-10-13-rockstar-sama-single",
+    "releaseTitle": {
+      "ja": "ロックスター様 - Single",
+      "romaji": "rokku sutaa sama - Single"
+    },
+    "releaseType": "digital",
+    "releaseDate": "2026-10-13",
+    "trackNo": 1,
+    "trackType": "title",
+    "coverUrl": "/covers/nearly-equal-joy/rockstar-sama-first-release.jpg",
+    "coverSourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/1e/93/a4/1e93a40b-31cb-8b17-d55e-070a45c8d8b1/4547366858693.jpg/1200x1200bb.jpg",
+    "centerMemberIds": ["esumi-renon"],
+    "tags": ["2026", "digital", "title"],
+    "credits": {
+      "lyricist": {
+        "ja": "指原莉乃",
+        "romaji": "Sashihara Rino"
+      },
+      "composer": {
+        "ja": "中村歩・齋藤奏太",
+        "romaji": "Nakamura Ayumu ・ Saito Kanata"
+      },
+      "arranger": {
+        "ja": "中村歩・齋藤奏太",
+        "romaji": "Nakamura Ayumu ・ Saito Kanata"
+      }
+    },
+    "officialUrl": "https://music.apple.com/jp/album/6818482179",
+    "creditSourceUrl": "https://www.uta-net.com/song/401230/",
+    "sourceStatus": "digital",
+    "sourceNote": "The official advance release notice and linked single confirm October 13. Sony Music Labels identifies Esumi Renon as center. Individual studio vocal credits are unconfirmed.",
+    "ownershipEvidence": "verified-credits"
+  },
+  {
+    "id": "donna-kimi-mo-donna-yoru-mo",
+    "title": {
+      "ja": "どんな君も どんな夜も",
+      "romaji": "donna kimi mo donna yoru mo"
+    },
+    "artist": {
+      "ja": "≒JOY",
+      "romaji": "≒ JOY"
+    },
+    "releaseId": "2026-11-25-rockstar-sama-cd-blu-ray-type-a",
+    "releaseTitle": {
+      "ja": "ロックスター様 [CD+Blu-ray/Type A]",
+      "romaji": "rokku sutaa sama [CD+Blu-ray/Type A]"
+    },
+    "releaseType": "single",
+    "releaseDate": "2026-11-25",
+    "trackNo": 2,
+    "trackType": "coupling",
+    "coverUrl": "/covers/nearly-equal-joy/rockstar-sama.jpg",
+    "coverSourceUrl": "https://s3-aop.plusmember.jp/prod/public/yoani3rd/contents/discography/322a436a4ff264cdf505bdc0feae3ddf.jpeg",
+    "centerMemberIds": ["fujisawa-riko"],
+    "tags": ["2026", "coupling", "single"],
+    "credits": {
+      "lyricist": {
+        "ja": "指原莉乃",
+        "romaji": "Sashihara Rino"
+      },
+      "composer": {
+        "ja": "脇眞富",
+        "romaji": "Waki Masatomi"
+      },
+      "arranger": {
+        "ja": "脇眞富",
+        "romaji": "Waki Masatomi"
+      }
+    },
+    "officialUrl": "https://nearly-equal-joy.jp/discography/detail/60/",
+    "creditSourceUrl": "https://www.uta-net.com/song/402876/",
+    "sourceStatus": "released",
+    "sourceNote": "The CD and digital EP were both released on November 25. Sony Music Labels identifies Fujisawa Riko as center. Individual studio vocal credits are unconfirmed.",
+    "ownershipEvidence": "verified-credits"
+  },
+  {
+    "id": "hissatsu-winku-gaaru",
+    "title": {
+      "ja": "必殺ウインクガール",
+      "romaji": "hissatsu winku gaaru"
+    },
+    "artist": {
+      "ja": "≒JOY",
+      "romaji": "≒ JOY"
+    },
+    "releaseId": "2026-11-25-rockstar-sama-cd-blu-ray-type-a",
+    "releaseTitle": {
+      "ja": "ロックスター様 [CD+Blu-ray/Type A]",
+      "romaji": "rokku sutaa sama [CD+Blu-ray/Type A]"
+    },
+    "releaseType": "single",
+    "releaseDate": "2026-11-25",
+    "trackNo": 3,
+    "trackType": "coupling",
+    "coverUrl": "/covers/nearly-equal-joy/rockstar-sama.jpg",
+    "coverSourceUrl": "https://s3-aop.plusmember.jp/prod/public/yoani3rd/contents/discography/322a436a4ff264cdf505bdc0feae3ddf.jpeg",
+    "centerMemberIds": ["ichihara-ayumi"],
+    "tags": ["2026", "coupling", "single"],
+    "credits": {
+      "lyricist": {
+        "ja": "指原莉乃",
+        "romaji": "Sashihara Rino"
+      },
+      "composer": {
+        "ja": "敬也-amazuti-・宮崎諒-amazuti-",
+        "romaji": "akiya -amazuti- ・ miyazaki ryou -amazuti-"
+      },
+      "arranger": {
+        "ja": "宮崎諒-amazuti-",
+        "romaji": "miyazaki ryou -amazuti-"
+      }
+    },
+    "officialUrl": "https://nearly-equal-joy.jp/discography/detail/60/",
+    "creditSourceUrl": "https://www.uta-net.com/song/402875/",
+    "sourceStatus": "released",
+    "sourceNote": "The CD and digital EP were both released on November 25. Sony Music Labels identifies Ichihara Ayumi as center. Individual studio vocal credits are unconfirmed.",
+    "ownershipEvidence": "verified-credits"
   }
 ]

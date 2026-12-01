@@ -3224,5 +3224,47 @@
     "creditSourceUrl": "https://www.uta-net.com/song/395186/",
     "sourceStatus": "released",
     "ownershipEvidence": "verified-credits"
+  },
+  {
+    "id": "nanashi-no-cinderella",
+    "title": {
+      "ja": "名無しのシンデレラ",
+      "romaji": "nanashi no shinderera"
+    },
+    "artist": {
+      "ja": "≠ME",
+      "romaji": "≠ME"
+    },
+    "releaseId": "2026-11-04-nanashi-no-cinderella-single",
+    "releaseTitle": {
+      "ja": "名無しのシンデレラ - Single",
+      "romaji": "nanashi no shinderera - Single"
+    },
+    "releaseType": "digital",
+    "releaseDate": "2026-11-04",
+    "trackNo": 1,
+    "trackType": "title",
+    "coverUrl": "/covers/not-equal-me/nanashi-no-cinderella.jpg",
+    "coverSourceUrl": "https://www.kingrecords.co.jp/img/goods/L/NOPA-9339_53b3d11abb764c1c81b38df535c84ac0.jpg",
+    "tags": ["2026", "digital", "title"],
+    "credits": {
+      "lyricist": {
+        "ja": "みきとP",
+        "romaji": "mikitoP"
+      },
+      "composer": {
+        "ja": "みきとP",
+        "romaji": "mikitoP"
+      },
+      "arranger": {
+        "ja": "みきとP・脇眞富",
+        "romaji": "mikitoP ・ Waki Masatomi"
+      }
+    },
+    "officialUrl": "https://www.kingrecords.co.jp/cs/g/gNOPA-9339/",
+    "creditSourceUrl": "https://www.uta-net.com/song/401891/",
+    "sourceStatus": "digital",
+    "sourceNote": "King Records confirms the group artist, first track and artwork of the November 4 digital single. The center is unconfirmed. Individual studio vocal credits are unconfirmed.",
+    "ownershipEvidence": "verified-credits"
   }
 ]
